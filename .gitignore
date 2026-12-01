@@ -5,3 +5,10 @@ test-results/
 playwright-report/
 neptally-backup*.json
 upgrade-01-backup-*/
+.env
+.env.*
+!.env.example
+coverage/
+Thumbs.db
+.DS_Store
+*.zip
