@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.4.1 — Settings refinement
+
+- Grouped Settings into Profile, Preferences, Data & Backup, and Support.
+- Preferences save immediately. Profile editing and backup actions provide feedback without changing existing records or draft currencies.
+
+## Unreleased — V1 planning
+- Stage 1: product decisions, prototype 0.1 and 0.2, user feedback; no production implementation.
+- Stage 2 approved the seven-file architecture, financial rules, storage safeguards, bilingual help and QA gates.
+- Stage 3 planning recorded the owner’s decisions on repayments, Quick Split conversion, completed-session edits, temporary storage, groups, undo, schema version 1 and the Neptune logo.
+
+## 0.3.0 — Stage 3 development
+
+- Added the seven runtime modules, the Midnight Ocean bilingual app, the local Neptune logo, and development-only unit and Playwright test tooling.
+- Added expense and repayment calculations, schema-1 backup and restore, revision conflict handling, and temporary work with JSON export.
+
+## 0.4.0 — Stage 3 refinement
+
+- Restored a compact Overview with separate starting cards, session totals and statuses, avatar chips, and local Lucide icons.
+- Separated session controls from Settlement. Added overflow actions, participant and balance disclosures, and ¥/฿ amounts with currency codes in settings and copied summaries.
+- Added the total still to pay and a warning before deleting an expense with a pending edit. Repaired dialog focus return and overflow pointer activation in WebKit.
+- Added a reproducible mobile, tablet and desktop capture script for light and dark themes. The seven runtime files and schema version 1 are retained.

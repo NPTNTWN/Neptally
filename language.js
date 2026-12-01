@@ -1,0 +1,148 @@
+const strings = {
+  profileSection: ['Profile', 'โปรไฟล์'], preferences: ['Preferences', 'การตั้งค่าทั่วไป'],
+  appearance: ['Appearance', 'รูปแบบการแสดงผล'], dataBackup: ['Data & Backup', 'ข้อมูลและการสำรอง'],
+  exportBackup: ['Export backup', 'ส่งออกข้อมูลสำรอง'], privacyStorage: ['Privacy & storage', 'ความเป็นส่วนตัวและการจัดเก็บ'],
+  support: ['Support', 'ความช่วยเหลือ'], version: ['Version', 'เวอร์ชัน'],
+  profileSaved: ['Profile saved.', 'บันทึกโปรไฟล์แล้ว'], currencySaved: ['Default currency saved.', 'บันทึกสกุลเงินเริ่มต้นแล้ว'],
+  backupStarted: ['Backup download started.', 'เริ่มดาวน์โหลดข้อมูลสำรองแล้ว'], backupRestored: ['Backup restored.', 'กู้คืนข้อมูลสำรองแล้ว'],
+  exportFailed: ['Could not export the backup.', 'ส่งออกข้อมูลสำรองไม่ได้'],
+  settingNotSaved: ['This setting could not be saved to browser storage.', 'บันทึกการตั้งค่านี้ในเบราว์เซอร์ไม่ได้'],
+  home: ['Home', 'หน้าหลัก'], people: ['People', 'รายชื่อ'], history: ['History', 'ประวัติ'], settings: ['Settings', 'ตั้งค่า'],
+  overview: ['Overview', 'ภาพรวม'],
+  quick: ['Quick Split', 'หารบิล'], newSession: ['New Session', 'สร้างกลุ่มค่าใช้จ่าย'],
+  intro: ['Shared expenses, simplified.', 'จัดการค่าใช้จ่ายร่วมกันได้ง่ายขึ้น'],
+  quickHint: ['Split a single bill or purchase.', 'แบ่งค่าใช้จ่ายจากบิลเดียวหรือการซื้อหนึ่งครั้ง'],
+  sessionHint: ['Track multiple shared expenses.', 'บันทึกค่าใช้จ่ายร่วมกันหลายรายการ'],
+  peopleHint: ['Save people you split expenses with.', 'บันทึกรายชื่อคนที่คุณแบ่งค่าใช้จ่ายด้วย'],
+  peopleCount: ['{count} people', '{count} คน'], onePerson: ['1 person', '1 คน'],
+  expenseCount: ['{count} expenses', '{count} รายการ'], oneExpense: ['1 expense', '1 รายการ'],
+  unsettled: ['Unsettled', 'ยังชำระไม่ครบ'], moreActions: ['More actions', 'ตัวเลือกเพิ่มเติม'],
+  activeSessions: ['Active sessions', 'กลุ่มที่เปิดอยู่'], savedPeople: ['Saved people', 'รายชื่อที่บันทึก'], drafts: ['Drafts', 'ฉบับร่าง'],
+  emptySessions: ['No active sessions yet.', 'ยังไม่มีกลุ่มที่เปิดอยู่'], emptyPeople: ['No saved people yet.', 'ยังไม่มีรายชื่อที่บันทึก'],
+  emptyHistory: ['No sessions to show.', 'ไม่มีกลุ่มให้แสดง'], emptyExpenses: ['No expenses yet.', 'ยังไม่มีค่าใช้จ่าย'],
+  skip: ['Skip to content', 'ข้ามไปที่เนื้อหา'], mainNav: ['Main navigation', 'เมนูหลัก'], back: ['Back', 'ย้อนกลับ'],
+  dark: ['Dark', 'มืด'], light: ['Light', 'สว่าง'], theme: ['Theme', 'ธีม'], language: ['Language', 'ภาษา'],
+  defaultCurrency: ['Default currency', 'สกุลเงินเริ่มต้น'], currency: ['Currency', 'สกุลเงิน'],
+  self: ['You', 'คุณ'], profile: ['Your name', 'ชื่อของคุณ'], apply: ['Apply', 'นำไปใช้'],
+  all: ['All', 'ทั้งหมด'], active: ['Active', 'เปิดอยู่'], completed: ['Completed', 'ปิดแล้ว'], settled: ['Settled', 'ชำระครบ'],
+  date: ['Date', 'วันที่'], sessionName: ['Session name', 'ชื่อกลุ่ม'], description: ['Description', 'รายละเอียด'], expense: ['Expense', 'ค่าใช้จ่าย'],
+  optionalSessionName: ['Session name (optional)', 'ชื่อกลุ่ม (ไม่บังคับ)'],
+  expenses: ['Expenses', 'ค่าใช้จ่าย'], amount: ['Amount', 'จำนวนเงิน'], payer: ['Paid by', 'จ่ายโดย'],
+  participants: ['Participants', 'ผู้ร่วมรายการ'], addPerson: ['Add person', 'เพิ่มรายชื่อ'], newPerson: ['New person', 'ชื่อใหม่'],
+  joining: ['Who’s joining?', 'ใครร่วมรายการบ้าง'], selectedCount: ['Selected: {count}', 'เลือกแล้ว {count} คน'],
+  groups: ['Saved groups', 'กลุ่มรายชื่อที่บันทึก'], groupName: ['Group name', 'ชื่อกลุ่มรายชื่อ'], saveGroup: ['Save group', 'บันทึกกลุ่มรายชื่อ'],
+  groupSkipped: ['Archived people skipped: {count}', 'ข้ามรายชื่อที่ซ่อน {count} คน'], archive: ['Archive', 'ซ่อน'], restore: ['Restore', 'คืนค่า'],
+  archived: ['Archived', 'ซ่อนอยู่'], inactive: ['Inactive', 'ไม่ได้เข้าร่วม'], deactivate: ['Deactivate', 'นำออกจากกลุ่ม'], reactivate: ['Reactivate', 'เพิ่มกลับเข้ากลุ่ม'],
+  continue: ['Continue', 'ถัดไป'], createSession: ['Create session', 'สร้างกลุ่ม'], save: ['Save', 'บันทึก'], saveAnother: ['Save & add another', 'บันทึกและเพิ่มรายการต่อ'],
+  addExpense: ['Add expense', 'เพิ่มค่าใช้จ่าย'], edit: ['Edit', 'แก้ไข'], duplicate: ['Duplicate', 'ทำสำเนา'], delete: ['Delete', 'ลบ'], rename: ['Rename', 'เปลี่ยนชื่อ'],
+  total: ['Total', 'ยอดรวม'], equal: ['Equally', 'แบ่งเท่ากัน'], custom: ['By amount', 'กำหนดยอดเอง'], itemized: ['By item', 'แยกตามรายการ'],
+  method: ['How to split?', 'แบ่งอย่างไร'], selectAll: ['Select all', 'เลือกทั้งหมด'], selectNone: ['Select none', 'ไม่เลือกใคร'],
+  addItem: ['Add item', 'เพิ่มรายการ'], removeItem: ['Remove item', 'ลบรายการ'], itemName: ['Item name', 'ชื่อรายการ'],
+  cancel: ['Cancel', 'ยกเลิก'], confirm: ['Confirm', 'ยืนยัน'], undo: ['Undo', 'เลิกทำ'], close: ['Close', 'ปิด'],
+  removeExpense: ['Delete expense?', 'ลบค่าใช้จ่ายหรือไม่'], deletedExpense: ['Expense deleted.', 'ลบค่าใช้จ่ายแล้ว'],
+  deleteEditDraft: ['This also discards the edit draft for this expense.', 'การลบนี้จะทิ้งฉบับร่างที่แก้ไขค่าใช้จ่ายนี้ด้วย'],
+  deleteSession: ['Delete session?', 'ลบกลุ่มหรือไม่'], deleteSessionBody: ['This removes the session, expenses, repayments, and drafts.', 'การดำเนินการนี้จะลบกลุ่ม ค่าใช้จ่าย การชำระ และฉบับร่าง'],
+  resume: ['Resume draft', 'ทำฉบับร่างต่อ'], discard: ['Discard draft', 'ทิ้งฉบับร่าง'], draftOpen: ['A draft is already open.', 'มีฉบับร่างอยู่แล้ว'],
+  discardQuestion: ['Discard this draft?', 'ทิ้งฉบับร่างนี้หรือไม่'],
+  reviewInactive: ['Review any inactive participants before saving this copy.', 'ตรวจสอบผู้ที่ไม่ได้เข้าร่วมก่อนบันทึกสำเนา'],
+  removeDraftRefs: ['Remove from the current draft?', 'นำออกจากฉบับร่างนี้หรือไม่'],
+  convertTitle: ['Convert to session', 'เปลี่ยนเป็นกลุ่มค่าใช้จ่าย'], convert: ['Convert', 'เปลี่ยนเป็นกลุ่ม'],
+  convertBody: ['Keep this expense and add more to the same session.', 'เก็บค่าใช้จ่ายเดิมและเพิ่มรายการในกลุ่มเดียวกัน'],
+  surplusTitle: ['Confirm rounding credit', 'ยืนยันส่วนต่างจากการปัดเศษ'],
+  surplusBody: ['Rounding would reimburse the payer more than the original expense. Review the credit or use exact amounts.', 'การปัดเศษทำให้ผู้จ่ายได้รับคืนมากกว่ายอดเดิม ตรวจสอบส่วนต่างหรือกำหนดยอดเอง'],
+  exact: ['Use exact amounts', 'กำหนดยอดแบบตรงจำนวน'], credit: ['Rounding credit', 'ส่วนต่างจากการปัดเศษ'],
+  settle: ['Settle', 'สรุปยอดชำระ'], settlement: ['Settlement', 'สรุปยอดชำระ'],
+  transfers: ['Who pays whom?', 'ใครจ่ายให้ใคร'], repayments: ['Recorded payments', 'การชำระที่บันทึก'],
+  backToSession: ['Back to session', 'กลับไปที่กลุ่มค่าใช้จ่าย'], balanceDetails: ['Balance details', 'รายละเอียดของยอด'],
+  toReceive: ['To receive', 'ต้องรับ'], toPay: ['To pay', 'ต้องจ่าย'], totalSpent: ['Total spent', 'จ่ายทั้งหมด'],
+  noTransfers: ['No outstanding transfers.', 'ไม่มียอดที่ต้องโอน'], noRepayments: ['No repayments recorded.', 'ยังไม่มีการชำระที่บันทึก'],
+  outstandingTotal: ['Outstanding total', 'ยอดที่ยังต้องชำระ'],
+  ledger: ['Individual balances', 'ยอดของแต่ละคน'], paid: ['Paid', 'ยอดจ่ายเดิม'], share: ['Own share', 'ส่วนที่รับผิดชอบ'], net: ['Balance', 'ยอดสุทธิ'],
+  sent: ['Payments made', 'ยอดชำระที่ส่ง'], received: ['Payments received', 'ยอดชำระที่ได้รับ'],
+  recordPayment: ['Record repayment', 'บันทึกการชำระ'], from: ['From', 'จาก'], to: ['To', 'ถึง'], undoPayment: ['Undo repayment', 'เลิกบันทึกการชำระ'],
+  recordSuggested: ['Mark as paid', 'บันทึกว่าชำระแล้ว'],
+  overpayment: ['Overpayment. This amount exceeds the balance for this transfer. Confirm only if the transfer happened.', 'ยอดโอนสูงกว่ายอดค้างของรายการนี้ ยืนยันเมื่อโอนเงินจริงแล้วเท่านั้น'],
+  overpaymentConfirm: ['Press Confirm again to record this overpayment.', 'กดยืนยันอีกครั้งเพื่อบันทึกยอดชำระที่เกิน'],
+  copy: ['Copy summary', 'คัดลอกสรุป'], copied: ['Summary copied.', 'คัดลอกสรุปแล้ว'], selectSummary: ['Select and copy this summary.', 'เลือกและคัดลอกข้อความสรุปนี้'],
+  roundingNote: ['Equal shares are rounded up. The payer receives the rounding credit.', 'ส่วนแบ่งเท่ากันปัดขึ้นและส่วนต่างเป็นของผู้จ่าย'],
+  complete: ['Complete session', 'ปิดกลุ่ม'], reopen: ['Reopen', 'เปิดอีกครั้ง'], completionRule: ['Complete after saving an expense, settling all balances and finishing drafts.', 'ปิดกลุ่มได้เมื่อมีค่าใช้จ่าย ชำระครบ และทำฉบับร่างเสร็จแล้ว'],
+  modifySession: ['Edit session', 'แก้ไขกลุ่ม'], choosePeople: ['Choose at least two participants.', 'เลือกผู้ร่วมรายการอย่างน้อยสองคน'],
+  keepPerson: ['Keep at least one active participant.', 'ต้องมีผู้ร่วมรายการที่ยังอยู่ในกลุ่มอย่างน้อยหนึ่งคน'],
+  invalid: ['Check the amounts and required fields. Use up to two decimal places and select participants.', 'ตรวจสอบยอดและข้อมูลที่จำเป็น ใช้ทศนิยมไม่เกินสองตำแหน่งและเลือกผู้ร่วมรายการ'],
+  requiredName: ['Enter a name.', 'กรอกชื่อ'], noGroups: ['No saved groups yet.', 'ยังไม่มีกลุ่มรายชื่อ'],
+  export: ['Export JSON', 'ส่งออก JSON'], restoreBackup: ['Restore backup', 'กู้คืนข้อมูลสำรอง'], restoreTitle: ['Replace current data?', 'แทนที่ข้อมูลปัจจุบันหรือไม่'],
+  restoreBody: ['This backup includes {people} people, {groups} groups, {sessions} sessions, {expenses} expenses, {payments} repayments, and {drafts} drafts.', 'ไฟล์นี้มีรายชื่อ {people} ชื่อ กลุ่มรายชื่อ {groups} กลุ่ม กลุ่มค่าใช้จ่าย {sessions} กลุ่ม ค่าใช้จ่าย {expenses} รายการ การชำระ {payments} รายการ และฉบับร่าง {drafts} ฉบับ'],
+  invalidBackup: ['This backup could not be restored. Current data is unchanged.', 'กู้คืนไฟล์นี้ไม่ได้ ข้อมูลปัจจุบันยังอยู่เหมือนเดิม'],
+  temporary: ['Temporary mode. Changes are not saved in this browser. Export JSON before closing or reloading.', 'โหมดชั่วคราว การเปลี่ยนแปลงยังไม่ได้บันทึกในเบราว์เซอร์ ส่งออก JSON ก่อนปิดหรือโหลดหน้าใหม่'],
+  stale: ['Another tab changed the data. Export any unsaved work, then reload to review the latest records.', 'แท็บอื่นเปลี่ยนข้อมูล ส่งออกงานที่ยังไม่ได้บันทึก แล้วโหลดหน้าใหม่เพื่อตรวจสอบข้อมูลล่าสุด'],
+  corrupt: ['Stored data could not be read. The original data is intact.', 'อ่านข้อมูลที่จัดเก็บไม่ได้ ข้อมูลเดิมยังอยู่'],
+  unsupported: ['Stored data uses an unsupported version. The original data is intact.', 'ข้อมูลที่จัดเก็บใช้เวอร์ชันที่ไม่รองรับ ข้อมูลเดิมยังอยู่'],
+  exportRaw: ['Download stored data', 'ดาวน์โหลดข้อมูลเดิม'], reload: ['Reload', 'โหลดหน้าใหม่'], saved: ['Saved', 'บันทึกแล้ว'],
+  offline: ['Offline. You can continue using this open page.', 'ออฟไลน์ คุณยังใช้หน้าที่เปิดอยู่นี้ได้'],
+  appError: ['Neptally could not complete this action.', 'Neptally ทำรายการนี้ไม่สำเร็จ'],
+  backup: ['Backup and privacy', 'สำรองข้อมูลและความเป็นส่วนตัว'], privacy: ['Data stays in this browser and is not encrypted. Clearing browser data can erase records. Backups may contain personal information.', 'ข้อมูลอยู่ในเบราว์เซอร์นี้โดยไม่เข้ารหัส การล้างข้อมูลเบราว์เซอร์อาจลบประวัติ ไฟล์สำรองอาจมีข้อมูลส่วนตัว'],
+  guide: ['How to use', 'คู่มือการใช้งาน'],
+  suggestions: ['Suggestions', 'คำแนะนำ'],
+  chooseGroup: ['Choose a saved group', 'เลือกกลุ่มรายชื่อที่บันทึก'],
+  choosePerson: ['Choose a person', 'เลือกรายชื่อ'],
+  addSavedPerson: ['Add saved person', 'เพิ่มรายชื่อที่บันทึก'],
+  editExpense: ['Edit expense', 'แก้ไขค่าใช้จ่าย'],
+  duplicateExpense: ['Duplicate expense', 'ทำสำเนาค่าใช้จ่าย'],
+  manageParticipants: ['Manage participants', 'จัดการผู้ร่วมรายการ'],
+  customHint: ['Enter the shares that add up to the total. Leave a share blank to exclude that person.', 'กำหนดส่วนแบ่งให้รวมกันเท่ากับยอดรวม เว้นว่างสำหรับผู้ที่ไม่ร่วมจ่าย'],
+  itemNumber: ['Item {number}', 'รายการที่ {number}'],
+  acknowledge: ['Acknowledge and save', 'รับทราบและบันทึก'],
+};
+
+export function t(language, key, values = {}) {
+  return (strings[key]?.[language === 'th' ? 1 : 0] ?? key)
+    .replace(/\{(\w+)\}/g, (token, name) => Object.hasOwn(values, name) ? String(values[name]) : token);
+}
+
+export function formatMinor(minor, currency = '') {
+  if (!Number.isSafeInteger(minor)) throw new RangeError('Invalid minor units');
+  const value = BigInt(Math.abs(minor));
+  const formatted = `${minor < 0 ? '-' : ''}${value / 100n}.${String(value % 100n).padStart(2, '0')}`;
+  return currency ? `${formatted} ${currency}` : formatted;
+}
+
+export function currencySymbol(currency) {
+  return currency === 'CNY' ? '¥' : currency === 'THB' ? '฿' : '';
+}
+
+export function formatMoney(minor, currency) {
+  const symbol = currencySymbol(currency);
+  return symbol ? `${minor < 0 ? '−' : ''}${symbol}${formatMinor(Math.abs(minor))}` : formatMinor(minor, currency);
+}
+
+export function localToday(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+export function formatDate(date, language) {
+  const timestamp = Date.parse(`${date}T12:00:00Z`);
+  if (!Number.isFinite(timestamp)) return date;
+  return new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en', { dateStyle: 'medium', timeZone: 'UTC' }).format(timestamp);
+}
+
+// Keep these bilingual paragraphs synchronized with docs/USER-GUIDE.md.
+export const guide = {
+  en: [
+    ["Quick Split","Split one bill or purchase. Choose people, enter the amount and payer, then choose who shares it. Save and see who owes whom. To add a second expense, convert the bill to a session. The session name starts with the original expense name, and you can change it. Canceling keeps the original bill."],
+    ["New Session","Track multiple expenses for a trip, dinner or event. Name the session, choose people, add expenses as they occur, and settle whenever needed. Use Save & add another to keep entering expenses."],
+    ["How to split","Equally divides between selected people; By amount lets you enter exact individual shares; By item lets you choose who shares each dish or purchase on the bill. Equal shares round upward to the nearest 0.01, with the small surplus credited to the payer. If this reimburses more than the original cost, review the warning or use exact custom amounts."],
+    ["Correct mistakes","Open the three-dot menu beside an expense to edit, duplicate or delete it. Recorded payments stay in the session and balances update. Use Undo immediately after deleting an expense."],
+    ["People and drafts","Reuse saved names or an optional saved group. You can also add someone within the expense. Uncheck a person to exclude them from one bill. Removing someone from the active roster changes future selections. Archived people remain in historical records. Resume drafts from Home. Draft amounts stay out of the totals until you save."],
+    ["Settlement","Open Settle from the session to see who pays whom and the total still to pay. Open Balance details to see what each person paid and how shares and rounding were applied. You can copy the summary to your group chat. Use Mark as paid or record a manual or partial payment after the actual transfer. Confirm any payment that exceeds the amount owed. Neptally does not move money. Undo any payment recorded by mistake. Complete a session once everyone has paid and drafts are finished. Reopen it from History before changing financial records."],
+    ["Settings and backup","Switch light/dark mode and EN/TH. Choose CNY or THB for new sessions. One currency per session; no conversion. Data stays in this browser, not in a shared cloud account. Export a JSON backup regularly. If storage is unavailable, you can keep working temporarily. Export your work as JSON before closing or reloading, since those changes have not been saved. Restore replaces the current data after confirmation; keep a backup first. Clearing browser data or changing devices can lose access to records. A backup contains personal data; share carefully. The loaded app can work without a network, but opening it offline is not guaranteed in V1."],
+  ],
+  th: [
+    ["หารบิล (Quick Split)","ใช้แบ่งค่าใช้จ่ายสำหรับบิลหรือการซื้อหนึ่งครั้ง เลือกผู้ร่วมรายการ ระบุยอดเงินและผู้จ่ายก่อน จากนั้นเลือกคนที่ร่วมแบ่ง บันทึกเพื่อดูว่าใครต้องจ่ายให้ใคร หากต้องการเพิ่มค่าใช้จ่ายอีก ให้เปลี่ยนบิลเป็นกลุ่มค่าใช้จ่าย ระบบจะใช้ชื่อรายการเดิมเป็นชื่อกลุ่มและให้แก้ไขได้ หากยกเลิก บิลเดิมจะยังอยู่"],
+    ["สร้างกลุ่มค่าใช้จ่าย (New Session)","ใช้บันทึกค่าใช้จ่ายหลายรายการ เช่น ทริป มื้ออาหาร หรือกิจกรรม ตั้งชื่อกลุ่ม เลือกผู้ร่วมรายการ แล้วเพิ่มค่าใช้จ่ายได้เรื่อย ๆ กดบันทึกและเพิ่มรายการต่อเมื่อต้องการกรอกหลายรายการ"],
+    ["วิธีแบ่ง","แบ่งเท่ากันระหว่างคนที่เลือก / กำหนดยอดของแต่ละคนเอง / แยกตามรายการอาหารหรือสินค้า การแบ่งเท่ากันจะปัดขึ้นถึงหน่วย 0.01 และให้ส่วนต่างแก่ผู้ที่จ่ายก่อน หากยอดรับคืนสูงกว่าค่าใช้จ่ายจริง ให้ตรวจสอบคำเตือนหรือกำหนดยอดเอง"],
+    ["แก้ไขข้อผิดพลาด","เปิดเมนูสามจุดข้างค่าใช้จ่ายเพื่อแก้ไข ทำสำเนา หรือลบ ระบบจะคำนวณยอดค้างใหม่โดยเก็บรายการชำระเดิมไว้ กดเลิกทำได้ทันทีหลังลบค่าใช้จ่าย"],
+    ["รายชื่อและฉบับร่าง","เลือกชื่อหรือกลุ่มรายชื่อที่เคยบันทึก หรือเพิ่มคนใหม่ในหน้าค่าใช้จ่าย ยกเลิกการเลือกคนที่ไม่ร่วมบิลนั้น การนำคนออกจากกลุ่มมีผลต่อค่าใช้จ่ายใหม่ ไม่กระทบรายการเดิม รายชื่อที่ซ่อนยังอยู่ในประวัติการเงิน กลับหน้าหลักเพื่อทำฉบับร่างต่อได้ ฉบับร่างจะยังไม่รวมในยอดจนกว่าจะบันทึก"],
+    ["สรุปยอดชำระ","เปิดสรุปยอดชำระจากหน้ากลุ่มเพื่อดูว่าใครต้องโอนให้ใครและยอดค้างรวม เปิดรายละเอียดของยอดเพื่อดูว่าแต่ละคนจ่ายไปเท่าไร มีส่วนแบ่งและส่วนต่างจากการปัดเศษเท่าไร คัดลอกสรุปไปส่งในแชตกลุ่มได้ หลังโอนเงินจริงแล้วให้กดบันทึกว่าชำระแล้ว หรือระบุผู้โอน ผู้รับ และยอดเองได้ รวมถึงการชำระบางส่วน ยืนยันอีกครั้งเมื่อยอดสูงกว่ายอดค้าง เว็บไซต์ไม่ได้โอนเงินให้ ยกเลิกรายการชำระที่บันทึกผิดได้ ปิดกลุ่มเมื่อชำระครบและไม่มีฉบับร่าง หากต้องการแก้ไขข้อมูลการเงิน ให้เปิดกลุ่มอีกครั้งจากหน้าประวัติ"],
+    ["การตั้งค่าและสำรองข้อมูล","สลับธีมสว่าง/มืดและภาษา EN/TH เลือก CNY หรือ THB สำหรับรายการใหม่ แต่ละกลุ่มใช้สกุลเงินเดียว ไม่มีการแปลงสกุลเงิน ข้อมูลอยู่ในเบราว์เซอร์นี้ ไม่ได้ซิงก์ผ่านคลาวด์ ควรส่งออกไฟล์ JSON สำรองเป็นระยะ หากใช้พื้นที่จัดเก็บไม่ได้ คุณยังทำงานต่อได้ชั่วคราว ให้ส่งออกเป็น JSON ก่อนปิดหรือโหลดหน้าใหม่ เพราะการเปลี่ยนแปลงยังไม่ได้บันทึก การกู้คืนจะแทนที่ข้อมูลปัจจุบันหลังยืนยัน ควรสำรองก่อน การล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องอาจทำให้เข้าถึงข้อมูลเดิมไม่ได้ ไฟล์สำรองมีข้อมูลส่วนตัว ควรระวังการส่งต่อ เมื่อเปิดเว็บไซต์ไว้แล้วสามารถใช้งานโดยไม่มีอินเทอร์เน็ตได้ แต่ยังไม่รับประกันว่าจะเปิดใหม่แบบออฟไลน์ได้ใน V1"],
+  ],
+};

@@ -1,0 +1,7 @@
+node_modules/
+.npm-cache/
+.playwright-browsers/
+test-results/
+playwright-report/
+neptally-backup*.json
+upgrade-01-backup-*/
