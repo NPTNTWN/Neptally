@@ -3,7 +3,7 @@ import { parseMinor, deriveLedger, suggestTransfers } from './calculations.js';
 import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } from './storage.js';
 import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } from './expenses.js';
 
-export const VERSION = '0.4.2';
+export const VERSION = '0.4.3';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -825,7 +825,7 @@ function render(focus = false) {
     }
   }
   main.replaceChildren(node('div', { class: 'stack' },
-    entryDepth > 0 && !['home', 'main', 'settle', 'settings'].includes(route) ? actions(button(labelled('arrow-left', key('back')),
+    entryDepth > 0 && !['home', 'main', 'people', 'history', 'settle', 'settings'].includes(route) ? actions(button(labelled('arrow-left', key('back')),
       () => history.back(), { class: 'back button-quiet' })) : null,
     banner(), navigator.onLine ? null : node('p', { class: 'notice', role: 'status' }, key('offline')), page));
   if (focus && !modal.open) main.focus({ preventScroll: true });
@@ -857,10 +857,14 @@ window.addEventListener('beforeunload', event => {
 });
 if (window.visualViewport) {
   const updateViewport = () => {
-    document.documentElement.classList.toggle('keyboard-open', window.innerHeight - visualViewport.height > 150);
+    const focused = document.activeElement;
+    const editing = focused && (focused.matches('textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])') || focused.isContentEditable);
+    document.documentElement.classList.toggle('keyboard-open', Boolean(editing && visualViewport.scale === 1 && window.innerHeight - visualViewport.height > 150));
     document.documentElement.style.setProperty('--available-height', `${visualViewport.height}px`);
   };
   visualViewport.addEventListener('resize', updateViewport);
+  document.addEventListener('focusin', updateViewport);
+  document.addEventListener('focusout', () => setTimeout(updateViewport, 0));
   updateViewport();
 }
 render();

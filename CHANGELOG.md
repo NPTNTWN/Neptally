@@ -22,6 +22,10 @@
 - Added the total still to pay and a warning before deleting an expense with a pending edit. Repaired dialog focus return and overflow pointer activation in WebKit.
 - Added a reproducible mobile, tablet and desktop capture script for light and dark themes. The seven runtime files and schema version 1 are retained.
 
+## 0.4.3 — Mobile stability
+
+- Improved mobile form sizing and keyboard detection, and removed Back buttons from the main tabs.
+
 ## 0.4.2 — Mobile compatibility
 
 - Attempted to fix overlapping date inputs on iPhone.

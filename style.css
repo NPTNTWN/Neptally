@@ -200,9 +200,12 @@ h2 .icon { color: var(--accent); margin-inline-end: .4rem; }
 input[type="date"] {
     min-width: 0;
     max-width: 100%;
+    inline-size: 100%;
+    -webkit-appearance: none;
 }
 
 @media (max-width: 480px) {
+    input, select, textarea, .settings-row select { font-size: 16px; }
     .paired:has(input[type="date"]) {
         grid-template-columns: minmax(0, 1fr);
     }
