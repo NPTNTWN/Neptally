@@ -55,10 +55,11 @@ export async function addPerson(scope, name) {
 export async function startSetup(page, kind, people, name = '') {
   const main = page.getByRole('main')
   await action(main, kind).click()
-  if (name) await field(main, /^session name\b/i).fill(name)
+  if (name) await field(main, kind === 'Quick Split' ? 'Description' : /^session name\b/i).fill(name)
   for (const person of people) {
     await addPerson(main, person)
-    await main.getByRole('checkbox', { name: person, exact: true }).check()
+    const roster = kind === 'Quick Split' ? main.getByRole('group', { name: /joining/i }) : main
+    await roster.getByRole('checkbox', { name: person, exact: true }).check()
   }
   return main
 }
@@ -72,7 +73,6 @@ export async function createSession(page, people, name = 'Synthetic dinner') {
 
 export async function quickSplit(page, people, name) {
   const main = await startSetup(page, 'Quick Split', people, name)
-  await action(main, 'Continue').click()
   await expect(field(main, 'Amount')).toBeVisible()
   return main
 }
@@ -82,10 +82,11 @@ export async function enterExpense(main, { description, amount, payer, beneficia
   if (amount !== undefined) await field(main, 'Amount').fill(amount)
   if (payer !== undefined) await field(main, 'Paid by').selectOption({ label: payer })
   if (beneficiaries !== undefined) {
-    const checkboxes = main.getByRole('checkbox')
+    const split = main.locator('.expense-choices')
+    const checkboxes = split.getByRole('checkbox')
     for (const checkbox of await checkboxes.all()) await checkbox.uncheck()
     for (const person of beneficiaries) {
-      await main.getByRole('checkbox', { name: person, exact: true }).check()
+      await split.getByRole('checkbox', { name: person, exact: true }).check()
     }
   }
 }

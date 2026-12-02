@@ -11,7 +11,7 @@ const localDate = '2026-11-30';
 
 function dataFixture() {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     revision: 12,
     preferences: { selfPersonId: 'self-1', language: 'th', theme: 'dark', defaultCurrency: 'THB' },
     people: [
@@ -34,6 +34,7 @@ function dataFixture() {
       createdAt: stamp, updatedAt: stamp, completedAt: null
     }],
     drafts: {
+      quick: null,
       setup: { mode: 'setup', kind: 'session', name: 'in progress', eventDate: '', currency: 'THB',
         memberIds: [] },
       bySessionId: {
@@ -53,6 +54,49 @@ function memoryStorage(raw = null) {
 }
 
 const defaultSettings = { language: 'th', theme: 'dark', selfPersonId: 'self-1', now: stamp };
+
+test('V1 storage and backups migrate without changing records, preferences or legacy drafts', () => {
+  const expected = dataFixture();
+  expected.drafts.setup.kind = 'quick';
+  const legacy = structuredClone(expected);
+  legacy.schemaVersion = 1;
+  delete legacy.drafts.quick;
+  const raw = JSON.stringify(legacy);
+  const driver = memoryStorage(raw);
+  assert.deepEqual(loadDocument(driver).document, expected);
+  assert.equal(driver.getItem(STORAGE_KEY), raw);
+  assert.equal(saveDocument(driver, expected, raw).status, 'saved');
+  assert.equal(JSON.parse(driver.getItem(STORAGE_KEY)).schemaVersion, 2);
+  const replacement = prepareRestore(raw, expected, driver.getItem(STORAGE_KEY));
+  assert.deepEqual(replacement.document, expected);
+  assert.equal(applyRestore(driver, replacement).status, 'saved');
+});
+
+test('failed V1 migration preserves the original stored bytes and rejects the backup', () => {
+  const legacy = dataFixture();
+  legacy.schemaVersion = 1;
+  delete legacy.drafts.quick;
+  legacy.sessions[0].expenses[0].payerId = 'missing';
+  const raw = JSON.stringify(legacy);
+  const driver = memoryStorage(raw);
+  assert.equal(loadDocument(driver).status, 'corrupt');
+  assert.equal(driver.getItem(STORAGE_KEY), raw);
+  assert.throws(() => prepareRestore(raw, dataFixture(), raw), { code: 'migration' });
+});
+
+test('V2 backup exports and restores the combined Quick Split draft without adding a session', () => {
+  const doc = dataFixture();
+  const { expenseId, ...expense } = doc.drafts.bySessionId['session-1'];
+  doc.drafts.quick = { currency: 'THB', memberIds: ['self-1', 'friend-1'], expense: { ...expense, mode: 'new' } };
+  const driver = memoryStorage();
+  const backup = exportDocument(doc);
+  const prepared = prepareRestore(backup, createEmptyDocument(defaultSettings), null);
+  assert.equal(prepared.counts.drafts, 3);
+  assert.equal(applyRestore(driver, prepared).status, 'saved');
+  const restored = loadDocument(driver).document;
+  assert.deepEqual(restored.drafts, doc.drafts);
+  assert.deepEqual(restored.sessions, doc.sessions);
+});
 
 test('normal writes cannot change or clear a surviving currency lock', () => {
   const original = dataFixture();
@@ -84,10 +128,10 @@ test('starts clean and honors first-visit preferences without writing at startup
   assert.equal(loaded.status, 'empty');
   assert.equal(loaded.raw, null);
   assert.deepEqual(loaded.document, {
-    schemaVersion: 1, revision: 0,
+    schemaVersion: 2, revision: 0,
     preferences: { selfPersonId: 'self-1', language: 'th', theme: 'dark', defaultCurrency: 'CNY' },
     people: [{ id: 'self-1', name: '', archived: false, createdAt: stamp, updatedAt: stamp }],
-    groups: [], sessions: [], drafts: { setup: null, bySessionId: {} }
+    groups: [], sessions: [], drafts: { setup: null, bySessionId: {}, quick: null }
   });
   assert.equal(driver.data.size, 0);
 });
@@ -100,7 +144,7 @@ test('blocked storage returns a valid exportable document', () => {
   assert.deepEqual(JSON.parse(exportDocument(loaded.document)), loaded.document);
 });
 
-test('V1 round-trips retained IDs, historical shares and incomplete raw drafts', () => {
+test('V2 round-trips retained IDs, historical shares and incomplete raw drafts', () => {
   const fixture = dataFixture();
   const raw = exportDocument(fixture);
   const driver = memoryStorage(raw);
@@ -116,7 +160,7 @@ test('V1 round-trips retained IDs, historical shares and incomplete raw drafts',
 
 test('bad JSON, invalid schema 1 and unsupported versions stay byte-for-byte intact', () => {
   const invalidShape = JSON.stringify({ schemaVersion: 1, revision: 0 });
-  const unsupported = JSON.stringify({ ...dataFixture(), schemaVersion: 2 });
+  const unsupported = JSON.stringify({ ...dataFixture(), schemaVersion: 3 });
   for (const [raw, status] of [['broken{', 'corrupt'], [invalidShape, 'corrupt'], [unsupported, 'unsupported']]) {
     const driver = memoryStorage(raw);
     const loaded = loadDocument(driver, defaultSettings);
@@ -357,7 +401,7 @@ test('synthetic migrations execute in order on a copy and preserve IDs and alloc
     }]
   ]);
   const options = { targetVersion: 44, migrations: steps,
-    validate: document => validateDocument({ ...document, schemaVersion: 1 }) };
+    validate: document => validateDocument({ ...document, schemaVersion: 2 }) };
   assert.deepEqual(migrateDocument(source, options), { ...fixture, schemaVersion: 44 });
   assert.deepEqual(source, baseline);
   assert.equal(loadDocument(driver).status, 'unsupported');

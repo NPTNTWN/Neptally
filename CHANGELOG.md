@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.6 — Quick Split and expense entry
+
+- Quick Split uses one form, recovers unfinished drafts from Home and saves the bill and session together before opening Settlement.
+- Storage schema V2 adds the Quick Split draft and accepts validated V1 and V2 backups.
+- Save & add another keeps the previous eligible payer and editable date. Itemized entry has compact cards, selection shortcuts and a running total.
+- Share summary previews Simple and Detailed text before copying, with a selectable preview if clipboard access is denied.
+
 ## 0.4.1 — Settings refinement
 
 - Grouped Settings into Profile, Preferences, Data & Backup, and Support.

@@ -3,7 +3,7 @@ import {
 } from './calculations.js';
 
 export const STORAGE_KEY = 'neptally:data';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const CURRENCIES = new Set(['CNY', 'THB']);
 const LANGUAGES = new Set(['en', 'th']);
@@ -171,8 +171,40 @@ function validateSession(session, people, registerId) {
   }
 }
 
-function validateDrafts(drafts, people, sessions) {
-  record(drafts, 'drafts', ['setup', 'bySessionId']);
+function validateExpenseDraftFields(draft, members) {
+  string(draft.description, 'draft expense description');
+  string(draft.expenseDate, 'draft expense date');
+  string(draft.amount, 'draft expense amount');
+  requireValue(draft.payerId === '' || members.has(draft.payerId), 'Invalid draft payer reference');
+  requireValue(METHODS.has(draft.method), 'Invalid draft allocation method');
+  references(draft.beneficiaryIds, members, 'draft beneficiary');
+  record(draft.customAmounts, 'draft custom amounts');
+  for (const [memberId, amount] of Object.entries(draft.customAmounts)) {
+    requireValue(members.has(memberId), 'Invalid draft custom share reference');
+    string(amount, 'draft custom share amount');
+  }
+  for (const item of array(draft.items, 'draft items')) {
+    record(item, 'draft item', ['name', 'amount', 'beneficiaryIds']);
+    string(item.name, 'draft item name');
+    string(item.amount, 'draft item amount');
+    references(item.beneficiaryIds, members, 'draft item beneficiary');
+  }
+}
+
+function validateDrafts(drafts, people, sessions, legacy) {
+  record(drafts, 'drafts', legacy ? ['setup', 'bySessionId'] : ['setup', 'bySessionId', 'quick']);
+  if (!legacy && drafts.quick !== null) {
+    requireValue(drafts.setup?.kind !== 'quick', 'Multiple unattached Quick Split drafts');
+    const quick = drafts.quick;
+    record(quick, 'Quick Split draft', ['currency', 'memberIds', 'expense']);
+    requireValue(CURRENCIES.has(quick.currency), 'Invalid Quick Split currency');
+    references(quick.memberIds, people, 'Quick Split participant');
+    const expense = quick.expense;
+    record(expense, 'Quick Split expense draft', ['mode', 'description', 'expenseDate', 'payerId', 'method',
+      'amount', 'beneficiaryIds', 'customAmounts', 'items']);
+    requireValue(expense.mode === 'new', 'Invalid Quick Split draft mode');
+    validateExpenseDraftFields(expense, new Set(quick.memberIds));
+  }
   if (drafts.setup !== null) {
     const setup = drafts.setup;
     record(setup, 'setup draft', ['mode', 'kind', 'name', 'eventDate', 'currency', 'memberIds']);
@@ -197,30 +229,18 @@ function validateDrafts(drafts, people, sessions) {
       requireValue(session.expenses.some(expense => expense.id === draft.expenseId), 'Invalid draft expense reference');
     }
     const members = new Set(session.memberIds);
-    string(draft.description, 'draft expense description');
-    string(draft.expenseDate, 'draft expense date');
-    string(draft.amount, 'draft expense amount');
-    requireValue(draft.payerId === '' || members.has(draft.payerId), 'Invalid draft payer reference');
-    requireValue(METHODS.has(draft.method), 'Invalid draft allocation method');
-    references(draft.beneficiaryIds, members, 'draft beneficiary');
-    record(draft.customAmounts, 'draft custom amounts');
-    for (const [memberId, amount] of Object.entries(draft.customAmounts)) {
-      requireValue(members.has(memberId), 'Invalid draft custom share reference');
-      string(amount, 'draft custom share amount');
-    }
-    for (const item of array(draft.items, 'draft items')) {
-      record(item, 'draft item', ['name', 'amount', 'beneficiaryIds']);
-      string(item.name, 'draft item name');
-      string(item.amount, 'draft item amount');
-      references(item.beneficiaryIds, members, 'draft item beneficiary');
-    }
+    validateExpenseDraftFields(draft, members);
   }
 }
 
 export function validateDocument(document) {
+  return validateSchema(document, SCHEMA_VERSION);
+}
+
+function validateSchema(document, version) {
   record(document, 'storage document');
   requireValue(Number.isSafeInteger(document.schemaVersion) && document.schemaVersion >= 0, 'Invalid schema version');
-  if (document.schemaVersion !== SCHEMA_VERSION) {
+  if (document.schemaVersion !== version) {
     throw new StorageError('unsupported', 'Unsupported storage schema');
   }
   record(document, 'storage document', ['schemaVersion', 'revision', 'preferences', 'people', 'groups', 'sessions', 'drafts']);
@@ -261,7 +281,7 @@ export function validateDocument(document) {
     validateSession(session, people, registerId);
     sessions.set(session.id, session);
   }
-  validateDrafts(document.drafts, people, sessions);
+  validateDrafts(document.drafts, people, sessions, version === 1);
   return document;
 }
 
@@ -300,7 +320,7 @@ export function createEmptyDocument({
     schemaVersion: SCHEMA_VERSION, revision: 0,
     preferences: { selfPersonId, language, theme, defaultCurrency },
     people: [{ id: selfPersonId, name: '', archived: false, createdAt: now, updatedAt: now }],
-    groups: [], sessions: [], drafts: { setup: null, bySessionId: {} }
+    groups: [], sessions: [], drafts: { setup: null, bySessionId: {}, quick: null }
   });
 }
 
@@ -312,13 +332,19 @@ function parseDocument(json) {
   } catch (error) {
     throw new StorageError('corrupt', 'Invalid JSON document', { cause: error });
   }
-  if (parsed?.schemaVersion === SCHEMA_VERSION) {
+  if (parsed?.schemaVersion === 1 || parsed?.schemaVersion === SCHEMA_VERSION) {
     // JSON.parse can round a fractional token to an integer before validation.
     // Skip valid JSON strings and require ordinary integer tokens in our schema.
     const tokens = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
     for (const [token] of json.matchAll(tokens)) {
       requireValue(token.startsWith('"') || /^-?\d+$/.test(token), 'Expected integer JSON numbers');
     }
+  }
+  if (parsed?.schemaVersion === 1) {
+    return migrateDocument(parsed, { migrations: new Map([[1, document => {
+      validateSchema(document, 1);
+      return { ...document, schemaVersion: 2, drafts: { ...document.drafts, quick: null } };
+    }]]) });
   }
   return validateDocument(parsed);
 }
@@ -407,7 +433,7 @@ export function prepareRestore(json, currentDocument, expectedRaw) {
     sessions: document.sessions.length,
     expenses: 0,
     payments: 0,
-    drafts: Object.keys(document.drafts.bySessionId).length + (document.drafts.setup === null ? 0 : 1)
+    drafts: Object.keys(document.drafts.bySessionId).length + Number(document.drafts.setup !== null) + Number(document.drafts.quick !== null)
   };
   for (const session of document.sessions) {
     counts.expenses += session.expenses.length;

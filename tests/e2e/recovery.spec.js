@@ -9,11 +9,11 @@ test('C12 exports a full backup and validates a confirmed replacement', async ({
   await page.goto(appPath)
   const main = await quickSplit(page, ['Aster'])
   await enterExpense(main, { description: 'Import-safe synthetic bill', amount: '44.20' })
-  await action(main, 'Save').click()
+  await action(main, 'Save & view settlement').click()
   const original = await onlySession(page)
   await navigate(page, 'Settings')
   const backup = await downloadBackup(page, main)
-  expect(backup).toMatchObject({ schemaVersion: 1, sessions: [original] })
+  expect(backup).toMatchObject({ schemaVersion: 2, sessions: [original] })
   expect(backup.people).toHaveLength(2)
   expect(backup).toHaveProperty('drafts')
   expect(backup).toHaveProperty('groups')
@@ -91,10 +91,10 @@ test('C13 starts temporary work when storage access is denied and exports it', a
   await expect(banner).toContainText(/close|reload|lose|lost/i)
   const main = await quickSplit(page, ['Aster'])
   await enterExpense(main, { description: 'Temporary bill', amount: '1.25' })
-  await action(main, 'Save').click()
+  await action(main, 'Save & view settlement').click()
   const backup = await downloadBackup(page, banner)
   expect(backup).toMatchObject({
-    schemaVersion: 1,
+    schemaVersion: 2,
     sessions: [{ expenses: [{ description: 'Temporary bill', totalMinor: 125 }] }],
   })
 })

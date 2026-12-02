@@ -107,18 +107,15 @@ test('C14 saving session details restores focus to the surviving action menu', a
 })
 
 for (const scenario of [
-  { description: 'Lotus dinner', prefill: 'Lotus dinner', button: 'Save' },
-  { description: '', prefill: 'Expense', button: 'Save & add another' },
+  { description: 'Lotus dinner', prefill: 'Lotus dinner' },
+  { description: '', prefill: 'Expense' },
 ]) {
-  test(`C10 converts a Quick Split from ${scenario.button} without duplicating the original bill`, async ({ page }) => {
+  test(`C10 converts a Quick Split named ${scenario.prefill} without duplicating the original bill`, async ({ page }) => {
     const main = await quickSplit(page, ['Aster'])
     await enterExpense(main, { description: scenario.description, amount: '10.00', payer: 'Aster' })
-    if (scenario.button === 'Save') await action(main, 'Save').dblclick()
-    else await action(main, scenario.button).click()
-    if (scenario.button === 'Save') {
-      await expect(action(main, 'Back to session')).toBeVisible()
-      await action(main, 'Add expense').click()
-    }
+    await action(main, 'Save & view settlement').click()
+    await expect(action(main, 'Back to session')).toBeVisible()
+    await action(main, 'Add expense').click()
     const modal = dialog(page)
     await expect(modal).toContainText(/convert/i)
     await expect(field(modal, /^session name\b/i)).toHaveValue(scenario.prefill)
@@ -210,7 +207,7 @@ test('C10 completion is blocked for empty sessions and when a draft is pending',
 test('C11 language, theme, and default currency persist independently of existing money', async ({ page }) => {
   const main = await quickSplit(page, ['Aster'])
   await enterExpense(main, { description: 'Synthetic café', amount: '37.00' })
-  await action(main, 'Save').click()
+  await action(main, 'Save & view settlement').click()
   const original = await onlySession(page)
   expect(original.currency).toBe('CNY')
 

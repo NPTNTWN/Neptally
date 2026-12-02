@@ -88,9 +88,12 @@ const strings = {
   groupSkipped: ['Archived people skipped: {count}', 'ข้ามรายชื่อที่ซ่อน {count} คน'], archive: ['Archive', 'ซ่อน'], restore: ['Restore', 'คืนค่า'],
   archived: ['Archived', 'ซ่อนอยู่'], inactive: ['Inactive', 'ไม่ได้เข้าร่วม'], deactivate: ['Deactivate', 'นำออกจากกลุ่ม'], reactivate: ['Reactivate', 'เพิ่มกลับเข้ากลุ่ม'],
   continue: ['Continue', 'ถัดไป'], createSession: ['Create session', 'สร้างกลุ่ม'], save: ['Save', 'บันทึก'], saveAnother: ['Save & add another', 'บันทึกและเพิ่มรายการต่อ'],
+  saveAndSettle: ['Save & view settlement', 'บันทึกและดูสรุปยอดชำระ'],
   addExpense: ['Add expense', 'เพิ่มค่าใช้จ่าย'], edit: ['Edit', 'แก้ไข'], duplicate: ['Duplicate', 'ทำสำเนา'], delete: ['Delete', 'ลบ'], rename: ['Rename', 'เปลี่ยนชื่อ'],
   total: ['Total', 'ยอดรวม'], equal: ['Equally', 'แบ่งเท่ากัน'], custom: ['By amount', 'กำหนดยอดเอง'], itemized: ['By item', 'แยกตามรายการ'],
   method: ['How to split?', 'แบ่งอย่างไร'], selectAll: ['Select all', 'เลือกทั้งหมด'], selectNone: ['Select none', 'ไม่เลือกใคร'],
+  clearSelection: ['Clear', 'ล้างการเลือก'], itemsTotal: ['Items total', 'ยอดรวมรายการ'],
+  repeatedExpenseHint: ['Payer and date carried over. You can change either.', 'ใช้ผู้จ่ายและวันที่จากรายการก่อนหน้า แก้ไขได้ทั้งสองช่อง'],
   addItem: ['Add item', 'เพิ่มรายการ'], removeItem: ['Remove item', 'ลบรายการ'], itemName: ['Item name', 'ชื่อรายการ'],
   cancel: ['Cancel', 'ยกเลิก'], confirm: ['Confirm', 'ยืนยัน'], undo: ['Undo', 'เลิกทำ'], close: ['Close', 'ปิด'],
   removeExpense: ['Delete expense?', 'ลบค่าใช้จ่ายหรือไม่'], deletedExpense: ['Expense deleted.', 'ลบค่าใช้จ่ายแล้ว'],
@@ -119,6 +122,9 @@ const strings = {
   overpayment: ['Overpayment. This amount exceeds the balance for this transfer. Confirm only if the transfer happened.', 'ยอดโอนสูงกว่ายอดค้างของรายการนี้ ยืนยันเมื่อโอนเงินจริงแล้วเท่านั้น'],
   overpaymentConfirm: ['Press Confirm again to record this overpayment.', 'กดยืนยันอีกครั้งเพื่อบันทึกยอดชำระที่เกิน'],
   copy: ['Copy summary', 'คัดลอกสรุป'], copied: ['Summary copied.', 'คัดลอกสรุปแล้ว'], selectSummary: ['Select and copy this summary.', 'เลือกและคัดลอกข้อความสรุปนี้'],
+  shareSummary: ['Share summary', 'แชร์สรุป'], summaryFormat: ['Format', 'รูปแบบ'], summaryPreview: ['Preview', 'ตัวอย่าง'],
+  summarySimple: ['Simple', 'แบบย่อ'], summaryDetailed: ['Detailed', 'แบบละเอียด'],
+  effectiveShares: ['Individual shares after rounding', 'ส่วนแบ่งของแต่ละคนหลังคิดส่วนต่างจากการปัดเศษ'],
   roundingNote: ['Equal shares are rounded up. The payer receives the rounding credit.', 'ส่วนแบ่งเท่ากันปัดขึ้นและส่วนต่างเป็นของผู้จ่าย'],
   complete: ['Complete session', 'ปิดกลุ่ม'], reopen: ['Reopen', 'เปิดอีกครั้ง'], completionRule: ['Complete after saving an expense, settling all balances and finishing drafts.', 'ปิดกลุ่มได้เมื่อมีค่าใช้จ่าย ชำระครบ และทำฉบับร่างเสร็จแล้ว'],
   completeNeedsExpense: ['Add an expense before completing.', 'เพิ่มค่าใช้จ่ายก่อนปิดรายการ'], completeNeedsSettlement: ['Settle outstanding balances before completing.', 'ชำระยอดค้างก่อนปิดรายการ'], completeNeedsDraft: ['Finish or discard the draft before completing.', 'บันทึกหรือทิ้งฉบับร่างก่อนปิดรายการ'],
@@ -186,21 +192,21 @@ function formatDate(date, language) {
 // Keep these bilingual paragraphs synchronized with docs/USER-GUIDE.md.
 const guide = {
   en: [
-    ["Quick Split","Split one bill or purchase. Choose people, enter the amount and payer, then choose who shares it. Save and see who owes whom. To add a second expense, convert the bill to a session. The session name starts with the original expense name, and you can change it. Canceling keeps the original bill."],
-    ["New Session","Track multiple expenses for a trip, dinner or event. Name the session, choose people, add expenses as they occur, and settle whenever needed. Use Save & add another to keep entering expenses."],
-    ["How to split","Equally divides between selected people; By amount lets you enter exact individual shares; By item lets you choose who shares each dish or purchase on the bill. Equal shares round upward to the nearest 0.01, with the small surplus credited to the payer. If this reimburses more than the original cost, review the warning or use exact custom amounts."],
+    ["Quick Split","Split one bill or purchase in one form. Enter the amount, choose people and a payer, and decide who shares it. Save and see who owes whom. To add a second expense, convert the bill to a session. The session name starts with the original expense name, and you can change it. Canceling keeps the original bill."],
+    ["New Session","Track multiple expenses for a trip, dinner or event. Name the session, choose people, add expenses as they occur, and settle whenever needed. Use Save & add another to start a blank expense with the previous date and eligible payer. You can change both."],
+    ["How to split","Equally divides between selected people; By amount lets you enter exact individual shares; By item lets you choose who shares each dish or purchase. Use Select all or Clear on each item, and check the running total. Equal shares round upward to the nearest 0.01, with the small surplus credited to the payer. If this reimburses more than the original cost, review the warning or use exact custom amounts."],
     ["Correct mistakes","Open the three-dot menu beside an expense to edit, duplicate or delete it. Recorded payments stay in the session and balances update. Use Undo immediately after deleting an expense."],
     ["People and drafts","Reuse saved names or an optional saved group. You can also add someone within the expense. Uncheck a person to exclude them from one bill. Removing someone from the active roster changes future selections. Archived people remain in historical records. Resume drafts from Home. Draft amounts stay out of the totals until you save."],
-    ["Settlement","Open Settle from the session to see who pays whom and the total still to pay. Open Balance details to see what each person paid and how shares and rounding were applied. You can copy the summary to your group chat. Use Mark as paid or record a manual or partial payment after the actual transfer. Confirm any payment that exceeds the amount owed. Neptally does not move money. Undo any payment recorded by mistake. Complete a session once everyone has paid and drafts are finished. Reopen it from History before changing financial records."],
+    ["Settlement","Open Settle from the session to see who pays whom and the total still to pay. Open Balance details to see what each person paid and how shares and rounding were applied. Choose Share summary to preview Simple or Detailed text before copying. If automatic copying is unavailable, select and copy the preview manually. Use Mark as paid or record a manual or partial payment after the actual transfer. Confirm any payment that exceeds the amount owed. Neptally does not move money. Undo any payment recorded by mistake. Complete a session once everyone has paid and drafts are finished. Reopen it from History before changing financial records."],
     ["Settings and backup","Switch light/dark mode and EN/TH. Choose CNY or THB for new sessions. One currency per session; no conversion. Data stays in this browser, not in a shared cloud account. Export a JSON backup regularly. If storage is unavailable, you can keep working temporarily. Export your work as JSON before closing or reloading, since those changes have not been saved. Restore replaces the current data after confirmation; keep a backup first. Clearing browser data or changing devices can lose access to records. A backup contains personal data; share carefully. The loaded app can work without a network, but opening it offline is not guaranteed in V1."],
   ],
   th: [
-    ["หารบิล (Quick Split)","ใช้แบ่งค่าใช้จ่ายสำหรับบิลหรือการซื้อหนึ่งครั้ง เลือกผู้ร่วมรายการ ระบุยอดเงินและผู้จ่ายก่อน จากนั้นเลือกคนที่ร่วมแบ่ง บันทึกเพื่อดูว่าใครต้องจ่ายให้ใคร หากต้องการเพิ่มค่าใช้จ่ายอีก ให้เปลี่ยนบิลเป็นกลุ่มค่าใช้จ่าย ระบบจะใช้ชื่อรายการเดิมเป็นชื่อกลุ่มและให้แก้ไขได้ หากยกเลิก บิลเดิมจะยังอยู่"],
-    ["สร้างกลุ่มค่าใช้จ่าย (New Session)","ใช้บันทึกค่าใช้จ่ายหลายรายการ เช่น ทริป มื้ออาหาร หรือกิจกรรม ตั้งชื่อกลุ่ม เลือกผู้ร่วมรายการ แล้วเพิ่มค่าใช้จ่ายได้เรื่อย ๆ กดบันทึกและเพิ่มรายการต่อเมื่อต้องการกรอกหลายรายการ"],
-    ["วิธีแบ่ง","แบ่งเท่ากันระหว่างคนที่เลือก / กำหนดยอดของแต่ละคนเอง / แยกตามรายการอาหารหรือสินค้า การแบ่งเท่ากันจะปัดขึ้นถึงหน่วย 0.01 และให้ส่วนต่างแก่ผู้ที่จ่ายก่อน หากยอดรับคืนสูงกว่าค่าใช้จ่ายจริง ให้ตรวจสอบคำเตือนหรือกำหนดยอดเอง"],
+    ["หารบิล (Quick Split)","แบ่งค่าใช้จ่ายสำหรับบิลหรือการซื้อหนึ่งครั้งในหน้าเดียว ระบุยอดเงิน เลือกผู้ร่วมรายการ ผู้จ่าย และคนที่ร่วมแบ่ง บันทึกเพื่อดูว่าใครต้องจ่ายให้ใคร หากต้องการเพิ่มค่าใช้จ่ายอีก ให้เปลี่ยนบิลเป็นกลุ่มค่าใช้จ่าย ระบบจะใช้ชื่อรายการเดิมเป็นชื่อกลุ่มและให้แก้ไขได้ หากยกเลิก บิลเดิมจะยังอยู่"],
+    ["สร้างกลุ่มค่าใช้จ่าย (New Session)","ใช้บันทึกค่าใช้จ่ายหลายรายการ เช่น ทริป มื้ออาหาร หรือกิจกรรม ตั้งชื่อกลุ่ม เลือกผู้ร่วมรายการ แล้วเพิ่มค่าใช้จ่ายได้เรื่อย ๆ กดบันทึกและเพิ่มรายการต่อเพื่อเริ่มรายการใหม่ โดยใช้วันที่เดิมและผู้จ่ายเดิมที่ยังอยู่ในกลุ่ม แก้ไขได้ทั้งสองช่อง"],
+    ["วิธีแบ่ง","แบ่งเท่ากันระหว่างคนที่เลือก / กำหนดยอดของแต่ละคนเอง / แยกตามรายการอาหารหรือสินค้า ใช้เลือกทั้งหมดหรือล้างการเลือกในแต่ละรายการ และตรวจสอบยอดรวมรายการ การแบ่งเท่ากันจะปัดขึ้นถึงหน่วย 0.01 และให้ส่วนต่างแก่ผู้ที่จ่ายก่อน หากยอดรับคืนสูงกว่าค่าใช้จ่ายจริง ให้ตรวจสอบคำเตือนหรือกำหนดยอดเอง"],
     ["แก้ไขข้อผิดพลาด","เปิดเมนูสามจุดข้างค่าใช้จ่ายเพื่อแก้ไข ทำสำเนา หรือลบ ระบบจะคำนวณยอดค้างใหม่โดยเก็บรายการชำระเดิมไว้ กดเลิกทำได้ทันทีหลังลบค่าใช้จ่าย"],
     ["รายชื่อและฉบับร่าง","เลือกชื่อหรือกลุ่มรายชื่อที่เคยบันทึก หรือเพิ่มคนใหม่ในหน้าค่าใช้จ่าย ยกเลิกการเลือกคนที่ไม่ร่วมบิลนั้น การนำคนออกจากกลุ่มมีผลต่อค่าใช้จ่ายใหม่ ไม่กระทบรายการเดิม รายชื่อที่ซ่อนยังอยู่ในประวัติการเงิน กลับหน้าหลักเพื่อทำฉบับร่างต่อได้ ฉบับร่างจะยังไม่รวมในยอดจนกว่าจะบันทึก"],
-    ["สรุปยอดชำระ","เปิดสรุปยอดชำระจากหน้ากลุ่มเพื่อดูว่าใครต้องโอนให้ใครและยอดค้างรวม เปิดรายละเอียดของยอดเพื่อดูว่าแต่ละคนจ่ายไปเท่าไร มีส่วนแบ่งและส่วนต่างจากการปัดเศษเท่าไร คัดลอกสรุปไปส่งในแชตกลุ่มได้ หลังโอนเงินจริงแล้วให้กดบันทึกว่าชำระแล้ว หรือระบุผู้โอน ผู้รับ และยอดเองได้ รวมถึงการชำระบางส่วน ยืนยันอีกครั้งเมื่อยอดสูงกว่ายอดค้าง เว็บไซต์ไม่ได้โอนเงินให้ ยกเลิกรายการชำระที่บันทึกผิดได้ ปิดกลุ่มเมื่อชำระครบและไม่มีฉบับร่าง หากต้องการแก้ไขข้อมูลการเงิน ให้เปิดกลุ่มอีกครั้งจากหน้าประวัติ"],
+    ["สรุปยอดชำระ","เปิดสรุปยอดชำระจากหน้ากลุ่มเพื่อดูว่าใครต้องโอนให้ใครและยอดค้างรวม เปิดรายละเอียดของยอดเพื่อดูว่าแต่ละคนจ่ายไปเท่าไร มีส่วนแบ่งและส่วนต่างจากการปัดเศษเท่าไร เลือกแชร์สรุปเพื่อดูตัวอย่างแบบย่อหรือแบบละเอียดก่อนคัดลอก หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความตัวอย่างแล้วคัดลอกเอง หลังโอนเงินจริงแล้วให้กดบันทึกว่าชำระแล้ว หรือระบุผู้โอน ผู้รับ และยอดเองได้ รวมถึงการชำระบางส่วน ยืนยันอีกครั้งเมื่อยอดสูงกว่ายอดค้าง เว็บไซต์ไม่ได้โอนเงินให้ ยกเลิกรายการชำระที่บันทึกผิดได้ ปิดกลุ่มเมื่อชำระครบและไม่มีฉบับร่าง หากต้องการแก้ไขข้อมูลการเงิน ให้เปิดกลุ่มอีกครั้งจากหน้าประวัติ"],
     ["การตั้งค่าและสำรองข้อมูล","สลับธีมสว่าง/มืดและภาษา EN/TH เลือก CNY หรือ THB สำหรับรายการใหม่ แต่ละกลุ่มใช้สกุลเงินเดียว ไม่มีการแปลงสกุลเงิน ข้อมูลอยู่ในเบราว์เซอร์นี้ ไม่ได้ซิงก์ผ่านคลาวด์ ควรส่งออกไฟล์ JSON สำรองเป็นระยะ หากใช้พื้นที่จัดเก็บไม่ได้ คุณยังทำงานต่อได้ชั่วคราว ให้ส่งออกเป็น JSON ก่อนปิดหรือโหลดหน้าใหม่ เพราะการเปลี่ยนแปลงยังไม่ได้บันทึก การกู้คืนจะแทนที่ข้อมูลปัจจุบันหลังยืนยัน ควรสำรองก่อน การล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องอาจทำให้เข้าถึงข้อมูลเดิมไม่ได้ ไฟล์สำรองมีข้อมูลส่วนตัว ควรระวังการส่งต่อ เมื่อเปิดเว็บไซต์ไว้แล้วสามารถใช้งานโดยไม่มีอินเทอร์เน็ตได้ แต่ยังไม่รับประกันว่าจะเปิดใหม่แบบออฟไลน์ได้ใน V1"],
   ],
 };
@@ -483,7 +489,7 @@ const {
 } = modules.calculations;
 
 const STORAGE_KEY = 'neptally:data';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 const CURRENCIES = new Set(['CNY', 'THB']);
 const LANGUAGES = new Set(['en', 'th']);
@@ -651,8 +657,40 @@ function validateSession(session, people, registerId) {
   }
 }
 
-function validateDrafts(drafts, people, sessions) {
-  record(drafts, 'drafts', ['setup', 'bySessionId']);
+function validateExpenseDraftFields(draft, members) {
+  string(draft.description, 'draft expense description');
+  string(draft.expenseDate, 'draft expense date');
+  string(draft.amount, 'draft expense amount');
+  requireValue(draft.payerId === '' || members.has(draft.payerId), 'Invalid draft payer reference');
+  requireValue(METHODS.has(draft.method), 'Invalid draft allocation method');
+  references(draft.beneficiaryIds, members, 'draft beneficiary');
+  record(draft.customAmounts, 'draft custom amounts');
+  for (const [memberId, amount] of Object.entries(draft.customAmounts)) {
+    requireValue(members.has(memberId), 'Invalid draft custom share reference');
+    string(amount, 'draft custom share amount');
+  }
+  for (const item of array(draft.items, 'draft items')) {
+    record(item, 'draft item', ['name', 'amount', 'beneficiaryIds']);
+    string(item.name, 'draft item name');
+    string(item.amount, 'draft item amount');
+    references(item.beneficiaryIds, members, 'draft item beneficiary');
+  }
+}
+
+function validateDrafts(drafts, people, sessions, legacy) {
+  record(drafts, 'drafts', legacy ? ['setup', 'bySessionId'] : ['setup', 'bySessionId', 'quick']);
+  if (!legacy && drafts.quick !== null) {
+    requireValue(drafts.setup?.kind !== 'quick', 'Multiple unattached Quick Split drafts');
+    const quick = drafts.quick;
+    record(quick, 'Quick Split draft', ['currency', 'memberIds', 'expense']);
+    requireValue(CURRENCIES.has(quick.currency), 'Invalid Quick Split currency');
+    references(quick.memberIds, people, 'Quick Split participant');
+    const expense = quick.expense;
+    record(expense, 'Quick Split expense draft', ['mode', 'description', 'expenseDate', 'payerId', 'method',
+      'amount', 'beneficiaryIds', 'customAmounts', 'items']);
+    requireValue(expense.mode === 'new', 'Invalid Quick Split draft mode');
+    validateExpenseDraftFields(expense, new Set(quick.memberIds));
+  }
   if (drafts.setup !== null) {
     const setup = drafts.setup;
     record(setup, 'setup draft', ['mode', 'kind', 'name', 'eventDate', 'currency', 'memberIds']);
@@ -677,30 +715,18 @@ function validateDrafts(drafts, people, sessions) {
       requireValue(session.expenses.some(expense => expense.id === draft.expenseId), 'Invalid draft expense reference');
     }
     const members = new Set(session.memberIds);
-    string(draft.description, 'draft expense description');
-    string(draft.expenseDate, 'draft expense date');
-    string(draft.amount, 'draft expense amount');
-    requireValue(draft.payerId === '' || members.has(draft.payerId), 'Invalid draft payer reference');
-    requireValue(METHODS.has(draft.method), 'Invalid draft allocation method');
-    references(draft.beneficiaryIds, members, 'draft beneficiary');
-    record(draft.customAmounts, 'draft custom amounts');
-    for (const [memberId, amount] of Object.entries(draft.customAmounts)) {
-      requireValue(members.has(memberId), 'Invalid draft custom share reference');
-      string(amount, 'draft custom share amount');
-    }
-    for (const item of array(draft.items, 'draft items')) {
-      record(item, 'draft item', ['name', 'amount', 'beneficiaryIds']);
-      string(item.name, 'draft item name');
-      string(item.amount, 'draft item amount');
-      references(item.beneficiaryIds, members, 'draft item beneficiary');
-    }
+    validateExpenseDraftFields(draft, members);
   }
 }
 
 function validateDocument(document) {
+  return validateSchema(document, SCHEMA_VERSION);
+}
+
+function validateSchema(document, version) {
   record(document, 'storage document');
   requireValue(Number.isSafeInteger(document.schemaVersion) && document.schemaVersion >= 0, 'Invalid schema version');
-  if (document.schemaVersion !== SCHEMA_VERSION) {
+  if (document.schemaVersion !== version) {
     throw new StorageError('unsupported', 'Unsupported storage schema');
   }
   record(document, 'storage document', ['schemaVersion', 'revision', 'preferences', 'people', 'groups', 'sessions', 'drafts']);
@@ -741,7 +767,7 @@ function validateDocument(document) {
     validateSession(session, people, registerId);
     sessions.set(session.id, session);
   }
-  validateDrafts(document.drafts, people, sessions);
+  validateDrafts(document.drafts, people, sessions, version === 1);
   return document;
 }
 
@@ -780,7 +806,7 @@ function createEmptyDocument({
     schemaVersion: SCHEMA_VERSION, revision: 0,
     preferences: { selfPersonId, language, theme, defaultCurrency },
     people: [{ id: selfPersonId, name: '', archived: false, createdAt: now, updatedAt: now }],
-    groups: [], sessions: [], drafts: { setup: null, bySessionId: {} }
+    groups: [], sessions: [], drafts: { setup: null, bySessionId: {}, quick: null }
   });
 }
 
@@ -792,13 +818,19 @@ function parseDocument(json) {
   } catch (error) {
     throw new StorageError('corrupt', 'Invalid JSON document', { cause: error });
   }
-  if (parsed?.schemaVersion === SCHEMA_VERSION) {
+  if (parsed?.schemaVersion === 1 || parsed?.schemaVersion === SCHEMA_VERSION) {
     // JSON.parse can round a fractional token to an integer before validation.
     // Skip valid JSON strings and require ordinary integer tokens in our schema.
     const tokens = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
     for (const [token] of json.matchAll(tokens)) {
       requireValue(token.startsWith('"') || /^-?\d+$/.test(token), 'Expected integer JSON numbers');
     }
+  }
+  if (parsed?.schemaVersion === 1) {
+    return migrateDocument(parsed, { migrations: new Map([[1, document => {
+      validateSchema(document, 1);
+      return { ...document, schemaVersion: 2, drafts: { ...document.drafts, quick: null } };
+    }]]) });
   }
   return validateDocument(parsed);
 }
@@ -887,7 +919,7 @@ function prepareRestore(json, currentDocument, expectedRaw) {
     sessions: document.sessions.length,
     expenses: 0,
     payments: 0,
-    drafts: Object.keys(document.drafts.bySessionId).length + (document.drafts.setup === null ? 0 : 1)
+    drafts: Object.keys(document.drafts.bySessionId).length + Number(document.drafts.setup !== null) + Number(document.drafts.quick !== null)
   };
   for (const session of document.sessions) {
     counts.expenses += session.expenses.length;
@@ -928,7 +960,7 @@ return { STORAGE_KEY, SCHEMA_VERSION, StorageError, validateDocument, createId, 
 // expenses.js
 modules.expenses = (() => {
 const {
-  allocateCustom, allocateEqual, allocateItems, allocationAcknowledgement, parseMinor, ROUNDING_POLICY_ID,
+  allocateCustom, allocateEqual, allocateItems, allocationAcknowledgement, parseMinor, MAX_EXPENSE_MINOR, ROUNDING_POLICY_ID,
 } = modules.calculations;
 const { formatMinor, currencySymbol } = modules.language;
 
@@ -1094,6 +1126,7 @@ function changeId(ids, id, included) {
 }
 
 function renderSetup(ui, kind) {
+  if (kind === 'quick') return renderExpense(ui, null);
   const saved = ui.data.drafts.setup;
   const title = ui.t(kind === 'quick' ? 'quick' : 'newSession');
   if (saved && saved.kind !== kind) {
@@ -1474,7 +1507,7 @@ function buildExpense(draft, original) {
   };
 }
 
-function selection(ui, ids, selectedIds, onChange, personLabel) {
+function selection(ui, ids, selectedIds, onChange, personLabel, compact = false) {
   const choices = ui.node('div', { class: 'choose-grid expense-choices' });
   const update = next => {
     selectedIds = next;
@@ -1483,39 +1516,62 @@ function selection(ui, ids, selectedIds, onChange, personLabel) {
   };
   choices.append(...ids.map(id => personCheck(ui, id, selectedIds.includes(id), checked => {
     update(changeId(selectedIds, id, checked));
-  }, ui.node('span', { class: 'setup-person' }, ui.avatar(id), ui.node('span', {}, personLabel(id))))));
-  return ui.node('fieldset', {}, ui.node('legend', {}, ui.t('participants')),
+  }, compact ? personLabel(id) : ui.node('span', { class: 'setup-person' }, ui.avatar(id), ui.node('span', {}, personLabel(id))))));
+  return ui.node('fieldset', { class: compact ? 'item-people' : null }, ui.node('legend', {}, ui.t('participants')),
     ui.actions(ui.button(ui.t('selectAll'), () => update([...ids]), { class: 'button-quiet' }),
-      ui.button(ui.t('selectNone'), () => update([]), { class: 'button-quiet' })), choices);
+      ui.button(ui.t(compact ? 'clearSelection' : 'selectNone'), () => update([]), { class: 'button-quiet' })), choices);
 }
 
 const amountInput = (ui, value = '') => ui.input(value, { inputmode: 'decimal' });
 
-function renderExpense(ui, sessionId) {
-  const session = ui.sessionOf(sessionId);
-  const saved = currentDraft(ui.data, sessionId);
+function renderExpense(ui, sessionId, repeated) {
+  const quick = sessionId === null;
+  const legacy = quick && ui.data.drafts.setup?.kind === 'quick' ? ui.data.drafts.setup : null;
+  const combined = quick ? ui.data.drafts.quick : null;
+  const setup = quick ? legacy ?? defaultSetup(ui, 'quick') : null;
+  const session = quick ? {
+    kind: 'quick', expenses: [], inactiveIds: [],
+    memberIds: [...(combined?.memberIds ?? setup.memberIds)], currency: combined?.currency ?? setup.currency,
+  } : ui.sessionOf(sessionId);
+  const saved = quick ? combined?.expense : currentDraft(ui.data, sessionId);
   if (!saved && session.kind === 'quick' && session.expenses.length) {
     return ui.panel(ui.heading(ui.sessionName(session)), ui.actions(
       ui.link(ui.t('settle'), sessionRoute(sessionId, 'settle'), 'button'),
       ui.button(ui.t('addExpense'), () => convertQuick(ui, sessionId), { class: 'primary' })));
   }
   const defaults = defaultExpense(ui, session);
+  if (repeated) {
+    defaults.expenseDate = repeated.expenseDate;
+    if (activeIds(session).includes(repeated.payerId)) defaults.payerId = repeated.payerId;
+  }
+  if (quick) defaults.payerId ??= '';
+  if (quick && legacy) {
+    defaults.expenseDate = legacy.eventDate;
+    defaults.description = legacy.name;
+  }
   const draft = structuredClone(saved ?? defaults);
   const original = draft.mode === 'edit' ? session.expenses.find(item => item.id === draft.expenseId) : null;
   const route = sessionRoute(sessionId, 'expense');
-  const returnRoute = sessionRoute(sessionId, session.kind === 'quick' && session.expenses.length ? 'settle' : 'session');
+  const returnRoute = quick ? 'home' : sessionRoute(sessionId, session.kind === 'quick' && session.expenses.length ? 'settle' : 'session');
   const blankItem = () => ({ name: '', amount: '', beneficiaryIds: activeIds(session) });
   const problem = notices(ui);
   const preview = ui.node('section', { class: 'panel stack', 'aria-live': 'polite', dataset: { testid: 'allocation-preview' } });
   const inactiveNotice = ui.node('p', { class: 'notice', role: 'status' });
   const splitFields = ui.node('div', { class: 'stack' });
+  const itemsTotal = ui.node('output', { class: 'row between item-total', dataset: { testid: 'items-total' } });
+  const addItem = ui.button(ui.labelled('plus', ui.t('addItem')), () => {
+    draft.items.push(blankItem());
+    drawSplit();
+    changeField();
+    splitFields.querySelector('.item-card:last-of-type input')?.focus();
+  });
   const description = ui.input(draft.description, { maxlength: 160 });
   const date = ui.node('input', { type: 'date', value: draft.expenseDate, required: true });
   const amount = amountInput(ui, draft.amount);
-  const amountField = ui.node('div', { class: 'amount-entry' }, ui.field(ui.t('amount'), amount),
-    ui.node('span', { class: 'amount-prefix', 'aria-hidden': 'true' }, currencySymbol(session.currency)));
+  const prefix = ui.node('span', { class: 'amount-prefix', 'aria-hidden': 'true' }, currencySymbol(session.currency));
+  const amountField = ui.node('div', { class: 'amount-entry' }, ui.field(ui.t('amount'), amount), prefix);
   const amountSpot = ui.node('div');
-  const eligible = session.memberIds.filter(id => draft.mode === 'edit' || !session.inactiveIds.includes(id) || draftReferences(draft, id));
+  let eligible = session.memberIds.filter(id => draft.mode === 'edit' || !session.inactiveIds.includes(id) || draftReferences(draft, id));
   const personLabel = id => session.inactiveIds.includes(id)
     ? `${ui.personName(id)} · ${ui.t('inactive')}` : ui.personName(id);
   const payer = ui.select(draft.payerId, [['', ui.t('choosePerson')], ...eligible.map(id => [id, personLabel(id)])]);
@@ -1525,14 +1581,78 @@ function renderExpense(ui, sessionId) {
   })]));
   let committed = false;
 
+  function writeDraft(doc, next) {
+    if (!quick) return setExpenseDraft(doc, sessionId, next);
+    doc.drafts.quick = next ? { currency: session.currency, memberIds: [...session.memberIds], expense: next } : null;
+    if (doc.drafts.setup?.kind === 'quick') doc.drafts.setup = null;
+  }
+
   function persist() {
     const meaningfulItems = draft.items.filter(item => item.name || item.amount
       || JSON.stringify(item.beneficiaryIds) !== JSON.stringify(defaults.beneficiaryIds));
     const allowed = { ...defaults, ...draft, items: meaningfulItems };
-    const meaningful = draft.mode !== 'new' || JSON.stringify(allowed) !== JSON.stringify(defaults);
+    const meaningful = draft.mode !== 'new' || JSON.stringify(allowed) !== JSON.stringify(defaults)
+      || (quick && (legacy || session.currency !== setup.currency
+        || JSON.stringify(session.memberIds) !== JSON.stringify(setup.memberIds)));
     const next = meaningful ? allowed : null;
-    if (JSON.stringify(currentDraft(ui.data, sessionId)) === JSON.stringify(next)) return;
-    if (!ui.change(doc => { setExpenseDraft(doc, sessionId, next); }, { redraw: false })) problem.textContent = ui.t('invalid');
+    const existing = quick ? ui.data.drafts.quick : currentDraft(ui.data, sessionId);
+    const proposed = quick && next ? { currency: session.currency, memberIds: session.memberIds, expense: next } : next;
+    if (!legacy && JSON.stringify(existing) === JSON.stringify(proposed)) return;
+    if (!ui.change(doc => writeDraft(doc, next), { redraw: false })) problem.textContent = ui.t('invalid');
+  }
+
+  function updateQuickMember(id, selected) {
+    if (session.memberIds.includes(id) === selected) return;
+    session.memberIds = changeId(session.memberIds, id, selected);
+    eligible = session.memberIds;
+    if (!selected) removeDraftPerson(ui.data, session, draft, id);
+    else draft.beneficiaryIds = changeId(draft.beneficiaryIds, id, true);
+    draft.payerId ||= defaultPayer(ui.data, session) ?? '';
+    payer.replaceChildren(...ui.select(draft.payerId,
+      [['', ui.t('choosePerson')], ...eligible.map(member => [member, personLabel(member)])]).children);
+    payer.value = draft.payerId;
+    drawSplit();
+    changeField();
+  }
+
+  function quickParticipants() {
+    const choices = ui.node('div', { class: 'choose-grid' });
+    const draw = () => choices.replaceChildren(...ui.data.people
+      .filter(person => !person.archived || session.memberIds.includes(person.id))
+      .map(person => personCheck(ui, person.id, session.memberIds.includes(person.id),
+        checked => updateQuickMember(person.id, checked),
+        ui.node('span', { class: 'setup-person' }, ui.avatar(person.id), ui.node('span', {}, personLabel(person.id))))));
+    const name = ui.input('', { maxlength: 160 });
+    const add = () => {
+      if (!name.value.trim()) { name.focus(); return; }
+      let id;
+      if (!ui.change(doc => { id = newContact(ui, doc, name.value.trim()); }, { redraw: false })) return;
+      updateQuickMember(id, true);
+      name.value = '';
+      draw();
+      name.focus();
+    };
+    name.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.defaultPrevented && !event.isComposing) { event.preventDefault(); add(); }
+    });
+    draw();
+    const groups = ui.select('', [['', ui.t('chooseGroup')], ...ui.data.groups.map(group => [group.id, group.name])]);
+    const notice = ui.node('p', { class: 'notice', role: 'status' });
+    return ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('joining')), choices,
+      ui.data.groups.length ? ui.node('div', { class: 'inline-add' }, ui.field(ui.t('groups'), groups),
+        ui.button(ui.t('apply'), () => {
+          const group = ui.data.groups.find(item => item.id === groups.value);
+          if (!group) return;
+          const available = group.memberIds.filter(id => ui.data.people.some(person => person.id === id && !person.archived));
+          for (const id of available) updateQuickMember(id, true);
+          notice.textContent = ui.t('groupSkipped', { count: group.memberIds.length - available.length });
+          draw();
+        }), notice) : null,
+      ui.node('div', { class: 'inline-add' }, autocomplete(ui, name, ui.t('newPerson'),
+        () => contactEntries(ui, id => !session.memberIds.includes(id)), entry => {
+          updateQuickMember(entry.id, true); name.value = ''; draw();
+        }),
+      ui.button(ui.icon('plus'), add, { class: 'icon-button', 'aria-label': ui.t('addPerson') })));
   }
 
   function changeField() {
@@ -1551,6 +1671,19 @@ function renderExpense(ui, sessionId) {
   }
 
   function drawPreview() {
+    if (draft.method === 'itemized') {
+      let total = 0;
+      try {
+        for (const item of draft.items) {
+          if (item.amount.trim()) total += parseMinor(item.amount);
+          if (total > MAX_EXPENSE_MINOR) throw new RangeError();
+        }
+      } catch {
+        total = null;
+      }
+      itemsTotal.replaceChildren(ui.node('strong', {}, ui.t('itemsTotal')),
+        total === null ? '—' : ui.money(total, session.currency));
+    }
     const inactive = session.inactiveIds.filter(id => allocationPeople(draft).has(id));
     inactiveNotice.textContent = (draft.mode === 'duplicate' || draft.mode === 'new') && inactive.length
       ? `${ui.t('reviewInactive')} ${inactive.map(ui.personName).join(', ')}` : '';
@@ -1612,27 +1745,23 @@ function renderExpense(ui, sessionId) {
         const itemAmount = amountInput(ui, item.amount);
         name.addEventListener('input', () => { item.name = name.value; changeField(); });
         itemAmount.addEventListener('input', () => { item.amount = itemAmount.value; changeField(); });
-        const remove = ui.button(ui.t('removeItem'), () => {
+        const remove = ui.button(ui.labelled('trash', ui.t('removeItem')), () => {
           draft.items.splice(index, 1);
           drawSplit();
           changeField();
-          splitFields.querySelector('button:last-child')?.focus();
-        });
-        return ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('itemNumber', { number: index + 1 })),
-          ui.node('div', { class: 'grid' },
+          const cards = splitFields.querySelectorAll('.item-card');
+          (cards[Math.min(index, cards.length - 1)]?.querySelector('input') ?? addItem).focus();
+        }, { class: 'button-quiet' });
+        return ui.node('fieldset', { class: 'stack item-card' }, ui.node('legend', {}, ui.t('itemNumber', { number: index + 1 })),
+          ui.node('div', { class: 'item-fields' },
             autocomplete(ui, name, ui.t('itemName'), () => expenseEntries(ui, true)),
             ui.field(ui.t('amount'), itemAmount)),
           selection(ui, eligible, item.beneficiaryIds, ids => {
             item.beneficiaryIds = ids;
             changeField();
-          }, personLabel),
+          }, personLabel, true),
           ui.actions(remove));
-      }), ui.actions(ui.button(ui.t('addItem'), () => {
-        draft.items.push(blankItem());
-        drawSplit();
-        changeField();
-        splitFields.querySelector('fieldset:last-of-type input')?.focus();
-      })));
+      }), ui.node('div', { class: 'row between item-controls' }, addItem, itemsTotal));
     }
   }
 
@@ -1655,30 +1784,58 @@ function renderExpense(ui, sessionId) {
 
   const saveAnother = ui.node('button', { type: 'submit' }, ui.labelled('plus', ui.t('saveAnother')));
   const discard = ui.button(ui.t('discard'), () => {
-    if (!currentDraft(ui.data, sessionId)) return ui.navigate(returnRoute, true);
+    if (!(quick ? ui.data.drafts.quick || ui.data.drafts.setup?.kind === 'quick' : currentDraft(ui.data, sessionId))) {
+      return ui.navigate(returnRoute, true);
+    }
     ui.dialog({
       title: ui.t('discardQuestion'), confirmLabel: ui.t('discard'), submit: () => {
-        if (!ui.change(doc => { setExpenseDraft(doc, sessionId, null); }, { redraw: false })) return false;
+        if (!ui.change(doc => writeDraft(doc, null), { redraw: false })) return false;
         ui.navigate(returnRoute, true);
         return true;
       },
     });
   }, { class: 'button-quiet danger' });
-  const title = draft.mode === 'edit' ? 'editExpense' : draft.mode === 'duplicate' ? 'duplicateExpense' : 'addExpense';
-  const form = ui.node('form', { class: 'panel stack expense-form' },
+  const title = quick ? 'quick' : draft.mode === 'edit' ? 'editExpense' : draft.mode === 'duplicate' ? 'duplicateExpense' : 'addExpense';
+  const currency = quick ? ui.select(session.currency, [['CNY', '¥ CNY'], ['THB', '฿ THB']], { onchange: event => {
+    session.currency = event.target.value;
+    prefix.textContent = currencySymbol(session.currency);
+    changeField();
+  } }) : null;
+  const form = ui.node('form', { class: quick ? 'stack expense-form quick-form' : 'panel stack expense-form' },
     ui.node('div', { class: 'page-heading' }, ui.heading(ui.t(title)),
-      ui.node('p', { class: 'muted' }, `${ui.sessionName(session)} · ${session.currency}`)),
+      quick ? null : ui.node('p', { class: 'muted' }, `${ui.sessionName(session)} · ${session.currency}`)),
+    quick ? [amountSpot, autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), null, true),
+      ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency)),
+      quickParticipants(), ui.field(ui.t('payer'), payer)] :
     ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('expenseDetails')), amountSpot,
     autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), null, true),
-    baseFields),
+    baseFields, repeated && !saved ? ui.node('small', {}, ui.t('repeatedExpenseHint')) : null),
     ui.node('fieldset', {}, ui.node('legend', {}, ui.t('method')), ui.node('div', { class: 'method-segments' },
       [...methodControls].map(([method, radio]) => ui.node('label', { class: 'check' }, radio, ui.t(method))))),
     splitFields, inactiveNotice, preview, problem,
-    ui.actions(ui.node('button', { class: 'primary', type: 'submit' }, ui.labelled('check', ui.t('save'))), saveAnother, discard));
+    ui.actions(ui.node('button', { class: 'primary', type: 'submit' }, ui.labelled('check', ui.t(quick ? 'saveAndSettle' : 'save'))),
+      quick ? null : saveAnother, discard));
 
   function commit(another, acknowledgementKey = null) {
     if (committed) return false;
+    let savedId = sessionId;
     const savedExpense = ui.change(doc => {
+      if (quick) {
+        if (session.memberIds.length < 2 || !session.memberIds.includes(draft.payerId)) return false;
+        const candidate = buildExpense(draft);
+        if (candidate.acknowledgement && candidate.acknowledgement.allocationKey !== acknowledgementKey) return false;
+        const stamp = now();
+        savedId = ui.id(doc);
+        const expense = { ...candidate, id: ui.id(doc, [savedId]), createdAt: stamp, updatedAt: stamp };
+        doc.sessions.push({
+          id: savedId, kind: 'quick', name: candidate.description, currency: session.currency,
+          currencyLockedAt: stamp, eventDate: candidate.expenseDate, status: 'open',
+          memberIds: [...session.memberIds], inactiveIds: [], expenses: [expense], payments: [],
+          createdAt: stamp, updatedAt: stamp, completedAt: null,
+        });
+        writeDraft(doc, null);
+        return true;
+      }
       const current = doc.sessions.find(entry => entry.id === sessionId);
       if (current?.status !== 'open' || !current.memberIds.includes(draft.payerId)) return false;
       const editing = draft.mode === 'edit';
@@ -1706,10 +1863,11 @@ function renderExpense(ui, sessionId) {
     committed = true;
     ui.savedToast('expenseSaved');
     if (session.kind === 'quick') {
-      ui.navigate(sessionRoute(sessionId, 'settle'), true);
+      ui.navigate(sessionRoute(savedId, 'settle'), true);
       if (another) convertQuick(ui, sessionId);
     } else {
-      ui.navigate(another ? route : sessionRoute(sessionId), true);
+      ui.navigate(another ? route : sessionRoute(sessionId), true,
+        another ? { payerId: draft.payerId, expenseDate: draft.expenseDate } : null);
     }
     return true;
   }
@@ -1717,6 +1875,10 @@ function renderExpense(ui, sessionId) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (committed) return;
+    if (quick && session.memberIds.length < 2) {
+      problem.textContent = ui.t('choosePeople');
+      return;
+    }
     const another = event.submitter === saveAnother;
     if (!draft.payerId || (draft.mode !== 'edit' && session.inactiveIds.some(id => allocationPeople(draft).has(id)))) {
       problem.textContent = ui.t(draft.payerId ? 'reviewInactive' : 'invalid');
@@ -1746,7 +1908,7 @@ function renderExpense(ui, sessionId) {
       },
     });
   });
-  return ui.node('div', { class: 'stack' }, form,
+  return quick ? form : ui.node('div', { class: 'stack' }, form,
     ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.labelled('users', ui.t('manageParticipants')),
       ui.icon('chevron-down')), renderRoster(ui, sessionId)));
 }
@@ -1760,7 +1922,7 @@ const { parseMinor, deriveLedger, suggestTransfers } = modules.calculations;
 const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } = modules.storage;
 const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } = modules.expenses;
 
-const VERSION = '0.4.5';
+const VERSION = '0.4.6';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -1787,6 +1949,7 @@ let storageStatus = boot.status;
 let expenseUndo = null;
 let historyFilter = 'all';
 let renderRoute = '';
+let repeatedEntry = null;
 let openMenu = null;
 let entryDepth = Number(history.state?.neptallyDepth || 0);
 
@@ -1915,7 +2078,8 @@ function announce(text) {
   announcer.textContent = text;
 }
 
-function navigate(route, replace = false) {
+function navigate(route, replace = false, expenseDefaults = null) {
+  repeatedEntry = expenseDefaults ? { route, expenseDefaults } : null;
   const hash = `#${route}`;
   if (location.hash !== hash) {
     if (!replace) entryDepth += 1;
@@ -2093,6 +2257,9 @@ function home() {
   const hero = node('header', { class: 'page-heading' }, heading(key('overview')), node('p', { class: 'muted' }, key('intro')));
   const drafts = [];
   if (model.drafts.setup) drafts.push(link(`${key('resume')} · ${key(model.drafts.setup.kind === 'quick' ? 'quick' : 'newSession')}`, `setup/${model.drafts.setup.kind}`));
+  if (model.drafts.quick && model.drafts.setup?.kind !== 'quick') {
+    drafts.push(link(`${key('resume')} · ${key('quick')}`, 'setup/quick'));
+  }
   for (const id of Object.keys(model.drafts.bySessionId)) {
     const session = sessionOf(id);
     if (session) drafts.push(link(`${key('resume')} · ${sessionName(session)}`, `expense/${encoded(id)}`));
@@ -2485,7 +2652,7 @@ function settlementSection(session, ledger, transfers) {
       node('details', { class: 'disclosure inner-disclosure' }, node('summary', {}, labelled('sliders-horizontal', key('balanceDetails')),
         icon('chevron-down')), list(details, 'balance-details'))),
     panel(heading(key('repayments'), 2), list(paymentRows, 'payments', key('noRepayments'))),
-    actions(button(labelled('copy', key('copy')), () => copySummary(session, ledger, transfers))));
+    actions(button(labelled('copy', key('shareSummary')), () => shareSummary(session, ledger, transfers))));
 }
 
 function confirmSuggestedPayment(session, suggested) {
@@ -2578,24 +2745,54 @@ function confirmPaymentUndo(session, payment) {
   });
 }
 
-async function copySummary(session, ledger, transfers) {
-  const summary = [`${sessionName(session)} (${key('total')} ${formatMinor(ledger.totalMinor, session.currency)})`,
-    '', key('transfers'), ...(transfers.length ? transfers.map(entry =>
-      transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency, true)) : [key('noTransfers')])].join('\n');
-  try {
-    await navigator.clipboard.writeText(summary);
-    toast(key('copied'));
-  } catch {
-    const area = node('textarea', { class: 'summary', readOnly: true, value: summary, 'aria-label': key('copy') });
-    dialog({ title: key('selectSummary'), content: area, hideCancel: true });
-    area.select();
+function shareSummary(session, ledger, transfers) {
+  const amount = minor => formatMinor(minor, session.currency);
+  const transfer = entry => transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency, true);
+  const headingLine = `${sessionName(session)} (${key('total')} ${amount(ledger.totalMinor)})`;
+  const remaining = ['', key('transfers'), ...(transfers.length ? transfers.map(transfer) : [key('noTransfers')])];
+  const simple = [headingLine, ...remaining].join('\n');
+  const detailed = [headingLine, dateText(session.eventDate), '', key('expenses'),
+    ...session.expenses.map(expense => `${expenseName(expense)} · ${key('payer')} ${personName(expense.payerId)} · ${amount(expense.totalMinor)}`),
+    '', key('effectiveShares'), ...ledger.people.map(person => {
+      const share = `${personName(person.id)} · ${amount(person.nominalShareMinor - person.roundingCreditMinor)}`;
+      return person.roundingCreditMinor ? `${share} (${key('credit')} ${amount(person.roundingCreditMinor)})` : share;
+    }), '', key('repayments'), ...(session.payments.length ? session.payments.map(payment =>
+      `${dateText(payment.paymentDate)} · ${transfer(payment)}`) : [key('noRepayments')]), ...remaining].join('\n');
+  const preview = node('textarea', { class: 'summary', readOnly: true, value: simple });
+  const format = select('simple', [['simple', key('summarySimple')], ['detailed', key('summaryDetailed')]]);
+  const hint = node('p', { class: 'notice', role: 'status' });
+  format.addEventListener('change', () => {
+    preview.value = format.value === 'detailed' ? detailed : simple;
+    preview.scrollTop = 0;
+    hint.textContent = '';
+  });
+  let copying = false;
+  async function copy() {
+    if (copying) return;
+    copying = true;
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      if (preview.isConnected && modal.open) modal.close();
+      toast(key('copied'));
+    } catch {
+      if (!preview.isConnected || !modal.open) return;
+      hint.textContent = key('selectSummary');
+      preview.focus();
+      preview.select();
+    } finally {
+      copying = false;
+    }
   }
+  dialog({ title: key('shareSummary'), confirmLabel: key('copy'), hideCancel: true,
+    content: [field(key('summaryFormat'), format), field(key('summaryPreview'), preview), hint],
+    submit: () => { void copy(); return false; } });
 }
 
 function render(focus = false) {
   if (!model) return;
   openMenu?.close();
   const rawRoute = location.hash.slice(1) || 'home';
+  if (repeatedEntry?.route !== rawRoute) repeatedEntry = null;
   const [route, value] = rawRoute.split('/');
   if (renderRoute && renderRoute !== rawRoute && rawRoute !== 'main') expenseUndo = null;
   renderRoute = rawRoute;
@@ -2612,7 +2809,8 @@ function render(focus = false) {
       else if (route === 'setup') page = renderSetup(ui, id === 'quick' ? 'quick' : 'session');
       else if (session && route === 'session') page = sessionPage(session);
       else if (session && route === 'settle') page = sessionPage(session, true);
-      else if (session && route === 'expense') page = session.status === 'open' ? renderExpense(ui, id) : sessionPage(session);
+      else if (session && route === 'expense') page = session.status === 'open'
+        ? renderExpense(ui, id, repeatedEntry?.expenseDefaults) : sessionPage(session);
       else page = home();
     } catch (error) {
       console.error(error);

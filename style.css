@@ -85,6 +85,15 @@ dialog .actions { justify-content: flex-end; }
 .skip, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip:focus { width: auto; height: auto; clip-path: none; z-index: 4; padding: .45rem; background: var(--surface); }
 .summary { width: 100%; min-height: 12rem; text-align: center; }
+.item-card { padding: .35rem .6rem .45rem; gap: .35rem; }
+.item-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .45rem; }
+.item-people { border: 0; padding: 0; }
+.item-people > legend { padding: 0; font-size: .88rem; }
+.item-people .actions { gap: .1rem; }
+.item-people .choose-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.item-people .check { align-items: center; min-width: 0; padding: .15rem .4rem; font-size: .88rem; }
+.item-people .check input { flex: none; }
+.item-controls, .item-total { flex-wrap: wrap; gap: .5rem; }
 .keyboard-open .nav { position: static; }
 .keyboard-open .top { position: relative; }
 .keyboard-open body { padding-bottom: 0; }
@@ -274,3 +283,6 @@ input[type="date"] {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+.quick-form > fieldset { border: 0; padding-inline: 0; }
+.quick-form > fieldset > legend { padding-inline: 0; }
+.quick-form > .actions > .primary { flex: 1 1 auto; }

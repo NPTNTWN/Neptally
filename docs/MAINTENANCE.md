@@ -8,16 +8,16 @@ For the owner and developers. See the README for local serving and test commands
 | Logo, favicon, local Lucide icons | assets/ | index.html, app.js, assets/icons/LICENSE.txt |
 | Homepage, navigation, history | app.js | style.css |
 | Settings, language/theme toggle, user guide | app.js | language.js, storage.js, docs/USER-GUIDE.md |
-| New session, expense form, itemized split | expenses.js | calculations.js |
+| New session, repeated expense entry, itemized split | expenses.js | calculations.js, style.css |
 | Expense rows, overflow menus, delete/undo | app.js | expenses.js, style.css, tests/e2e/workflows.spec.js |
 | People and groups | app.js | expenses.js, storage.js |
 | Roster and autocomplete | expenses.js | app.js, storage.js |
 | Rounding, who owes whom, settlement math | calculations.js | tests/calculations.test.js, docs/SPEC.md |
-| Settlement, compact balances and payment confirmation | app.js | language.js, style.css, calculations.js, storage.js |
+| Settlement, share summary and payment confirmation | app.js | language.js, style.css, calculations.js, storage.js |
 | Currency symbols, dates and translated labels | language.js | app.js, expenses.js |
 | Local saves, drafts, import/export, migrations | storage.js | app.js, tests/storage.test.js |
 | English or Thai text | language.js | affected view |
-| App version | app.js (central constant) | package.json, package-lock.json, README.md, CHANGELOG.md |
+| App version | app.js (central constant) | package.json, package-lock.json, index.html asset URLs, README.md, CHANGELOG.md |
 | Product requirements | docs/SPEC.md | docs/ARCHITECTURE.md |
 | AI rules and quality gates | AGENTS.md | docs/QA.md |
 | Local server and browser tests | tests/serve.js, tests/e2e/ | playwright.config.js, README.md |

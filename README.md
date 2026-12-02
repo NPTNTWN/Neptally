@@ -1,7 +1,7 @@
 # Neptally — Development package
 Shared expenses, simplified. A project by NPTNTWN.
 
-**Status** — Stage 3 development build 0.4.1. The public target is 1.0.0. Release requires real-device acceptance and separate owner approval.
+**Status** — Development build 0.4.6. Release requires real-device acceptance and separate owner approval.
 
 ## Start here
 1. Read docs/SPEC.md — approved V1 scope and product decisions.
@@ -12,7 +12,7 @@ Shared expenses, simplified. A project by NPTNTWN.
 ## Approved V1 baseline
 - Upward rounding: payer gets the surplus even if excluded from the split; explicit acknowledgement when reimbursements exceed original expense, or choose exact custom amounts. See SPEC financial examples.
 - Header: logo left; theme, EN/TH, settings grouped right as Prototype 0.2. Default CNY, browser language/theme on first visit when supported, otherwise English.
-- Storage uses schema version 1, full backup replacement and best-effort multi-tab conflict detection. When storage is unavailable, temporary work can be exported as JSON. Expenses are capped at 1,000,000 CNY/THB with checked safe-integer arithmetic throughout.
+- Storage uses schema V2, full backup replacement and best-effort multi-tab conflict detection. When storage is unavailable, temporary work can be exported as JSON. Expenses are capped at 1,000,000 CNY/THB with checked safe-integer arithmetic throughout.
 
 ## Documents
 AGENTS.md — ongoing AI rules; docs/MAINTENANCE.md — file map and reusable change prompt; docs/USER-GUIDE.md — bilingual in-app help draft; CHANGELOG.md — project/version log; CODEX-START.md — staged initial prompt. Update documentation as code evolves.
@@ -21,7 +21,7 @@ AGENTS.md — ongoing AI rules; docs/MAINTENANCE.md — file map and reusable ch
 
 Keep the project files together and double-click `index.html`. Open it with Chrome if another browser is your default. The folder includes everything needed to launch.
 
-Chrome may keep file-based saves tied to the file location and browser profile. Export a JSON backup from Settings before moving the folder or changing profiles. To bring existing records from localhost or a hosted copy, export there and restore the JSON in the file-based copy. If automatic clipboard access is denied, Copy summary displays selectable text.
+Chrome may keep file-based saves tied to the file location and browser profile. Export a JSON backup from Settings before moving the folder or changing profiles. To bring existing records from localhost or a hosted copy, export there and restore the JSON in the file-based copy. In Settlement, Share summary lets you preview Simple or Detailed text. If automatic clipboard access is denied, select and copy the preview manually.
 
 ## Test locally
 
@@ -38,4 +38,6 @@ npm run test:e2e
 
 `npm run test:visual` captures the eight main screens at mobile, tablet and desktop widths in light and dark themes. It uses synthetic records and writes screenshots to `test-results/ux-captures/`. Run it separately using port 4210 or set `PORT` to another free port.
 
-Keep the browser origin and `neptally:data` key stable across updates. Before reverting a build, export a JSON backup. Restore it on a compatible schema-1 build through Settings if needed. See [the QA gates](docs/QA.md) for real-device and publication requirements.
+Keep the browser origin and `neptally:data` key stable across updates. V2 reads and validates V1 records and backups, keeping their IDs, amounts, preferences and drafts. Opening V1 data leaves its original bytes in place until the next successful save. JSON exports from this build use V2.
+
+Keep a V1 backup made in v0.4.5 if you may need to downgrade. v0.4.5 cannot read V2 storage or import V2 backups. A downgrade can recover the pre-upgrade snapshot in separate storage or a separate browser profile, with later V2 changes available only in a V2-capable build. See [the QA gates](docs/QA.md) for real-device and publication requirements.

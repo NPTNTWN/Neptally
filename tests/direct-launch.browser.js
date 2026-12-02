@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium, expect } from '@playwright/test';
+import { createEmptyDocument } from '../storage.js';
 
 test('Chrome file launch calculates, reopens, exports and restores an expense', async t => {
   const browser = await chromium.launch({ channel: 'chrome' });
@@ -22,25 +23,76 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     await button('Quick Split').click();
     await page.getByLabel('New person', { exact: true }).fill('Example friend');
     await button('Add person').click();
-    await button('Continue').click();
     await page.getByLabel('Amount', { exact: true }).fill('37.01');
     await page.getByLabel('Description', { exact: true }).fill('File launch fixture');
-    await button('Save').click();
+    const snapshot = () => page.evaluate(() => JSON.parse(localStorage.getItem('neptally:data')));
+    assert.equal((await snapshot()).sessions.length, 0);
+    await page.getByRole('navigation').getByRole('link', { name: 'Home', exact: true }).click();
+    await page.reload();
+    await page.getByRole('link', { name: /Resume draft.*Quick Split/ }).click();
+    await expect(page.getByLabel('Amount', { exact: true })).toHaveValue('37.01');
+    const draftState = await snapshot();
+    assert.equal(draftState.drafts.quick.expense.description, 'File launch fixture');
+    await button('Save & view settlement').evaluate(submitter => {
+      const form = submitter.form;
+      form.requestSubmit(submitter);
+      form.requestSubmit(submitter);
+    });
     await expect(page.getByTestId('outstanding-total')).toContainText('¥18.51');
+    const committed = await snapshot();
+    assert.equal(committed.revision, draftState.revision + 1);
+    assert.equal(committed.sessions.length, 1);
+    assert.equal(committed.sessions[0].expenses.length, 1);
+    assert.equal(committed.drafts.quick, null);
     await page.goto(url);
     await page.reload();
     await main.getByTestId('active-sessions').getByRole('link').click();
     await expect(main.getByTestId('expenses')).toContainText('File launch fixture');
     await main.getByRole('link', { name: 'Settle', exact: true }).click();
     await expect(page.getByTestId('outstanding-total')).toContainText('¥18.51');
-    await button('Copy summary').click();
+    await button('Share summary').click();
     const fallback = dialog.getByRole('textbox');
-    await expect(dialog.or(page.getByRole('status').filter({ hasText: /copied/i })).first()).toBeVisible();
+    await expect(fallback).toHaveValue(/18\.51 CNY/);
+    await button('Copy summary', dialog).click();
+    const manual = dialog.getByRole('status');
+    await expect(manual.or(page.getByRole('status').filter({ hasText: /copied/i })).first()).toBeVisible();
     if (await dialog.isVisible()) {
       t.diagnostic('Clipboard unavailable in this run. Selectable summary verified.');
       await expect(fallback).toHaveValue(/18\.51 CNY/);
       await button('Close', dialog).click();
     } else t.diagnostic('Chrome reported that the summary was copied.');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: async () => { throw new Error('Synthetic clipboard denial'); } },
+    }));
+    await button('Share summary').click();
+    await button('Copy summary', dialog).click();
+    await expect(manual).toHaveText('Select and copy this summary.');
+    await expect(fallback).toBeFocused();
+    assert.equal(await fallback.evaluate(area => area.selectionEnd - area.selectionStart), (await fallback.inputValue()).length);
+    await button('Close', dialog).click();
+    await button('Record repayment').click();
+    await dialog.getByLabel('From', { exact: true }).selectOption({ label: 'Example friend' });
+    await dialog.getByLabel('To', { exact: true }).selectOption({ label: 'You' });
+    await dialog.getByLabel('Amount', { exact: true }).fill('5.00');
+    assert.equal((await snapshot()).sessions[0].payments.length, 0);
+    await button('Confirm', dialog).click();
+    await expect(page.getByTestId('outstanding-total')).toContainText('¥13.51');
+    await button('Share summary').click();
+    await expect(fallback).toHaveValue(/Example friend → You · 13\.51 CNY/);
+    assert.doesNotMatch(await fallback.inputValue(), /Recorded payments/);
+    await dialog.getByLabel('Format').selectOption('detailed');
+    const detail = await fallback.inputValue();
+    assert.match(detail, /File launch fixture · Paid by You · 37\.01 CNY/);
+    assert.match(detail, /You · 18\.50 CNY \(Rounding credit 0\.01 CNY\)/i);
+    assert.match(detail, /Example friend · 18\.51 CNY/);
+    assert.match(detail, /Recorded payments[\s\S]*Example friend → You · 5\.00 CNY[\s\S]*13\.51 CNY/);
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async value => { window.syntheticClipboard = value; } },
+    }));
+    await button('Copy summary', dialog).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText('Summary copied.', { exact: true })).toBeVisible();
+    assert.equal(await page.evaluate(() => window.syntheticClipboard), detail);
     await page.getByRole('navigation').getByRole('link', { name: 'Settings', exact: true }).click();
     const download = page.waitForEvent('download');
     await button('Export backup', main).click();
@@ -85,6 +137,132 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     assert.deepEqual(restored.sessions, backup.sessions);
     assert.equal(restored.preferences.defaultCurrency, 'CNY');
     assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('Quick Split custom and itemized modes, discard, and conversion in Chrome', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ locale: 'en-US', viewport: { width: 390, height: 844 } });
+    page.setDefaultTimeout(6000);
+    const url = new URL('../index.html', import.meta.url).href;
+    const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
+    const field = (label, scope = page) => scope.getByLabel(label, { exact: true });
+    const dialog = page.getByRole('dialog');
+    const snapshot = () => page.evaluate(() => JSON.parse(localStorage.getItem('neptally:data')));
+    const legacy = createEmptyDocument({ selfPersonId: 'owner' });
+    legacy.schemaVersion = 1;
+    delete legacy.drafts.quick;
+    legacy.drafts.setup = { mode: 'setup', kind: 'quick', name: 'Legacy bill',
+      eventDate: '2026-12-01', currency: 'THB', memberIds: ['owner'] };
+    await page.goto(url);
+    await page.evaluate(data => localStorage.setItem('neptally:data', JSON.stringify(data)), legacy);
+    await page.reload();
+    await page.getByRole('link', { name: /Resume draft.*Quick Split/ }).click();
+    await expect(field('Description')).toHaveValue('Legacy bill');
+    await expect(field('Currency')).toHaveValue('THB');
+    await button('Discard draft').click();
+    await button('Cancel', dialog).click();
+    await expect(field('Description')).toHaveValue('Legacy bill');
+    await button('Discard draft').click();
+    await button('Discard draft', dialog).click();
+    assert.equal((await snapshot()).drafts.setup, null);
+    assert.equal((await snapshot()).sessions.length, 0);
+
+    await button('Quick Split').click();
+    await field('New person').fill('Custom friend');
+    await button('Add person').click();
+    await field('Amount').fill('12.50');
+    await page.getByRole('radio', { name: 'By amount', exact: true }).check();
+    await field('Custom friend').fill('12.50');
+    await button('Save & view settlement').click();
+    await expect(page.getByTestId('outstanding-total')).toContainText('¥12.50');
+    const custom = (await snapshot()).sessions[0];
+    assert.equal(custom.expenses[0].payerId, 'owner');
+    assert.equal(Object.hasOwn(custom.expenses[0].allocation.nominalShares, 'owner'), false);
+
+    await button('Add expense').click();
+    await button('Cancel', dialog).click();
+    await expect(page.getByTestId('outstanding-total')).toContainText('¥12.50');
+    await button('Add expense').click();
+    await field('Session name', dialog).fill('Converted bill');
+    await button('Convert', dialog).click();
+    await expect(field('Amount')).toBeVisible();
+    const converted = (await snapshot()).sessions[0];
+    assert.equal(converted.id, custom.id);
+    assert.equal(converted.kind, 'session');
+    assert.deepEqual(converted.expenses, custom.expenses);
+
+    await field('Paid by').selectOption({ label: 'Custom friend' });
+    await field('Date').fill('2026-11-29');
+    await field('Description').fill('Lunch');
+    await page.getByRole('radio', { name: 'By item' }).check();
+    const firstItem = page.getByRole('group', { name: 'Item 1', exact: true });
+    await field('Item name', firstItem).fill('Rice');
+    await field('Amount', firstItem).fill('8.01');
+    await button('Clear', firstItem).click();
+    await expect(page.getByTestId('items-total')).toContainText('¥8.01');
+    await button('Select all', firstItem).click();
+    await button('Add item').click();
+    await button('Remove item', page.getByRole('group', { name: 'Item 2', exact: true })).click();
+    await page.reload();
+    await expect(field('Item name', firstItem)).toHaveValue('Rice');
+    await button('Save & add another').click();
+    await expect(field('Amount')).toHaveValue('');
+    await expect(field('Description')).toHaveValue('');
+    await expect(field('Paid by').locator('option:checked')).toHaveText('Custom friend');
+    await expect(field('Date')).toHaveValue('2026-11-29');
+    await expect(page.getByRole('radio', { name: 'Equally' })).toBeChecked();
+    await expect(page.locator('.expense-choices input:checked')).toHaveCount(2);
+    assert.deepEqual((await snapshot()).drafts.bySessionId, {});
+    await field('Description').fill('Lu');
+    await expect(page.getByRole('option', { name: 'Lunch', exact: true })).toBeVisible();
+    await field('Description').fill('');
+    await button('Discard draft').click();
+    await button('Add expense').click();
+    assert.notEqual(await field('Date').inputValue(), '2026-11-29');
+
+    await page.getByRole('navigation').getByRole('link', { name: 'Home', exact: true }).click();
+    await button('Quick Split').click();
+    assert.ok(parseFloat(await field('Amount').evaluate(input => getComputedStyle(input).fontSize)) >= 16);
+    await field('Currency').selectOption('THB');
+    await page.getByRole('group', { name: /joining/i }).getByRole('checkbox', { name: 'Custom friend', exact: true }).check();
+    await page.getByRole('radio', { name: 'By item' }).check();
+    const item = page.getByRole('group', { name: 'Item 1', exact: true });
+    await field('Item name', item).fill('Food');
+    await field('Amount', item).fill('8.01');
+    await expect(page.getByTestId('allocation-preview')).toContainText('฿8.01');
+    await button('Save & view settlement').click();
+    await expect(page.getByTestId('outstanding-total')).toContainText('฿4.01');
+    assert.equal((await snapshot()).sessions[1].expenses[0].totalMinor, 801);
+    await button('Language', page.getByRole('banner')).click();
+    await button('แชร์สรุป').click();
+    await expect(dialog.getByRole('textbox')).toHaveValue(/ยอดรวม 8\.01 THB/);
+    await button('ปิด', dialog).click();
+    await button('ภาษา', page.getByRole('banner')).click();
+
+    await page.getByRole('navigation').getByRole('link', { name: 'Home', exact: true }).click();
+    await button('Quick Split').click();
+    const roster = page.getByRole('group', { name: /joining/i });
+    await roster.getByRole('checkbox', { name: 'Custom friend', exact: true }).check();
+    await field('New person').fill('Another friend');
+    await button('Add person').click();
+    const shares = page.locator('.expense-choices');
+    await shares.getByRole('checkbox', { name: 'You', exact: true }).uncheck();
+    await field('Amount').fill('1.01');
+    await button('Save & view settlement').click();
+    await expect(dialog).toBeVisible();
+    assert.equal((await snapshot()).sessions.length, 2);
+    await button('Cancel', dialog).click();
+    await expect(field('Amount')).toHaveValue('1.01');
+    await button('Save & view settlement').click();
+    await dialog.getByRole('button', { name: /acknowledge/i }).click();
+    const expense = (await snapshot()).sessions[2].expenses[0];
+    assert.equal(expense.totalMinor, 101);
+    assert.equal(expense.allocation.roundingCreditMinor, 1);
+    assert.equal(Object.hasOwn(expense.allocation.nominalShares, 'owner'), false);
   } finally {
     await browser.close();
   }

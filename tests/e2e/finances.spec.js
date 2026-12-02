@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import {
   action, appPath, backToSession, chooseExpenseAction, createSession, dialog, enterExpense, field, onlySession,
-  openSettlement, quickSplit, storedDocument, submitManualRepayment, test, testRow,
+  openSettlement, quickSplit, storedDocument, storedRaw, submitManualRepayment, test, testRow,
 } from './support.js'
 
 test.beforeEach(async ({ page }) => {
@@ -28,7 +28,7 @@ for (const example of [
       amount: example.amount, description: 'Rounding fixture', payer: 'Aster', beneficiaries: example.beneficiaries,
     })
 
-    await action(main, 'Save').click()
+    await action(main, 'Save & view settlement').click()
     const confirmation = dialog(page)
     await expect(confirmation).toBeVisible()
     await expect(confirmation).toContainText(/rounding|reimburse/i)
@@ -37,7 +37,7 @@ for (const example of [
     expect((await storedDocument(page)).sessions.flatMap(session => session.expenses)).toHaveLength(0)
     await expect(field(main, 'Amount')).toHaveValue(example.amount)
 
-    await action(main, 'Save').click()
+    await action(main, 'Save & view settlement').click()
     await action(confirmation, /^(acknowledge|save anyway|confirm|continue)/i).click()
     await openSettlement(main)
     await expect(page.getByTestId('transfers')).toContainText(`¥${example.transferMinor}`)
@@ -61,7 +61,7 @@ test('C02 and C05 exact-amount fallback starts blank and rejects invalid totals'
     description: 'Exact fallback fixture', amount: '10.00', payer: 'Aster',
     beneficiaries: ['Beryl', 'Citrine', 'Dahlia'],
   })
-  await action(main, 'Save').click()
+  await action(main, 'Save & view settlement').click()
   await action(dialog(page), 'Use exact amounts').click()
   await expect(main.getByRole('radio', { name: 'By amount' })).toBeChecked()
   for (const name of ['Beryl', 'Citrine', 'Dahlia']) {
@@ -71,14 +71,33 @@ test('C02 and C05 exact-amount fallback starts blank and rejects invalid totals'
   await field(main, 'Dahlia').fill('3.33')
   for (const invalid of ['1.00', '-3.34', '3.334', '99999999999999.00']) {
     await field(main, 'Beryl').fill(invalid)
-    await action(main, 'Save').click()
+    const beforeSubmit = await storedRaw(page)
+    await action(main, 'Save & view settlement').click()
     await expect(main.getByText(/check the amounts/i)).toBeVisible()
-    expect((await onlySession(page)).expenses).toHaveLength(0)
+    const { sessions, drafts } = await storedDocument(page)
+    expect(sessions).toHaveLength(0)
+    expect(sessions.flatMap(session => session.expenses)).toHaveLength(0)
+    expect(sessions.flatMap(session => session.payments)).toHaveLength(0)
+    expect(await storedRaw(page)).toBe(beforeSubmit)
+    expect(Object.values(drafts.quick.expense.customAmounts)).toContain(invalid)
   }
+  await action(page.getByRole('navigation'), 'Home').click()
+  await page.reload()
+  await action(main, /resume.*Quick Split/i).click()
+  await expect(field(main, 'Beryl')).toHaveValue('99999999999999.00')
+  await expect(field(main, 'Citrine')).toHaveValue('3.33')
+  await expect(field(main, 'Dahlia')).toHaveValue('3.33')
   await field(main, 'Beryl').fill('3.34')
-  await action(main, 'Save').click()
+  const beforeSave = await storedDocument(page)
+  await action(main, 'Save & view settlement').click()
   await openSettlement(main)
-  const [expense] = (await onlySession(page)).expenses
+  const saved = await storedDocument(page)
+  expect(saved.revision).toBe(beforeSave.revision + 1)
+  expect(saved.sessions).toHaveLength(1)
+  expect(saved.sessions[0].expenses).toHaveLength(1)
+  expect(saved.sessions[0].payments).toHaveLength(0)
+  expect(saved.drafts.quick).toBeNull()
+  const [expense] = saved.sessions[0].expenses
   expect(expense).toMatchObject({ totalMinor: 1000, method: 'custom', acknowledgement: null })
   expect(expense.allocation.roundingCreditMinor).toBe(0)
   expect(Object.values(expense.allocation.nominalShares).sort()).toEqual([333, 333, 334])
@@ -100,12 +119,12 @@ test('C04 item rows derive the bill total and allocate according to each row', a
     await field(row, 'Item name').fill(item.name)
     await field(row, 'Amount').fill(item.amount)
     if (item.people) {
-      await action(row, 'Select none').click()
+      await action(row, 'Clear').click()
       for (const person of item.people) await row.getByRole('checkbox', { name: person, exact: true }).check()
     }
   }
   await expect(page.getByTestId('allocation-preview')).toContainText('¥220.00')
-  await action(main, 'Save').click()
+  await action(main, 'Save & view settlement').click()
   await openSettlement(main)
   const balance = testRow(page.getByTestId('balances'), 'Aster')
   await expect(balance).toContainText(/To receive\s*¥156\.00/)
@@ -228,7 +247,7 @@ test('C07 applies a manual off-suggestion payment to the selected participants',
 
   await action(testRow(transfers, /Citrine.*Aster/), 'Mark as paid').click()
   const modal = dialog(page)
-  await expect(field(modal, 'Amount')).toHaveValue('7.00')
+  await expect(modal.getByText('Citrine → Aster · ¥7.00', { exact: true })).toBeVisible()
   await action(modal, 'Confirm').click()
   await expect(modal).toBeHidden()
   await expect(transfers).not.toContainText('Citrine')

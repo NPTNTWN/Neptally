@@ -3,7 +3,7 @@ import { parseMinor, deriveLedger, suggestTransfers } from './calculations.js';
 import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } from './storage.js';
 import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } from './expenses.js';
 
-export const VERSION = '0.4.5';
+export const VERSION = '0.4.6';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -30,6 +30,7 @@ let storageStatus = boot.status;
 let expenseUndo = null;
 let historyFilter = 'all';
 let renderRoute = '';
+let repeatedEntry = null;
 let openMenu = null;
 let entryDepth = Number(history.state?.neptallyDepth || 0);
 
@@ -158,7 +159,8 @@ function announce(text) {
   announcer.textContent = text;
 }
 
-function navigate(route, replace = false) {
+function navigate(route, replace = false, expenseDefaults = null) {
+  repeatedEntry = expenseDefaults ? { route, expenseDefaults } : null;
   const hash = `#${route}`;
   if (location.hash !== hash) {
     if (!replace) entryDepth += 1;
@@ -336,6 +338,9 @@ function home() {
   const hero = node('header', { class: 'page-heading' }, heading(key('overview')), node('p', { class: 'muted' }, key('intro')));
   const drafts = [];
   if (model.drafts.setup) drafts.push(link(`${key('resume')} · ${key(model.drafts.setup.kind === 'quick' ? 'quick' : 'newSession')}`, `setup/${model.drafts.setup.kind}`));
+  if (model.drafts.quick && model.drafts.setup?.kind !== 'quick') {
+    drafts.push(link(`${key('resume')} · ${key('quick')}`, 'setup/quick'));
+  }
   for (const id of Object.keys(model.drafts.bySessionId)) {
     const session = sessionOf(id);
     if (session) drafts.push(link(`${key('resume')} · ${sessionName(session)}`, `expense/${encoded(id)}`));
@@ -728,7 +733,7 @@ function settlementSection(session, ledger, transfers) {
       node('details', { class: 'disclosure inner-disclosure' }, node('summary', {}, labelled('sliders-horizontal', key('balanceDetails')),
         icon('chevron-down')), list(details, 'balance-details'))),
     panel(heading(key('repayments'), 2), list(paymentRows, 'payments', key('noRepayments'))),
-    actions(button(labelled('copy', key('copy')), () => copySummary(session, ledger, transfers))));
+    actions(button(labelled('copy', key('shareSummary')), () => shareSummary(session, ledger, transfers))));
 }
 
 function confirmSuggestedPayment(session, suggested) {
@@ -821,24 +826,54 @@ function confirmPaymentUndo(session, payment) {
   });
 }
 
-async function copySummary(session, ledger, transfers) {
-  const summary = [`${sessionName(session)} (${key('total')} ${formatMinor(ledger.totalMinor, session.currency)})`,
-    '', key('transfers'), ...(transfers.length ? transfers.map(entry =>
-      transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency, true)) : [key('noTransfers')])].join('\n');
-  try {
-    await navigator.clipboard.writeText(summary);
-    toast(key('copied'));
-  } catch {
-    const area = node('textarea', { class: 'summary', readOnly: true, value: summary, 'aria-label': key('copy') });
-    dialog({ title: key('selectSummary'), content: area, hideCancel: true });
-    area.select();
+function shareSummary(session, ledger, transfers) {
+  const amount = minor => formatMinor(minor, session.currency);
+  const transfer = entry => transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency, true);
+  const headingLine = `${sessionName(session)} (${key('total')} ${amount(ledger.totalMinor)})`;
+  const remaining = ['', key('transfers'), ...(transfers.length ? transfers.map(transfer) : [key('noTransfers')])];
+  const simple = [headingLine, ...remaining].join('\n');
+  const detailed = [headingLine, dateText(session.eventDate), '', key('expenses'),
+    ...session.expenses.map(expense => `${expenseName(expense)} · ${key('payer')} ${personName(expense.payerId)} · ${amount(expense.totalMinor)}`),
+    '', key('effectiveShares'), ...ledger.people.map(person => {
+      const share = `${personName(person.id)} · ${amount(person.nominalShareMinor - person.roundingCreditMinor)}`;
+      return person.roundingCreditMinor ? `${share} (${key('credit')} ${amount(person.roundingCreditMinor)})` : share;
+    }), '', key('repayments'), ...(session.payments.length ? session.payments.map(payment =>
+      `${dateText(payment.paymentDate)} · ${transfer(payment)}`) : [key('noRepayments')]), ...remaining].join('\n');
+  const preview = node('textarea', { class: 'summary', readOnly: true, value: simple });
+  const format = select('simple', [['simple', key('summarySimple')], ['detailed', key('summaryDetailed')]]);
+  const hint = node('p', { class: 'notice', role: 'status' });
+  format.addEventListener('change', () => {
+    preview.value = format.value === 'detailed' ? detailed : simple;
+    preview.scrollTop = 0;
+    hint.textContent = '';
+  });
+  let copying = false;
+  async function copy() {
+    if (copying) return;
+    copying = true;
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      if (preview.isConnected && modal.open) modal.close();
+      toast(key('copied'));
+    } catch {
+      if (!preview.isConnected || !modal.open) return;
+      hint.textContent = key('selectSummary');
+      preview.focus();
+      preview.select();
+    } finally {
+      copying = false;
+    }
   }
+  dialog({ title: key('shareSummary'), confirmLabel: key('copy'), hideCancel: true,
+    content: [field(key('summaryFormat'), format), field(key('summaryPreview'), preview), hint],
+    submit: () => { void copy(); return false; } });
 }
 
 function render(focus = false) {
   if (!model) return;
   openMenu?.close();
   const rawRoute = location.hash.slice(1) || 'home';
+  if (repeatedEntry?.route !== rawRoute) repeatedEntry = null;
   const [route, value] = rawRoute.split('/');
   if (renderRoute && renderRoute !== rawRoute && rawRoute !== 'main') expenseUndo = null;
   renderRoute = rawRoute;
@@ -855,7 +890,8 @@ function render(focus = false) {
       else if (route === 'setup') page = renderSetup(ui, id === 'quick' ? 'quick' : 'session');
       else if (session && route === 'session') page = sessionPage(session);
       else if (session && route === 'settle') page = sessionPage(session, true);
-      else if (session && route === 'expense') page = session.status === 'open' ? renderExpense(ui, id) : sessionPage(session);
+      else if (session && route === 'expense') page = session.status === 'open'
+        ? renderExpense(ui, id, repeatedEntry?.expenseDefaults) : sessionPage(session);
       else page = home();
     } catch (error) {
       console.error(error);
