@@ -206,7 +206,7 @@ export function renderSetup(ui, kind) {
       draft.memberIds = changeId(draft.memberIds, id, selected);
       persist();
       showSelectedCount();
-    })));
+    }, ui.node('span', { class: 'setup-person' }, ui.avatar(id), ui.node('span', {}, ui.personName(id))))));
     showSelectedCount();
   }
   drawPeople();
@@ -260,19 +260,21 @@ export function renderSetup(ui, kind) {
         return true;
       },
     });
-  });
-  const form = ui.node('form', { class: 'panel stack' }, ui.heading(title),
+  }, { class: 'button-quiet danger' });
+  const form = ui.node('form', { class: 'panel stack setup-form' }, ui.heading(title),
+    ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', {}, ui.t('setupDetails')),
     autocomplete(ui, name, ui.t(kind === 'quick' ? 'optionalSessionName' : 'sessionName'), () => ui.data.sessions
       .filter(session => session.name).map(session => ({ text: session.name, usedAt: session.updatedAt }))),
-    ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency)),
+    ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency))),
+    ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', {}, ui.t('joining')),
     ui.data.groups.length ? ui.node('div', { class: 'stack' }, ui.field(ui.t('groups'), groups),
       ui.actions(ui.button(ui.t('apply'), applyGroup)), groupMessage) : null,
-    ui.node('fieldset', {}, ui.node('legend', {}, ui.t('joining')), choices),
+    choices,
     ui.node('div', { class: 'inline-add' },
       autocomplete(ui, addName, ui.t('newPerson'), () => contactEntries(ui, id => !draft.memberIds.includes(id)),
         entry => usePerson(entry.id)),
       ui.button(ui.icon('plus'), addPerson, { class: 'icon-button', 'aria-label': ui.t('addPerson'), title: ui.t('addPerson') })),
-    selectedCount, problem,
+    selectedCount), problem,
     ui.actions(ui.node('button', { class: 'primary', type: 'submit' },
       ui.labelled('arrow-right', ui.t(kind === 'quick' ? 'continue' : 'createSession'))), discard));
   addName.addEventListener('keydown', event => {
@@ -303,7 +305,10 @@ export function renderSetup(ui, kind) {
       });
       doc.drafts.setup = null;
     }, { redraw: false, notify: true });
-    if (created) ui.navigate(sessionRoute(id, kind === 'quick' ? 'expense' : 'session'), true);
+    if (created) {
+      ui.savedToast('sessionCreated');
+      ui.navigate(sessionRoute(id, kind === 'quick' ? 'expense' : 'session'), true);
+    }
     else problem.textContent = ui.t('invalid');
   });
   return form;
@@ -541,7 +546,7 @@ function buildExpense(draft, original) {
 }
 
 function selection(ui, ids, selectedIds, onChange, personLabel) {
-  const choices = ui.node('div', { class: 'choices' });
+  const choices = ui.node('div', { class: 'choose-grid expense-choices' });
   const update = next => {
     selectedIds = next;
     for (const input of choices.querySelectorAll('input')) input.checked = next.includes(input.value);
@@ -549,10 +554,10 @@ function selection(ui, ids, selectedIds, onChange, personLabel) {
   };
   choices.append(...ids.map(id => personCheck(ui, id, selectedIds.includes(id), checked => {
     update(changeId(selectedIds, id, checked));
-  }, personLabel(id))));
+  }, ui.node('span', { class: 'setup-person' }, ui.avatar(id), ui.node('span', {}, personLabel(id))))));
   return ui.node('fieldset', {}, ui.node('legend', {}, ui.t('participants')),
-    ui.actions(ui.button(ui.t('selectAll'), () => update([...ids])),
-      ui.button(ui.t('selectNone'), () => update([]))), choices);
+    ui.actions(ui.button(ui.t('selectAll'), () => update([...ids]), { class: 'button-quiet' }),
+      ui.button(ui.t('selectNone'), () => update([]), { class: 'button-quiet' })), choices);
 }
 
 const amountInput = (ui, value = '') => ui.input(value, { inputmode: 'decimal' });
@@ -729,15 +734,15 @@ export function renderExpense(ui, sessionId) {
         return true;
       },
     });
-  });
+  }, { class: 'button-quiet danger' });
   const title = draft.mode === 'edit' ? 'editExpense' : draft.mode === 'duplicate' ? 'duplicateExpense' : 'addExpense';
   const form = ui.node('form', { class: 'panel stack expense-form' },
     ui.node('div', { class: 'page-heading' }, ui.heading(ui.t(title)),
       ui.node('p', { class: 'muted' }, `${ui.sessionName(session)} · ${session.currency}`)),
-    amountSpot,
+    ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('expenseDetails')), amountSpot,
     autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), null, true),
-    baseFields,
-    ui.node('fieldset', {}, ui.node('legend', {}, ui.t('method')), ui.node('div', { class: 'choices' },
+    baseFields),
+    ui.node('fieldset', {}, ui.node('legend', {}, ui.t('method')), ui.node('div', { class: 'method-segments' },
       [...methodControls].map(([method, radio]) => ui.node('label', { class: 'check' }, radio, ui.t(method))))),
     splitFields, inactiveNotice, preview, problem,
     ui.actions(ui.node('button', { class: 'primary', type: 'submit' }, ui.labelled('check', ui.t('save'))), saveAnother, discard));
@@ -770,6 +775,7 @@ export function renderExpense(ui, sessionId) {
       return false;
     }
     committed = true;
+    ui.savedToast('expenseSaved');
     if (session.kind === 'quick') {
       ui.navigate(sessionRoute(sessionId, 'settle'), true);
       if (another) convertQuick(ui, sessionId);

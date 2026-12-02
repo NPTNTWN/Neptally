@@ -3,7 +3,7 @@ import { parseMinor, deriveLedger, suggestTransfers } from './calculations.js';
 import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } from './storage.js';
 import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } from './expenses.js';
 
-export const VERSION = '0.4.3';
+export const VERSION = '0.4.4';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -94,8 +94,10 @@ const personName = id => {
   return same.length > 1 ? `${name} · ${same.indexOf(person) + 1}` : name;
 };
 function avatar(id) {
+  const name = model.people.find(person => person.id === id)?.name?.trim() || key('self');
+  const initials = name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
   return node('span', { class: 'avatar', 'aria-hidden': 'true' },
-    Array.from(personName(id).trim())[0]?.toLocaleUpperCase() || '•');
+    initials || '•');
 }
 
 function personChip(id) {
@@ -260,16 +262,21 @@ function change(mutator, { redraw = true, notify = false } = {}) {
   return true;
 }
 
-function toast(message, important = false) {
-  const entry = node('div', { class: 'app-toast' },
+function toast(message, kind = 'success') {
+  if (kind === true) kind = 'error';
+  if (kind === false) kind = 'success';
+  const important = kind === 'error';
+  if ([...toastArea.querySelectorAll('[data-toast-message]')].some(item => item.dataset.toastMessage === message)) return;
+  const mark = kind === 'success' ? '✓' : kind === 'error' ? '!' : kind === 'warning' ? '!' : 'i';
+  const entry = node('div', { class: `app-toast toast-${kind}`, dataset: { toastMessage: message } },
+    node('span', { class: 'toast-icon', 'aria-hidden': 'true' }, mark),
     node('span', { role: important ? 'alert' : 'status' }, message),
     important ? button(key('close'), () => entry.remove(), { class: 'button-quiet' }) : null);
-  if (important && [...toastArea.querySelectorAll('[role="alert"]')].some(alert => alert.textContent === message)) return;
   if (!important) {
     clearTimeout(toastTimer);
     toastMessage?.remove();
     toastMessage = entry;
-    toastTimer = setTimeout(() => entry.remove(), 2000);
+    toastTimer = setTimeout(() => entry.remove(), kind === 'success' ? 2500 : 3000);
   }
   toastArea.append(entry);
 }
@@ -283,11 +290,14 @@ function saveSetting(update, success) {
   if (success) toast(key(success));
   return true;
 }
+function savedToast(message) {
+  if (storageStatus === 'ready') toast(key(message));
+}
 
 const ui = {
   get data() { return model; },
   t: key, node, heading, panel, button, link, field, input: textInput, select, list, actions, money, icon, labelled,
-  personName, sessionOf, sessionName, expenseName, dateText, localToday, navigate, change, dialog, announce,
+  personName, avatar, sessionOf, sessionName, expenseName, dateText, localToday, navigate, change, dialog, announce, savedToast,
   id: (document = model, reserved = []) => createId(document, reserved),
 };
 
@@ -336,12 +346,12 @@ function home() {
       card('newSession', 'sessionHint', 'folder-plus', 'session')),
     drafts.length ? panel(heading(key('drafts'), 2), list(drafts)) : null,
     node('section', { class: 'stack', 'aria-label': key('activeSessions') },
-      node('div', { class: 'section-heading' }, heading(key('activeSessions'), 2), node('span', { class: 'muted' }, sessions.length.toString())),
-      list(sessionLinks(sessions), 'active-sessions', key('emptySessions'))),
+      node('div', { class: 'section-heading' }, heading(key('activeSessions'), 2), sessions.length ? node('span', { class: 'muted' }, sessions.length.toString()) : null),
+      list(sessionLinks(sessions), 'active-sessions', key(model.sessions.length ? 'homeNoActive' : 'homeNoSessions'))),
     node('section', { class: 'stack' }, node('div', { class: 'section-heading' }, heading(key('savedPeople'), 2),
       link(labelled('chevron-right', key('people')), 'people', 'button-quiet people-link')),
     people.length ? node('div', { class: 'choices avatars' }, people.slice(0, 8).map(person =>
-      link(personChip(person.id), 'people', 'avatar-link'))) : node('p', { class: 'muted' }, key('emptyPeople'))));
+      link(personChip(person.id), 'people', 'avatar-link'))) : node('p', { class: 'muted home-empty' }, key('homeNoPeople'))));
 }
 
 function sessionMeta(session) {
@@ -367,13 +377,13 @@ function sessionLinks(sessions) {
 function historyPage() {
   const current = historyFilter === 'all' ? model.sessions :
     model.sessions.filter(session => session.status === (historyFilter === 'active' ? 'open' : 'completed'));
-  return node('div', { class: 'stack' }, heading(key('history')),
-    actions(['all', 'active', 'completed'].map(name => button(key(name), () => {
+  return node('div', { class: 'stack history-view' }, heading(key('history')),
+    node('div', { class: 'history-filters', role: 'group', 'aria-label': key('history') }, ['all', 'active', 'completed'].map(name => button(key(name), () => {
       historyFilter = name;
       render();
       document.getElementById(`history-${name}`)?.focus();
-    }, { id: `history-${name}`, 'aria-pressed': String(historyFilter === name), class: historyFilter === name ? 'primary' : '' }))),
-    list(sessionLinks(current), 'history-sessions', key('emptyHistory')));
+    }, { id: `history-${name}`, 'aria-pressed': String(historyFilter === name) }))),
+    list(sessionLinks(current), 'history-sessions', key(historyFilter === 'all' ? 'emptyHistory' : historyFilter === 'active' ? 'emptyHistoryActive' : 'emptyHistoryCompleted')));
 }
 
 function peoplePage() {
@@ -382,10 +392,10 @@ function peoplePage() {
   const create = node('form', { class: 'stack', onsubmit: event => {
     event.preventDefault();
     const name = newName.value.trim();
-    if (name) change(doc => {
+    if (name && change(doc => {
       const now = new Date().toISOString();
       doc.people.push({ id: createId(doc), name, archived: false, createdAt: now, updatedAt: now });
-    });
+    })) toast(key(storageStatus === 'ready' ? 'personAdded' : 'settingNotSaved'), storageStatus === 'ready' ? 'success' : 'error');
   } }, field(key('newPerson'), newName), actions(node('button', { class: 'primary', type: 'submit' }, key('addPerson'))));
   const people = others.map(person => node('div', { class: 'row between' }, node('span', { class: 'row' }, personChip(person.id),
     person.archived ? ` · ${key('archived')}` : ''),
@@ -421,8 +431,8 @@ function peoplePage() {
   return node('div', { class: 'stack' }, node('header', { class: 'page-heading' }, heading(labelled('user-round', key('people'))),
     node('p', { class: 'muted' }, key('peopleHint'))),
     panel(heading(key('savedPeople'), 2),
-      node('div', { class: 'row between' }, personChip(model.preferences.selfPersonId),
-        link(labelled('pencil', key('profile')), 'settings', 'button button-quiet')),
+      node('div', { class: 'row between' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), node('small', {}, key('self'))),
+        button(labelled('pencil', key('profile')), editProfile, { class: 'button-quiet' })),
       list(people, 'contacts', key('emptyPeople')), create),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('groups')), icon('chevron-down')),
       createGroup, list(groups, 'groups', key('noGroups'))));
@@ -435,20 +445,18 @@ function rename(entry, type) {
       problem.textContent = key('requiredName');
       return false;
     }
-    return change(doc => {
+    const applied = change(doc => {
       const current = (type === 'group' ? doc.groups : doc.people).find(item => item.id === entry.id);
       current.name = name.value.trim();
       if (type === 'person') current.updatedAt = new Date().toISOString();
     });
+    if (applied && type === 'person') toast(key(storageStatus === 'ready' ? 'personSaved' : 'settingNotSaved'), storageStatus === 'ready' ? 'success' : 'error');
+    return applied;
   } });
 }
 
-function settingsPage() {
-  const prefs = model.preferences;
-  const self = model.people.find(person => person.id === prefs.selfPersonId);
-  const group = (title, ...rows) => node('section', { class: 'settings-group' },
-    heading(title, 2), node('div', { class: 'settings-card' }, rows));
-  const editProfile = () => {
+function editProfile() {
+    const self = model.people.find(person => person.id === model.preferences.selfPersonId);
     const name = textInput(self.name, { maxlength: 160 });
     dialog({ title: key('profileSection'), content: field(key('profile'), name),
       confirmLabel: key('save'), submit: () => saveSetting(doc => {
@@ -456,7 +464,13 @@ function settingsPage() {
         person.name = name.value.trim();
         person.updatedAt = new Date().toISOString();
       }, 'profileSaved') });
-  };
+}
+
+function settingsPage() {
+  const prefs = model.preferences;
+  const self = model.people.find(person => person.id === prefs.selfPersonId);
+  const group = (title, ...rows) => node('section', { class: 'settings-group' },
+    heading(title, 2), node('div', { class: 'settings-card' }, rows));
   const preference = (label, symbol, property, options, success) => {
     const control = select(prefs[property], options, { id: 'setting-' + property, onchange: event => {
       const value = event.target.value;
@@ -507,18 +521,14 @@ function settingsPage() {
   restoreAction.className = 'button file-action settings-row';
   return node('div', { class: 'stack settings-page' }, heading(key('settings')),
     group(key('profileSection'), node('div', { class: 'settings-row' },
-      node('span', { class: 'person-chip' },
-        node('span', { class: 'avatar', 'aria-hidden': 'true' }, self.name
-          ? self.name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase()
-          : icon('user-round')),
-        node('span', {}, self.name || key('profile'))),
+      personChip(self.id),
       button(key('edit'), editProfile, { id: 'edit-profile', class: 'button-quiet' }))),
     group(key('preferences'),
       preference('appearance', 'moon', 'theme', [['light', key('light')], ['dark', key('dark')]]),
       preference('language', 'sliders-horizontal', 'language', [['en', 'English'], ['th', 'ไทย']]),
       preference('defaultCurrency', 'receipt', 'defaultCurrency', [['CNY', '¥ CNY'], ['THB', '฿ THB']], 'currencySaved')),
     group(key('dataBackup'), button(labelled('download', key('exportBackup')), () => {
-      try { exportCurrent(); toast(key('backupStarted')); }
+      try { exportCurrent(); toast(key('backupStarted'), 'info'); }
       catch { toast(key('exportFailed'), true); }
     }, { class: 'button-quiet settings-row' }), restoreAction,
     disclosure('privacyStorage', 'info', node('p', {}, key('privacy')))),
@@ -616,14 +626,14 @@ function expensesSection(session) {
       { label: key('duplicate'), icon: 'copy', run: () => openExpense(ui, session.id, 'duplicate', expense.id) },
       { label: key('delete'), icon: 'trash', danger: true, run: () => deleteExpense(session, expense) },
     ]) : null));
-  return panel(heading(labelled('receipt', key('expenses')), 2), list(rows, 'expenses', key('emptyExpenses')),
+  return panel(heading(labelled('receipt', key('expenses')), 2), list(rows, 'expenses', key(open ? 'emptyExpensesOpen' : 'emptyExpenses')),
     expenseUndo?.sessionId === session.id ? node('div', { class: 'notice row', role: 'status' },
       key('deletedExpense'), button(key('undo'), undoExpense, { id: 'expense-undo' }),
       button(key('close'), () => { expenseUndo = null; render(); main.focus(); })) : null);
 }
 
 function setComplete(session, complete) {
-  change(doc => {
+  const applied = change(doc => {
     const current = doc.sessions.find(item => item.id === session.id);
     if (!current) return false;
     if (complete && (!current.expenses.length || Object.hasOwn(doc.drafts.bySessionId, current.id)
@@ -633,6 +643,7 @@ function setComplete(session, complete) {
     current.updatedAt = new Date().toISOString();
     expenseUndo = null;
   }, { notify: true });
+  if (applied && complete) savedToast('sessionCompleted');
 }
 
 function sessionPage(session, settlement = false) {
@@ -663,8 +674,8 @@ function sessionPage(session, settlement = false) {
       ...(open ? [{ label: key('deleteSession'), icon: 'trash', danger: true, run: () => deleteSession(session) }] : []),
     ], 'session-actions')),
     node('p', { class: 'muted' }, `${dateText(session.eventDate)} · ${session.currency} · ${key(open ? 'active' : 'completed')}`),
-    node('div', { class: 'session-total' }, money(ledger.totalMinor, session.currency), node('span', { class: 'muted' }, sessionMeta(session))),
-    actions(open ? addExpense() : reopen(), link(labelled('arrow-right', key('settle')), `settle/${encoded(session.id)}`, 'button'),
+    node('div', { class: 'session-total' }, node('span', { class: 'muted' }, key('totalSpent')), money(ledger.totalMinor, session.currency), node('span', { class: 'muted' }, sessionMeta(session))),
+    node('div', { class: 'actions session-actions' }, open ? addExpense() : reopen(), link(labelled('arrow-right', key('settle')), `settle/${encoded(session.id)}`, 'button'),
       draft && open ? link(key('resume'), `expense/${encoded(session.id)}`, 'button') : null)),
   expensesSection(session),
   node('section', { class: 'stack roster-overview' },
@@ -706,7 +717,7 @@ function settlementSection(session, ledger, transfers) {
     node('section', { class: 'stack transfer-section' }, heading(key('transfers'), 2),
       node('div', { class: 'section-heading settlement-total', dataset: { testid: 'outstanding-total' } },
         node('span', {}, key('outstandingTotal')), money(outstanding, session.currency)),
-      list(transferRows, 'transfers', key('noTransfers')),
+      list(transferRows, 'transfers', key(session.expenses.length ? 'allSettled' : 'noTransfers')),
       actions(open && session.memberIds.length > 1 ? button(labelled('plus', key('recordPayment')), () => paymentDialog(session),
         { id: 'manual-repayment', dataset: { testid: 'manual-repayment' } }) : null)),
     panel(heading(key('ledger'), 2), list(balances, 'balances'),
@@ -767,6 +778,7 @@ function paymentDialog(session, suggested) {
         current.updatedAt = now;
       }, { notify: true });
       if (!saved) problem.textContent = key('invalid');
+      else savedToast('paymentRecorded');
       return saved;
     },
   });
@@ -789,7 +801,7 @@ async function copySummary(session, ledger, transfers) {
       transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency, true)) : [key('noTransfers')])].join('\n');
   try {
     await navigator.clipboard.writeText(summary);
-    announce(key('copied'));
+    toast(key('copied'));
   } catch {
     const area = node('textarea', { class: 'summary', readOnly: true, value: summary, 'aria-label': key('copy') });
     dialog({ title: key('selectSummary'), content: area, hideCancel: true });
