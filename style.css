@@ -191,3 +191,19 @@ h2 .icon { color: var(--accent); margin-inline-end: .4rem; }
 .settings-detail { padding: .35rem 0 .75rem; }
 .toast-area { position: fixed; z-index: 9; inset-inline-start: 50%; transform: translateX(-50%); bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + .5rem); max-width: min(90vw, 25rem); width: max-content; display: grid; gap: .35rem; }
 .app-toast { display: flex; align-items: center; gap: .4rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-radius: var(--radius); padding: .6rem .8rem; }
+
+/* Mobile date input compatibility fix */
+.paired > .field {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+input[type="date"] {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 480px) {
+    .paired:has(input[type="date"]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
