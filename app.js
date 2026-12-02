@@ -3,7 +3,7 @@ import { parseMinor, deriveLedger, suggestTransfers } from './calculations.js';
 import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } from './storage.js';
 import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } from './expenses.js';
 
-export const VERSION = '0.4.4';
+export const VERSION = '0.4.5';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -176,6 +176,7 @@ function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, 
   const problem = node('p', { class: 'notice', role: 'alert' });
   const form = node('form', { class: 'stack' });
   const cancel = button(key(hideCancel ? 'close' : 'cancel'), () => modal.close());
+  cancel.autofocus = true;
   const primary = submit ? node('button', { class: 'primary', type: 'submit' }, confirmLabel) : null;
   form.append(node('h2', { id: 'dialog-title' }, title), ...[content].flat().filter(Boolean), problem,
     actions(extra, cancel, primary));
@@ -207,7 +208,7 @@ function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, 
     (trigger?.isConnected ? trigger : replacement || fallbackFocus?.() || main).focus();
   };
   modal.showModal();
-  (form.querySelector('input:not([type=file]), select, textarea') || cancel).focus();
+  cancel.focus({ preventScroll: true });
   return modal;
 }
 
@@ -377,7 +378,7 @@ function sessionLinks(sessions) {
 function historyPage() {
   const current = historyFilter === 'all' ? model.sessions :
     model.sessions.filter(session => session.status === (historyFilter === 'active' ? 'open' : 'completed'));
-  return node('div', { class: 'stack history-view' }, heading(key('history')),
+  return node('div', { class: 'stack history-view' }, heading(labelled('rotate-ccw', key('history'))),
     node('div', { class: 'history-filters', role: 'group', 'aria-label': key('history') }, ['all', 'active', 'completed'].map(name => button(key(name), () => {
       historyFilter = name;
       render();
@@ -432,7 +433,7 @@ function peoplePage() {
     node('p', { class: 'muted' }, key('peopleHint'))),
     panel(heading(key('savedPeople'), 2),
       node('div', { class: 'row between' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), node('small', {}, key('self'))),
-        button(labelled('pencil', key('profile')), editProfile, { class: 'button-quiet' })),
+        button(labelled('pencil', key('edit')), editProfile, { class: 'button-quiet' })),
       list(people, 'contacts', key('emptyPeople')), create),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('groups')), icon('chevron-down')),
       createGroup, list(groups, 'groups', key('noGroups'))));
@@ -519,7 +520,7 @@ function settingsPage() {
   } });
   const restoreAction = field(labelled('upload', key('restoreBackup')), restore);
   restoreAction.className = 'button file-action settings-row';
-  return node('div', { class: 'stack settings-page' }, heading(key('settings')),
+  return node('div', { class: 'stack settings-page' }, heading(labelled('settings', key('settings'))),
     group(key('profileSection'), node('div', { class: 'settings-row' },
       personChip(self.id),
       button(key('edit'), editProfile, { id: 'edit-profile', class: 'button-quiet' }))),
@@ -665,7 +666,10 @@ function sessionPage(session, settlement = false) {
         open && session.kind === 'quick' ? addExpense() : null,
         open ? button(labelled('check', key('complete')), () => setComplete(session, true),
           { class: 'primary', disabled: !canComplete }) : reopen()),
-      open && !canComplete ? node('p', { class: 'muted compact-note' }, key('completionRule')) : null));
+      open && !canComplete ? node('div', { class: 'muted compact-note' },
+        !session.expenses.length ? node('p', {}, key('completeNeedsExpense')) : null,
+        transfers.length ? node('p', {}, key('completeNeedsSettlement')) : null,
+        draft ? node('p', {}, key('completeNeedsDraft')) : null) : null));
   }
   const roster = session.memberIds.filter(id => !session.inactiveIds.includes(id));
   return node('div', { class: 'stack session-view' }, panel(
@@ -705,7 +709,7 @@ function settlementSection(session, ledger, transfers) {
       node('strong', {}, personName(entry.fromId)), ' ', icon('arrow-right'), node('span', { class: 'sr-only' }, key('to')),
       ' ', node('strong', {}, personName(entry.toId))),
       money(entry.amountMinor, session.currency)),
-    open ? button(labelled('check', key('recordSuggested')), () => paymentDialog(session, entry), {
+    open ? button(labelled('check', key('recordSuggested')), () => confirmSuggestedPayment(session, entry), {
       id: `transfer-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'button-quiet',
     }) : null));
   const paymentRows = session.payments.map(entry => node('div', { class: 'row between payment-row' },
@@ -719,12 +723,34 @@ function settlementSection(session, ledger, transfers) {
         node('span', {}, key('outstandingTotal')), money(outstanding, session.currency)),
       list(transferRows, 'transfers', key(session.expenses.length ? 'allSettled' : 'noTransfers')),
       actions(open && session.memberIds.length > 1 ? button(labelled('plus', key('recordPayment')), () => paymentDialog(session),
-        { id: 'manual-repayment', dataset: { testid: 'manual-repayment' } }) : null)),
+        { id: 'manual-repayment', class: 'button-quiet', dataset: { testid: 'manual-repayment' } }) : null)),
     panel(heading(key('ledger'), 2), list(balances, 'balances'),
       node('details', { class: 'disclosure inner-disclosure' }, node('summary', {}, labelled('sliders-horizontal', key('balanceDetails')),
         icon('chevron-down')), list(details, 'balance-details'))),
     panel(heading(key('repayments'), 2), list(paymentRows, 'payments', key('noRepayments'))),
     actions(button(labelled('copy', key('copy')), () => copySummary(session, ledger, transfers))));
+}
+
+function confirmSuggestedPayment(session, suggested) {
+  dialog({ title: key('recordSuggested'),
+    content: node('p', {}, transferLine(suggested.fromId, suggested.toId, suggested.amountMinor, session.currency)),
+    submit: problem => {
+      const saved = change(doc => {
+        const current = doc.sessions.find(item => item.id === session.id);
+        if (current?.status !== 'open') return false;
+        const stillSuggested = suggestTransfers(deriveLedger(current)).some(entry => entry.fromId === suggested.fromId
+          && entry.toId === suggested.toId && entry.amountMinor === suggested.amountMinor);
+        if (!stillSuggested) return false;
+        const now = new Date().toISOString();
+        current.payments.push({ id: createId(doc), fromId: suggested.fromId, toId: suggested.toId,
+          amountMinor: suggested.amountMinor, paymentDate: localToday(), createdAt: now });
+        current.currencyLockedAt ||= now;
+        current.updatedAt = now;
+      });
+      if (!saved) problem.textContent = key('invalid');
+      else savedToast('paymentRecorded');
+      return saved;
+    } });
 }
 
 function paymentDialog(session, suggested) {
@@ -837,8 +863,12 @@ function render(focus = false) {
     }
   }
   main.replaceChildren(node('div', { class: 'stack' },
-    entryDepth > 0 && !['home', 'main', 'people', 'history', 'settle', 'settings'].includes(route) ? actions(button(labelled('arrow-left', key('back')),
-      () => history.back(), { class: 'back button-quiet' })) : null,
+    ['setup', 'session', 'expense'].includes(route) ? actions(button(labelled('arrow-left', key('back')),
+      () => {
+        const session = route === 'expense' ? sessionOf(decodeURIComponent(value || '')) : null;
+        const destination = session ? `${session.kind === 'quick' && session.expenses.length ? 'settle' : 'session'}/${encoded(session.id)}` : 'home';
+        navigate(destination, true);
+      }, { class: 'back button-quiet' })) : null,
     banner(), navigator.onLine ? null : node('p', { class: 'notice', role: 'status' }, key('offline')), page));
   if (focus && !modal.open) main.focus({ preventScroll: true });
 }

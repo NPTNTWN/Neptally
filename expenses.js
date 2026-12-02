@@ -640,7 +640,7 @@ export function renderExpense(ui, sessionId) {
     });
     preview.replaceChildren(
       ui.node('div', { class: 'row between allocation-total' }, ui.heading(ui.t('total'), 2), ui.money(totalMinor, session.currency)),
-      ui.heading(ui.t('share'), 3),
+      ui.heading(ui.t('individualShares'), 3),
       ui.list(Object.entries(allocation.nominalShares).map(([id, minor]) => ui.node('div', { class: 'row between' },
         ui.node('span', {}, personLabel(id)), ui.money(minor, session.currency)))),
       ...(allocation.roundingCreditMinor ? [

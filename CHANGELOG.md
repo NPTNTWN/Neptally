@@ -22,6 +22,10 @@
 - Added the total still to pay and a warning before deleting an expense with a pending edit. Repaired dialog focus return and overflow pointer activation in WebKit.
 - Added a reproducible mobile, tablet and desktop capture script for light and dark themes. The seven runtime files and schema version 1 are retained.
 
+## 0.4.5 — Mobile polish
+
+- Refined payment confirmation, navigation, forms and settlement presentation.
+
 ## 0.4.4 — UI consistency
 
 - Refined Home, setup, expense, session, history and settlement presentation, with shared profile editing and action notifications.

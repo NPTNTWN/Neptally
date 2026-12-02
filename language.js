@@ -79,6 +79,8 @@ const strings = {
   copy: ['Copy summary', 'คัดลอกสรุป'], copied: ['Summary copied.', 'คัดลอกสรุปแล้ว'], selectSummary: ['Select and copy this summary.', 'เลือกและคัดลอกข้อความสรุปนี้'],
   roundingNote: ['Equal shares are rounded up. The payer receives the rounding credit.', 'ส่วนแบ่งเท่ากันปัดขึ้นและส่วนต่างเป็นของผู้จ่าย'],
   complete: ['Complete session', 'ปิดกลุ่ม'], reopen: ['Reopen', 'เปิดอีกครั้ง'], completionRule: ['Complete after saving an expense, settling all balances and finishing drafts.', 'ปิดกลุ่มได้เมื่อมีค่าใช้จ่าย ชำระครบ และทำฉบับร่างเสร็จแล้ว'],
+  completeNeedsExpense: ['Add an expense before completing.', 'เพิ่มค่าใช้จ่ายก่อนปิดรายการ'], completeNeedsSettlement: ['Settle outstanding balances before completing.', 'ชำระยอดค้างก่อนปิดรายการ'], completeNeedsDraft: ['Finish or discard the draft before completing.', 'บันทึกหรือทิ้งฉบับร่างก่อนปิดรายการ'],
+  individualShares: ['Individual shares', 'ส่วนแบ่งของแต่ละคน'],
   modifySession: ['Edit session', 'แก้ไขกลุ่ม'], choosePeople: ['Choose at least two participants.', 'เลือกผู้ร่วมรายการอย่างน้อยสองคน'],
   keepPerson: ['Keep at least one active participant.', 'ต้องมีผู้ร่วมรายการที่ยังอยู่ในกลุ่มอย่างน้อยหนึ่งคน'],
   invalid: ['Check the amounts and required fields. Use up to two decimal places and select participants.', 'ตรวจสอบยอดและข้อมูลที่จำเป็น ใช้ทศนิยมไม่เกินสองตำแหน่งและเลือกผู้ร่วมรายการ'],
@@ -125,7 +127,8 @@ export function currencySymbol(currency) {
 
 export function formatMoney(minor, currency) {
   const symbol = currencySymbol(currency);
-  return symbol ? `${minor < 0 ? '−' : ''}${symbol}${formatMinor(Math.abs(minor))}` : formatMinor(minor, currency);
+  const formatted = formatMinor(Math.abs(minor)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${minor < 0 ? '−' : ''}${symbol}${formatted}${symbol || !currency ? '' : ` ${currency}`}`;
 }
 
 export function localToday(date = new Date()) {
