@@ -3,7 +3,7 @@ import { parseMinor, deriveLedger, suggestTransfers } from './calculations.js';
 import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } from './storage.js';
 import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } from './expenses.js';
 
-export const VERSION = '0.4.1';
+export const VERSION = '0.4.2';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');

@@ -1738,7 +1738,7 @@ const { parseMinor, deriveLedger, suggestTransfers } = modules.calculations;
 const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } = modules.storage;
 const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } = modules.expenses;
 
-const VERSION = '0.4.1';
+const VERSION = '0.4.2';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
