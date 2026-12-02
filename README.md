@@ -1,7 +1,7 @@
 # Neptally — Development package
 Shared expenses, simplified. A project by NPTNTWN.
 
-**Status** — Development build 0.4.6. Release requires real-device acceptance and separate owner approval.
+**Status** — Development build 0.4.7. Release requires real-device acceptance and separate owner approval.
 
 ## Start here
 1. Read docs/SPEC.md — approved V1 scope and product decisions.
@@ -36,7 +36,7 @@ npm run test:e2e
 
 `npm test` runs both suites. Playwright starts the localhost server for the browser suite. Stop a separately started server first, or set `PORT` to a free port. In PowerShell, use `npm.cmd` and `npx.cmd` if script execution policy blocks the PowerShell shims. On Windows with Chrome already installed, set `NEPTALLY_CHROMIUM_CHANNEL=chrome` and run `npm run test:e2e -- --project=chromium` to test that engine. The full matrix also requires Firefox and WebKit.
 
-`npm run test:visual` captures the eight main screens at mobile, tablet and desktop widths in light and dark themes. It uses synthetic records and writes screenshots to `test-results/ux-captures/`. Run it separately using port 4210 or set `PORT` to another free port.
+`npm run test:visual` checks twelve screen categories across representative 320, 375, 390, 430, 768 and 1440 px viewports in English and Thai. It uses synthetic records, checks layout and reachable mobile Save actions, and writes light and dark screenshots to `test-results/ux-captures/`. Run it separately using port 4210 or set `PORT` to another free port.
 
 Keep the browser origin and `neptally:data` key stable across updates. V2 reads and validates V1 records and backups, keeping their IDs, amounts, preferences and drafts. Opening V1 data leaves its original bytes in place until the next successful save. JSON exports from this build use V2.
 

@@ -4,6 +4,40 @@ import { readFile } from 'node:fs/promises';
 import { chromium, expect } from '@playwright/test';
 import { createEmptyDocument } from '../storage.js';
 
+test('mobile contextual navigation keeps a Quick Split draft and replaces the tab bar with Save', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ locale: 'en-US', viewport: { width: 320, height: 568 }, hasTouch: true });
+    await page.goto(new URL('../index.html', import.meta.url).href);
+    await page.getByRole('button', { name: 'Quick Split', exact: true }).tap();
+    const header = page.locator('.context-header');
+    await expect(header.getByRole('heading', { name: 'Quick Split' })).toBeVisible();
+    await expect(page.getByRole('navigation')).toBeHidden();
+    const save = page.getByRole('button', { name: 'Save & view settlement' });
+    await expect(save).toBeInViewport();
+    await page.getByLabel('Description', { exact: true }).fill('Unfinished mobile bill');
+    const keyboardTop = await page.evaluate(() => {
+      const height = innerHeight - 200;
+      Object.defineProperty(visualViewport, 'height', { configurable: true, value: height });
+      visualViewport.dispatchEvent(new Event('resize'));
+      return height;
+    });
+    const bounds = await save.boundingBox();
+    assert.ok(bounds.y + bounds.height <= keyboardTop, 'Save is above the simulated keyboard');
+    await page.evaluate(() => {
+      delete visualViewport.height;
+      visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await header.getByRole('button', { name: 'Back', exact: true }).tap();
+    await expect(page.getByRole('navigation')).toBeVisible();
+    await page.getByRole('link', { name: /Resume draft.*Quick Split/ }).tap();
+    await expect(page.getByLabel('Description', { exact: true })).toHaveValue('Unfinished mobile bill');
+    await expect(save).toBeInViewport();
+  } finally {
+    await browser.close();
+  }
+});
+
 test('Chrome file launch calculates, reopens, exports and restores an expense', async t => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
@@ -47,6 +81,8 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     await page.goto(url);
     await page.reload();
     await main.getByTestId('active-sessions').getByRole('link').click();
+    await expect(page.getByTestId('outstanding-total')).toContainText('¥18.51');
+    await main.getByRole('link', { name: 'View expense details' }).click();
     await expect(main.getByTestId('expenses')).toContainText('File launch fixture');
     await main.getByRole('link', { name: 'Settle', exact: true }).click();
     await expect(page.getByTestId('outstanding-total')).toContainText('¥18.51');
@@ -70,9 +106,10 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     await expect(fallback).toBeFocused();
     assert.equal(await fallback.evaluate(area => area.selectionEnd - area.selectionStart), (await fallback.inputValue()).length);
     await button('Close', dialog).click();
-    await button('Record repayment').click();
-    await dialog.getByLabel('From', { exact: true }).selectOption({ label: 'Example friend' });
-    await dialog.getByLabel('To', { exact: true }).selectOption({ label: 'You' });
+    await button('Record partial payment').click();
+    await expect(dialog).toContainText('¥18.51');
+    await expect(dialog.getByLabel('From', { exact: true }).locator('option:checked')).toHaveText('Example friend');
+    await expect(dialog.getByLabel('To', { exact: true }).locator('option:checked')).toHaveText('You');
     await dialog.getByLabel('Amount', { exact: true }).fill('5.00');
     assert.equal((await snapshot()).sessions[0].payments.length, 0);
     await button('Confirm', dialog).click();
@@ -136,6 +173,14 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('neptally:data')));
     assert.deepEqual(restored.sessions, backup.sessions);
     assert.equal(restored.preferences.defaultCurrency, 'CNY');
+    await nav.getByRole('link', { name: 'History', exact: true }).click();
+    await page.getByTestId('history-sessions').getByRole('link').click();
+    await expect(main.getByRole('heading', { name: 'Settlement', exact: true })).toBeVisible();
+    await main.getByRole('link', { name: 'View expense details' }).click();
+    await main.getByRole('link', { name: 'Settle', exact: true }).click();
+    await button('Back to session', main).click();
+    await button('Back', main).click();
+    await expect(main.getByRole('heading', { name: 'History', exact: true })).toBeVisible();
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
@@ -183,12 +228,13 @@ test('Quick Split custom and itemized modes, discard, and conversion in Chrome',
     assert.equal(custom.expenses[0].payerId, 'owner');
     assert.equal(Object.hasOwn(custom.expenses[0].allocation.nominalShares, 'owner'), false);
 
-    await button('Add expense').click();
+    await button('Convert to session').click();
     await button('Cancel', dialog).click();
     await expect(page.getByTestId('outstanding-total')).toContainText('¥12.50');
-    await button('Add expense').click();
+    await button('Convert to session').click();
     await field('Session name', dialog).fill('Converted bill');
     await button('Convert', dialog).click();
+    await button('Add expense').click();
     await expect(field('Amount')).toBeVisible();
     const converted = (await snapshot()).sessions[0];
     assert.equal(converted.id, custom.id);
@@ -223,6 +269,7 @@ test('Quick Split custom and itemized modes, discard, and conversion in Chrome',
     await button('Discard draft').click();
     await button('Add expense').click();
     assert.notEqual(await field('Date').inputValue(), '2026-11-29');
+    await button('Back').click();
 
     await page.getByRole('navigation').getByRole('link', { name: 'Home', exact: true }).click();
     await button('Quick Split').click();
@@ -237,10 +284,13 @@ test('Quick Split custom and itemized modes, discard, and conversion in Chrome',
     await button('Save & view settlement').click();
     await expect(page.getByTestId('outstanding-total')).toContainText('฿4.01');
     assert.equal((await snapshot()).sessions[1].expenses[0].totalMinor, 801);
+    await page.getByRole('navigation').getByRole('link', { name: 'Settings', exact: true }).click();
     await button('Language', page.getByRole('banner')).click();
+    await page.goBack();
     await button('แชร์สรุป').click();
     await expect(dialog.getByRole('textbox')).toHaveValue(/ยอดรวม 8\.01 THB/);
     await button('ปิด', dialog).click();
+    await page.getByRole('navigation').getByRole('link', { name: 'ตั้งค่า', exact: true }).click();
     await button('ภาษา', page.getByRole('banner')).click();
 
     await page.getByRole('navigation').getByRole('link', { name: 'Home', exact: true }).click();
@@ -249,6 +299,7 @@ test('Quick Split custom and itemized modes, discard, and conversion in Chrome',
     await roster.getByRole('checkbox', { name: 'Custom friend', exact: true }).check();
     await field('New person').fill('Another friend');
     await button('Add person').click();
+    await page.getByText('Who shares this bill?', { exact: true }).click();
     const shares = page.locator('.expense-choices');
     await shares.getByRole('checkbox', { name: 'You', exact: true }).uncheck();
     await field('Amount').fill('1.01');

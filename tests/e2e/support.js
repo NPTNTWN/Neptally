@@ -82,6 +82,8 @@ export async function enterExpense(main, { description, amount, payer, beneficia
   if (amount !== undefined) await field(main, 'Amount').fill(amount)
   if (payer !== undefined) await field(main, 'Paid by').selectOption({ label: payer })
   if (beneficiaries !== undefined) {
+    const disclosure = main.locator('.split-people:not([open]) > summary')
+    if (await disclosure.count()) await disclosure.click()
     const split = main.locator('.expense-choices')
     const checkboxes = split.getByRole('checkbox')
     for (const checkbox of await checkboxes.all()) await checkbox.uncheck()
@@ -92,14 +94,14 @@ export async function enterExpense(main, { description, amount, payer, beneficia
 }
 
 export async function openSettlement(main) {
-  const back = action(main, 'Back to session')
-  if (!(await back.isVisible())) await action(main, 'Settle').click()
-  await expect(back).toBeVisible()
+  const heading = main.getByRole('heading', { name: 'Settlement', exact: true })
+  if (!(await heading.isVisible())) await action(main, 'Settle').click()
+  await expect(heading).toBeVisible()
 }
 
 export async function backToSession(main) {
-  await action(main, 'Back to session').click()
-  await expect(action(main, 'Back to session')).toBeHidden()
+  await action(main, 'Back to session').or(action(main, 'View expense details')).click()
+  await expect(main.getByRole('heading', { name: 'Settlement', exact: true })).toBeHidden()
 }
 
 export async function chooseExpenseAction(row, name) {

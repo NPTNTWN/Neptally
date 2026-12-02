@@ -1,9 +1,10 @@
 import { t, formatMinor, formatMoney, formatDate, localToday, guide } from './language.js';
 import { parseMinor, deriveLedger, suggestTransfers } from './calculations.js';
 import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } from './storage.js';
-import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } from './expenses.js';
+import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
+  findDuplicateExpense, confirmDuplicate } from './expenses.js';
 
-export const VERSION = '0.4.6';
+export const VERSION = '0.4.7';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -33,6 +34,7 @@ let renderRoute = '';
 let repeatedEntry = null;
 let openMenu = null;
 let entryDepth = Number(history.state?.neptallyDepth || 0);
+const mainTabs = ['home', 'people', 'history', 'settings'];
 
 function node(tag, attrs = {}, ...children) {
   const result = document.createElement(tag);
@@ -102,7 +104,8 @@ function avatar(id) {
 }
 
 function personChip(id) {
-  return node('span', { class: 'person-chip' }, avatar(id), node('span', {}, personName(id)));
+  const name = personName(id);
+  return node('span', { class: 'person-chip' }, avatar(id), node('span', { class: 'person-name', title: name }, name));
 }
 
 function overflow(id, items, testid) {
@@ -164,7 +167,9 @@ function navigate(route, replace = false, expenseDefaults = null) {
   const hash = `#${route}`;
   if (location.hash !== hash) {
     if (!replace) entryDepth += 1;
-    const state = { neptallyDepth: entryDepth };
+    const from = mainTabs.includes(renderRoute) ? renderRoute : history.state?.neptallyOrigin;
+    const state = { neptallyDepth: entryDepth, neptallyOrigin: mainTabs.includes(from) ? from : 'home',
+      neptallyBackToDetails: route.startsWith('settle/') && renderRoute === `session/${route.slice(7)}` };
     if (replace) history.replaceState(state, '', hash);
     else history.pushState(state, '', hash);
   }
@@ -248,14 +253,23 @@ function acceptSave(result, notify) {
   if (notify && result.status === 'saved') announce(key('saved'));
 }
 
-function change(mutator, { redraw = true, notify = false } = {}) {
+function change(mutator, { redraw = true, notify = false, requirePersistent = false } = {}) {
   if (storageStatus === 'corrupt' || storageStatus === 'unsupported') return false;
+  if (requirePersistent && storageStatus !== 'ready') return false;
   const proposal = structuredClone(model);
   try {
     if (mutator(proposal) === false) return false;
     validateDocument(proposal);
     if (storageStatus === 'blocked' || storageStatus === 'stale') model = proposal;
-    else acceptSave(saveDocument(driver, proposal, raw), notify);
+    else {
+      const result = saveDocument(driver, proposal, raw);
+      if (requirePersistent && result.status !== 'saved') {
+        storageStatus = result.status;
+        paintBanner();
+        return false;
+      }
+      acceptSave(result, notify);
+    }
   } catch (error) {
     announce(key('invalid'));
     return false;
@@ -301,10 +315,16 @@ const ui = {
   get data() { return model; },
   t: key, node, heading, panel, button, link, field, input: textInput, select, list, actions, money, icon, labelled,
   personName, avatar, sessionOf, sessionName, expenseName, dateText, localToday, navigate, change, dialog, announce, savedToast,
+  reviewExpense(sessionId, expenseId) {
+    navigate(`session/${encoded(sessionId)}`);
+    const row = document.getElementById(`expense-${encoded(expenseId)}`);
+    row?.scrollIntoView({ block: 'center' });
+    row?.focus({ preventScroll: true });
+  },
   id: (document = model, reserved = []) => createId(document, reserved),
 };
 
-function drawChrome(route) {
+function drawChrome(route, contextual) {
   const prefs = model.preferences;
   document.documentElement.lang = prefs.language;
   document.documentElement.dataset.theme = prefs.theme;
@@ -318,7 +338,8 @@ function drawChrome(route) {
     saveSetting(doc => { doc.preferences.language = prefs.language === 'en' ? 'th' : 'en'; });
     document.getElementById('language-toggle')?.focus();
   }, { id: 'language-toggle', class: 'button-quiet icon-button', 'aria-label': key('language'), title: key('language') });
-  header.replaceChildren(node('div', { class: 'top-inner' }, brand,
+  header.hidden = contextual;
+  header.replaceChildren(contextual ? '' : node('div', { class: 'top-inner' }, brand,
     node('div', { class: 'tools' }, theme, lang)));
   nav.setAttribute('aria-label', key('mainNav'));
   nav.replaceChildren(node('div', { class: 'nav-inner' }, [['home', 'house'], ['people', 'users'],
@@ -337,26 +358,35 @@ function home() {
   ], () => openSetup(ui, kind), { class: `action-card ${kind === 'quick' ? 'action-card-main' : ''}`, 'aria-label': key(title) });
   const hero = node('header', { class: 'page-heading' }, heading(key('overview')), node('p', { class: 'muted' }, key('intro')));
   const drafts = [];
-  if (model.drafts.setup) drafts.push(link(`${key('resume')} · ${key(model.drafts.setup.kind === 'quick' ? 'quick' : 'newSession')}`, `setup/${model.drafts.setup.kind}`));
+  const draftCard = (kind, detail, route, symbol) => link([icon(symbol),
+    node('span', { class: 'draft-copy' }, node('strong', {}, kind), detail ? node('small', {}, detail) : null),
+    icon('chevron-right')], route, 'draft-card');
+  if (model.drafts.setup) {
+    const { kind, name } = model.drafts.setup;
+    drafts.push(draftCard(`${key('resume')} · ${key(kind === 'quick' ? 'quick' : 'newSession')}`, name,
+      `setup/${kind}`, kind === 'quick' ? 'zap' : 'folder-plus'));
+  }
   if (model.drafts.quick && model.drafts.setup?.kind !== 'quick') {
-    drafts.push(link(`${key('resume')} · ${key('quick')}`, 'setup/quick'));
+    drafts.push(draftCard(`${key('resume')} · ${key('quick')}`, model.drafts.quick.expense.description, 'setup/quick', 'zap'));
   }
   for (const id of Object.keys(model.drafts.bySessionId)) {
     const session = sessionOf(id);
-    if (session) drafts.push(link(`${key('resume')} · ${sessionName(session)}`, `expense/${encoded(id)}`));
+    if (session) drafts.push(draftCard(`${key('resume')} · ${key('expense')}`,
+      `${sessionName(session)}${model.drafts.bySessionId[id].description ? ` · ${model.drafts.bySessionId[id].description}` : ''}`,
+      `expense/${encoded(id)}`, 'receipt'));
   }
   const sessions = model.sessions.filter(session => session.status === 'open');
   const people = model.people.filter(person => person.id !== model.preferences.selfPersonId && !person.archived);
   return node('div', { class: 'stack home-view' }, hero,
     node('div', { class: 'start-cards' }, card('quick', 'quickHint', 'zap', 'quick'),
       card('newSession', 'sessionHint', 'folder-plus', 'session')),
-    drafts.length ? panel(heading(key('drafts'), 2), list(drafts)) : null,
+    drafts.length ? node('section', { class: 'stack' }, heading(key('drafts'), 2), list(drafts, 'draft-cards')) : null,
     node('section', { class: 'stack', 'aria-label': key('activeSessions') },
       node('div', { class: 'section-heading' }, heading(key('activeSessions'), 2), sessions.length ? node('span', { class: 'muted' }, sessions.length.toString()) : null),
       list(sessionLinks(sessions), 'active-sessions', key(model.sessions.length ? 'homeNoActive' : 'homeNoSessions'))),
     node('section', { class: 'stack' }, node('div', { class: 'section-heading' }, heading(key('savedPeople'), 2),
       link(labelled('chevron-right', key('people')), 'people', 'button-quiet people-link')),
-    people.length ? node('div', { class: 'choices avatars' }, people.slice(0, 8).map(person =>
+    people.length ? node('div', { class: 'avatar-grid' }, people.slice(0, 8).map(person =>
       link(personChip(person.id), 'people', 'avatar-link'))) : node('p', { class: 'muted home-empty' }, key('homeNoPeople'))));
 }
 
@@ -376,14 +406,14 @@ function sessionLinks(sessions) {
       return link([icon(session.kind === 'quick' ? 'receipt' : 'folder'),
         node('span', { class: 'session-row-name' }, node('strong', {}, sessionName(session)), node('small', {}, meta)),
         node('span', { class: 'session-row-balance' }, money(ledger.totalMinor, session.currency), node('small', {}, key(status))),
-        icon('chevron-right')], `session/${encoded(session.id)}`, 'session-row');
+        icon('chevron-right')], `${session.kind === 'quick' ? 'settle' : 'session'}/${encoded(session.id)}`, 'session-row');
     });
 }
 
 function historyPage() {
   const current = historyFilter === 'all' ? model.sessions :
     model.sessions.filter(session => session.status === (historyFilter === 'active' ? 'open' : 'completed'));
-  return node('div', { class: 'stack history-view' }, heading(labelled('rotate-ccw', key('history'))),
+  return node('div', { class: 'stack history-view' }, node('div', { class: 'page-heading' }, heading(labelled('rotate-ccw', key('history')))),
     node('div', { class: 'history-filters', role: 'group', 'aria-label': key('history') }, ['all', 'active', 'completed'].map(name => button(key(name), () => {
       historyFilter = name;
       render();
@@ -403,7 +433,7 @@ function peoplePage() {
       doc.people.push({ id: createId(doc), name, archived: false, createdAt: now, updatedAt: now });
     })) toast(key(storageStatus === 'ready' ? 'personAdded' : 'settingNotSaved'), storageStatus === 'ready' ? 'success' : 'error');
   } }, field(key('newPerson'), newName), actions(node('button', { class: 'primary', type: 'submit' }, key('addPerson'))));
-  const people = others.map(person => node('div', { class: 'row between' }, node('span', { class: 'row' }, personChip(person.id),
+  const people = others.map(person => node('div', { class: 'people-row' }, node('span', { class: 'row' }, personChip(person.id),
     person.archived ? ` · ${key('archived')}` : ''),
   actions(button(icon('pencil'), () => rename(person, 'person'), {
     id: `rename-person-${encoded(person.id)}`, class: 'button-quiet icon-button', 'aria-label': key('rename'), title: key('rename'),
@@ -416,9 +446,9 @@ function peoplePage() {
   const groupName = textInput('', { maxlength: 160, required: true });
   const choices = model.people.filter(person => !person.archived).map(person => {
     const check = node('input', { type: 'checkbox', value: person.id });
-    return [check, node('label', { class: 'check' }, check, personName(person.id))];
+    return [check, node('label', { class: 'check' }, check, personChip(person.id))];
   });
-  const groups = model.groups.map(group => node('div', { class: 'row between' },
+  const groups = model.groups.map(group => node('div', { class: 'group-row' },
     node('div', {}, node('strong', {}, group.name), node('div', { class: 'muted' }, group.memberIds.map(personName).join(', '))),
     overflow(`group-actions-${encoded(group.id)}`, [
       { icon: 'pencil', label: key('rename'), run: () => rename(group, 'group') },
@@ -432,7 +462,7 @@ function peoplePage() {
     if (!groupName.value.trim() || !memberIds.length) return announce(key('invalid'));
     change(doc => { doc.groups.push({ id: createId(doc), name: groupName.value.trim(), memberIds }); });
   } }, field(key('groupName'), groupName), node('fieldset', {}, node('legend', {}, key('participants')),
-    node('div', { class: 'choices' }, choices.map(([, label]) => label))),
+    node('div', { class: 'choose-grid' }, choices.map(([, label]) => label))),
     actions(node('button', { type: 'submit' }, key('saveGroup'))));
   return node('div', { class: 'stack' }, node('header', { class: 'page-heading' }, heading(labelled('user-round', key('people'))),
     node('p', { class: 'muted' }, key('peopleHint'))),
@@ -525,7 +555,7 @@ function settingsPage() {
   } });
   const restoreAction = field(labelled('upload', key('restoreBackup')), restore);
   restoreAction.className = 'button file-action settings-row';
-  return node('div', { class: 'stack settings-page' }, heading(labelled('settings', key('settings'))),
+  return node('div', { class: 'stack settings-page' }, node('div', { class: 'page-heading' }, heading(labelled('settings', key('settings')))),
     group(key('profileSection'), node('div', { class: 'settings-row' },
       personChip(self.id),
       button(key('edit'), editProfile, { id: 'edit-profile', class: 'button-quiet' }))),
@@ -623,7 +653,7 @@ function undoExpense() {
 
 function expensesSection(session) {
   const open = session.status === 'open';
-  const rows = session.expenses.map(expense => node('div', { class: 'expense-row' },
+  const rows = session.expenses.map(expense => node('div', { class: 'expense-row', id: `expense-${encoded(expense.id)}`, tabindex: '-1' },
     icon('receipt'), node('div', { class: 'row-copy' }, node('strong', {}, expenseName(expense)), node('div', { class: 'muted' },
       `${dateText(expense.expenseDate)} · ${personName(expense.payerId)} · ${key(expense.method)}`)),
     money(expense.totalMinor, session.currency),
@@ -652,6 +682,93 @@ function setComplete(session, complete) {
   if (applied && complete) savedToast('sessionCompleted');
 }
 
+function moveCandidate(doc, source, destination) {
+  if (source?.kind !== 'quick' || source.status !== 'open' || source.expenses.length !== 1
+    || source.payments.length || Object.hasOwn(doc.drafts.bySessionId, source.id)
+    || destination?.kind !== 'session' || destination.status !== 'open' || destination.currency !== source.currency
+    || Object.hasOwn(doc.drafts.bySessionId, destination.id)) return null;
+  const sourceActive = source.memberIds.filter(id => !source.inactiveIds.includes(id));
+  const destinationActive = destination.memberIds.filter(id => !destination.inactiveIds.includes(id));
+  if (sourceActive.length !== destinationActive.length || !sourceActive.every(id => destinationActive.includes(id))) return null;
+  const expense = source.expenses[0];
+  const references = [expense.payerId, ...Object.keys(expense.allocation.nominalShares),
+    ...(expense.allocation.items ?? []).flatMap(item => item.beneficiaryIds)];
+  if (!references.every(id => destination.memberIds.includes(id))) return null;
+  try {
+    const after = deriveLedger({ ...destination, expenses: [...destination.expenses, expense] });
+    return { expense, before: deriveLedger(destination).totalMinor, after: after.totalMinor };
+  } catch {
+    return null;
+  }
+}
+
+function moveQuickExpense(session) {
+  const targets = model.sessions.filter(destination => moveCandidate(model, session, destination));
+  if (storageStatus !== 'ready' || !targets.length) {
+    return dialog({ title: key('moveToSession'), hideCancel: true,
+      content: node('p', {}, key(storageStatus === 'ready' ? 'noMoveDestination' : 'moveNeedsStorage')) });
+  }
+  const picker = select('', [['', key('chooseSession')], ...targets.map(entry => [entry.id,
+    `${sessionName(entry)} · ${dateText(entry.eventDate)}`])]);
+  const preview = node('div', { class: 'stack', role: 'status' });
+  function previewMove(destination, candidate) {
+    const { expense, before, after } = candidate;
+    return node('div', { class: 'stack' }, node('strong', {}, sessionName(destination)),
+      node('p', {}, expenseName(expense), ' · ', dateText(expense.expenseDate), ' · ', personName(expense.payerId), ' · ',
+        money(expense.totalMinor, destination.currency)),
+      node('p', {}, key('totalSpent'), ' ', money(before, destination.currency), ' → ', money(after, destination.currency)));
+  }
+  picker.addEventListener('change', () => {
+    const destination = sessionOf(picker.value);
+    const candidate = moveCandidate(model, sessionOf(session.id), destination);
+    preview.replaceChildren(candidate ? previewMove(destination, candidate) : key('noMoveDestination'));
+  });
+
+  function move(destinationId, expectedExpenseId, reviewedDuplicate, problem) {
+    const saved = change(doc => {
+      const source = doc.sessions.find(item => item.id === session.id);
+      const destination = doc.sessions.find(item => item.id === destinationId);
+      const candidate = moveCandidate(doc, source, destination);
+      if (!candidate || candidate.expense.id !== expectedExpenseId) return false;
+      const match = findDuplicateExpense(doc, candidate.expense, source.currency, candidate.expense.id);
+      if (match && match.expense.id !== reviewedDuplicate) return false;
+      const stamp = new Date().toISOString();
+      destination.expenses.push(candidate.expense);
+      destination.currencyLockedAt ??= stamp;
+      destination.updatedAt = stamp;
+      doc.sessions = doc.sessions.filter(item => item.id !== source.id);
+    }, { redraw: false, notify: true, requirePersistent: true });
+    if (!saved) {
+      problem.textContent = key(storageStatus === 'ready' ? 'noMoveDestination' : 'moveNeedsStorage');
+      return false;
+    }
+    savedToast('expenseMoved');
+    navigate(`session/${encoded(destinationId)}`, true);
+    return true;
+  }
+
+  return dialog({ title: key('moveToSession'), confirmLabel: key('moveExpense'),
+    content: [node('p', {}, key('moveBody')), field(key('destinationSession'), picker), preview],
+    submit: problem => {
+      const source = sessionOf(session.id);
+      const destination = sessionOf(picker.value);
+      const candidate = moveCandidate(model, source, destination);
+      if (!candidate) { problem.textContent = key(picker.value ? 'noMoveDestination' : 'chooseSession'); return false; }
+      const { expense } = candidate;
+      const match = findDuplicateExpense(model, expense, source.currency, expense.id);
+      if (!match) return move(destination.id, expense.id, null, problem);
+      confirmDuplicate(ui, match, issue => move(destination.id, expense.id, match.expense.id, issue),
+        key('moveSeparate'), previewMove(destination, candidate));
+      return false;
+    } });
+}
+
+function quickActions(session) {
+  if (session.kind !== 'quick' || session.status !== 'open' || session.expenses.length !== 1) return null;
+  return actions(button(labelled('folder-plus', key('convertTitle')), () => convertQuick(ui, session.id, false)),
+    button(labelled('arrow-right', key('moveToSession')), () => moveQuickExpense(session)));
+}
+
 function sessionPage(session, settlement = false) {
   const ledger = deriveLedger(session);
   const transfers = suggestTransfers(ledger);
@@ -662,13 +779,14 @@ function sessionPage(session, settlement = false) {
   const reopen = () => button(labelled('rotate-ccw', key('reopen')), () => setComplete(session, false));
   if (settlement) {
     return node('div', { class: 'stack settlement-view' },
-      node('header', { class: 'page-heading' }, heading(key('settlement')),
-        node('p', { class: 'muted' }, `${sessionName(session)} · ${session.currency} · ${sessionMeta(session)}`),
+      node('div', { class: 'page-heading' }, heading(key('settlement')),
+        node('p', { class: 'muted context-subtitle' }, sessionName(session)),
         node('p', { class: 'muted' }, `${key('totalSpent')} `, money(ledger.totalMinor, session.currency))),
+      quickActions(session),
       settlementSection(session, ledger, transfers),
       node('div', { class: 'stack' }, actions(
-        link(labelled('arrow-left', key('backToSession')), `session/${encoded(session.id)}`, 'button'),
-        open && session.kind === 'quick' ? addExpense() : null,
+        session.kind === 'quick' ? link(key('viewExpenseDetails'), `session/${encoded(session.id)}`, 'button') : null,
+        open && session.kind === 'quick' && !session.expenses.length ? addExpense() : null,
         open ? button(labelled('check', key('complete')), () => setComplete(session, true),
           { class: 'primary', disabled: !canComplete }) : reopen()),
       open && !canComplete ? node('div', { class: 'muted compact-note' },
@@ -677,18 +795,21 @@ function sessionPage(session, settlement = false) {
         draft ? node('p', {}, key('completeNeedsDraft')) : null) : null));
   }
   const roster = session.memberIds.filter(id => !session.inactiveIds.includes(id));
-  return node('div', { class: 'stack session-view' }, panel(
-    node('div', { class: 'section-heading' }, heading(sessionName(session)), overflow(`session-actions-${encoded(session.id)}`, [
+  return node('div', { class: 'stack session-view' }, heading(sessionName(session)), panel(
+    node('div', { class: 'section-heading' }, node('p', { class: 'muted compact-note' },
+      `${dateText(session.eventDate)} · ${session.currency} · ${key(open ? 'active' : 'completed')}`), overflow(`session-actions-${encoded(session.id)}`, [
       { label: key('modifySession'), icon: 'pencil', run: () => editSession(session) },
       ...(open ? [{ label: key('deleteSession'), icon: 'trash', danger: true, run: () => deleteSession(session) }] : []),
     ], 'session-actions')),
-    node('p', { class: 'muted' }, `${dateText(session.eventDate)} · ${session.currency} · ${key(open ? 'active' : 'completed')}`),
-    node('div', { class: 'session-total' }, node('span', { class: 'muted' }, key('totalSpent')), money(ledger.totalMinor, session.currency), node('span', { class: 'muted' }, sessionMeta(session))),
-    node('div', { class: 'actions session-actions' }, open ? addExpense() : reopen(), link(labelled('arrow-right', key('settle')), `settle/${encoded(session.id)}`, 'button'),
+    node('div', { class: 'session-total' }, node('span', { class: 'muted' }, key('totalSpent')), money(ledger.totalMinor, session.currency),
+      node('small', {}, sessionMeta(session))),
+    quickActions(session),
+    node('div', { class: 'actions session-actions' }, open ? (session.kind !== 'quick' || !session.expenses.length ? addExpense() : null) : reopen(),
+      link(labelled('arrow-right', key('settle')), `settle/${encoded(session.id)}`, 'button'),
       draft && open ? link(key('resume'), `expense/${encoded(session.id)}`, 'button') : null)),
   expensesSection(session),
   node('section', { class: 'stack roster-overview' },
-    heading(key('participants'), 2), node('div', { class: 'choices' }, roster.map(personChip)),
+    heading(key('participants'), 2), node('div', { class: 'avatar-grid' }, roster.map(personChip)),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('manageParticipants')),
       icon('chevron-down')), renderRoster(ui, session.id))));
 }
@@ -714,9 +835,11 @@ function settlementSection(session, ledger, transfers) {
       node('strong', {}, personName(entry.fromId)), ' ', icon('arrow-right'), node('span', { class: 'sr-only' }, key('to')),
       ' ', node('strong', {}, personName(entry.toId))),
       money(entry.amountMinor, session.currency)),
-    open ? button(labelled('check', key('recordSuggested')), () => confirmSuggestedPayment(session, entry), {
+    open ? actions(button(labelled('check', key('recordSuggested')), () => confirmSuggestedPayment(session, entry), {
       id: `transfer-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'button-quiet',
-    }) : null));
+    }), button(key('recordPartial'), () => paymentDialog(session, entry), {
+      id: `partial-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'button-quiet',
+    })) : null));
   const paymentRows = session.payments.map(entry => node('div', { class: 'row between payment-row' },
     node('div', {}, transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency),
       node('div', { class: 'muted' }, dateText(entry.paymentDate))),
@@ -762,36 +885,44 @@ function paymentDialog(session, suggested) {
   const choices = session.memberIds.map(id => [id, personName(id)]);
   const from = select(suggested?.fromId ?? choices[0][0], choices);
   const to = select(suggested?.toId ?? choices[1][0], choices);
-  const amount = textInput(suggested ? formatMinor(suggested.amountMinor) : '', { inputmode: 'decimal', required: true });
+  const amount = textInput('', { inputmode: 'decimal' });
+  const outstanding = suggested ? node('p', { class: 'muted', role: 'status' }) : null;
   const warning = node('p', { class: 'notice', role: 'alert', dataset: { testid: 'overpayment-warning' } });
   let verified = null;
-  const overpayment = () => {
+  const paymentLimit = () => {
     const current = sessionOf(session.id);
-    const amountMinor = parseMinor(amount.value, { maxMinor: Number.MAX_SAFE_INTEGER });
     if (from.value === to.value || !current || current.status !== 'open') throw new Error('Invalid payment');
-    const balances = deriveLedger(current).people;
-    const source = balances.find(person => person.id === from.value);
-    const target = balances.find(person => person.id === to.value);
+    const ledger = deriveLedger(current);
+    const source = ledger.people.find(person => person.id === from.value);
+    const target = ledger.people.find(person => person.id === to.value);
     if (!source || !target) throw new Error('Invalid payment participants');
     const limit = Math.min(Math.max(-source.netMinor, 0), Math.max(target.netMinor, 0));
-    return { amountMinor, limit };
+    if (!suggested || from.value !== suggested.fromId || to.value !== suggested.toId) return limit;
+    return suggestTransfers(ledger).find(entry => entry.fromId === from.value && entry.toId === to.value)?.amountMinor ?? 0;
   };
   const preview = () => {
     verified = null;
     warning.textContent = '';
+    if (outstanding) outstanding.textContent = '';
     try {
-      const { amountMinor, limit } = overpayment();
+      const limit = paymentLimit();
+      if (outstanding) outstanding.replaceChildren(key('outstandingTotal'), ' ', money(limit, session.currency));
+      const amountMinor = parseMinor(amount.value, { maxMinor: Number.MAX_SAFE_INTEGER });
       if (amountMinor > limit) warning.textContent = key('overpayment');
     } catch { /* Input can be incomplete. */ }
   };
   for (const input of [from, to, amount]) input.addEventListener('input', preview);
   preview();
   dialog({
-    title: key('recordPayment'), content: [field(key('from'), from), field(key('to'), to),
+    title: key(suggested ? 'recordPartial' : 'recordPayment'), content: [outstanding, field(key('from'), from), field(key('to'), to),
       field(key('amount'), amount), warning],
-    fallbackFocus: () => document.getElementById('manual-repayment'),
+    fallbackFocus: () => (suggested && document.getElementById(`partial-${encoded(suggested.fromId)}-${encoded(suggested.toId)}`))
+      || document.getElementById('manual-repayment'),
     submit: problem => {
-      const { amountMinor, limit } = overpayment();
+      let amountMinor;
+      try { amountMinor = parseMinor(amount.value, { maxMinor: Number.MAX_SAFE_INTEGER }); }
+      catch { problem.textContent = key('invalidAmount'); return false; }
+      const limit = paymentLimit();
       const stamp = JSON.stringify([from.value, to.value, amountMinor, limit, raw]);
       if (amountMinor > limit && verified !== stamp) {
         if (!warning.textContent) warning.textContent = key('overpayment');
@@ -877,8 +1008,10 @@ function render(focus = false) {
   const [route, value] = rawRoute.split('/');
   if (renderRoute && renderRoute !== rawRoute && rawRoute !== 'main') expenseUndo = null;
   renderRoute = rawRoute;
-  drawChrome(route === 'main' ? 'home' : route);
   let page = null;
+  let contextual = false;
+  let destination = 'home';
+  let backLabel = key('back');
   if (['corrupt', 'unsupported'].includes(storageStatus)) page = heading('Neptally');
   else {
     try {
@@ -887,24 +1020,42 @@ function render(focus = false) {
       if (route === 'people') page = peoplePage();
       else if (route === 'history') page = historyPage();
       else if (route === 'settings') page = settingsPage();
-      else if (route === 'setup') page = renderSetup(ui, id === 'quick' ? 'quick' : 'session');
-      else if (session && route === 'session') page = sessionPage(session);
-      else if (session && route === 'settle') page = sessionPage(session, true);
-      else if (session && route === 'expense') page = session.status === 'open'
-        ? renderExpense(ui, id, repeatedEntry?.expenseDefaults) : sessionPage(session);
+      else if (route === 'setup') {
+        page = renderSetup(ui, id === 'quick' ? 'quick' : 'session');
+        contextual = true;
+      } else if (session && ['session', 'settle', 'expense'].includes(route)) {
+        page = route === 'expense' && session.status === 'open'
+          ? renderExpense(ui, id, repeatedEntry?.expenseDefaults) : sessionPage(session, route === 'settle');
+        contextual = true;
+        const origin = history.state?.neptallyOrigin;
+        destination = mainTabs.includes(origin) ? origin : 'home';
+        if ((route === 'expense' && session.status === 'open') || (route === 'settle'
+          && (session.kind === 'session' || history.state?.neptallyBackToDetails))) {
+          destination = `session/${encoded(id)}`;
+          if (route === 'settle') backLabel = key('backToSession');
+        }
+      }
       else page = home();
     } catch (error) {
       console.error(error);
       page = panel(heading('Neptally'), node('p', { role: 'alert' }, key('appError')), link(key('home'), 'home'));
     }
   }
+  drawChrome(contextual ? route : mainTabs.includes(route) ? route : 'home', contextual);
+  document.body.classList.toggle('editing-expense', Boolean(page?.matches('.expense-form') || page?.querySelector('.expense-form')));
+  let contextHeader = null;
+  if (contextual) {
+    const title = page.querySelector('h1');
+    const titleGroup = title.parentElement;
+    const subtitle = page.querySelector('.context-subtitle');
+    contextHeader = node('div', { class: 'context-header' },
+      button(icon('arrow-left'), () => navigate(destination, true), {
+        class: 'button-quiet icon-button', 'aria-label': backLabel, title: backLabel,
+      }), node('div', { class: 'context-title' }, title, subtitle));
+    if (titleGroup.classList.contains('page-heading') && !titleGroup.childElementCount) titleGroup.remove();
+  }
   main.replaceChildren(node('div', { class: 'stack' },
-    ['setup', 'session', 'expense'].includes(route) ? actions(button(labelled('arrow-left', key('back')),
-      () => {
-        const session = route === 'expense' ? sessionOf(decodeURIComponent(value || '')) : null;
-        const destination = session ? `${session.kind === 'quick' && session.expenses.length ? 'settle' : 'session'}/${encoded(session.id)}` : 'home';
-        navigate(destination, true);
-      }, { class: 'back button-quiet' })) : null,
+    contextHeader,
     banner(), navigator.onLine ? null : node('p', { class: 'notice', role: 'status' }, key('offline')), page));
   if (focus && !modal.open) main.focus({ preventScroll: true });
 }
@@ -937,10 +1088,15 @@ if (window.visualViewport) {
   const updateViewport = () => {
     const focused = document.activeElement;
     const editing = focused && (focused.matches('textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])') || focused.isContentEditable);
-    document.documentElement.classList.toggle('keyboard-open', Boolean(editing && visualViewport.scale === 1 && window.innerHeight - visualViewport.height > 150));
+    const inset = Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop);
+    const keyboardOpen = visualViewport.scale === 1 && window.innerHeight - visualViewport.height > 150
+      && (editing || document.documentElement.classList.contains('keyboard-open'));
+    document.documentElement.classList.toggle('keyboard-open', Boolean(keyboardOpen));
     document.documentElement.style.setProperty('--available-height', `${visualViewport.height}px`);
+    document.documentElement.style.setProperty('--keyboard-inset', `${keyboardOpen ? inset : 0}px`);
   };
   visualViewport.addEventListener('resize', updateViewport);
+  visualViewport.addEventListener('scroll', updateViewport);
   document.addEventListener('focusin', updateViewport);
   document.addEventListener('focusout', () => setTimeout(updateViewport, 0));
   updateViewport();

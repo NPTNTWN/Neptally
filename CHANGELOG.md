@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.7 — Everyday usability
+
+- Added contextual Back headers, a mobile Save bar, draft cards, and more reliable touch autocomplete.
+- Saved Quick Splits open at Settlement. Convert a bill to a session or move it into a compatible session in one validated write.
+- Quick Split and New Session drafts recover independently. Potential duplicate bills require confirmation.
+- Record partial payments from suggested transfers and get more specific form validation messages.
+
 ## 0.4.6 — Quick Split and expense entry
 
 - Quick Split uses one form, recovers unfinished drafts from Home and saves the bill and session together before opening Settlement.

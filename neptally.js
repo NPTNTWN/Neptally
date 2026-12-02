@@ -48,6 +48,7 @@ const strings = {
   profileSaved: ['Profile saved.', 'บันทึกโปรไฟล์แล้ว'], currencySaved: ['Default currency saved.', 'บันทึกสกุลเงินเริ่มต้นแล้ว'],
   sessionCreated: ['Session created.', 'สร้างรายการค่าใช้จ่ายแล้ว'],
   expenseSaved: ['Expense saved.', 'บันทึกค่าใช้จ่ายแล้ว'],
+  expenseMoved: ['Expense moved.', 'ย้ายค่าใช้จ่ายแล้ว'],
   paymentRecorded: ['Payment recorded.', 'บันทึกการชำระแล้ว'],
   sessionCompleted: ['Session completed.', 'ปิดรายการค่าใช้จ่ายแล้ว'],
   personAdded: ['Person added.', 'เพิ่มรายชื่อแล้ว'], personSaved: ['Person updated.', 'แก้ไขรายชื่อแล้ว'],
@@ -92,6 +93,7 @@ const strings = {
   addExpense: ['Add expense', 'เพิ่มค่าใช้จ่าย'], edit: ['Edit', 'แก้ไข'], duplicate: ['Duplicate', 'ทำสำเนา'], delete: ['Delete', 'ลบ'], rename: ['Rename', 'เปลี่ยนชื่อ'],
   total: ['Total', 'ยอดรวม'], equal: ['Equally', 'แบ่งเท่ากัน'], custom: ['By amount', 'กำหนดยอดเอง'], itemized: ['By item', 'แยกตามรายการ'],
   method: ['How to split?', 'แบ่งอย่างไร'], selectAll: ['Select all', 'เลือกทั้งหมด'], selectNone: ['Select none', 'ไม่เลือกใคร'],
+  shareParticipants: ['Who shares this bill?', 'ใครร่วมแบ่งบิลนี้'],
   clearSelection: ['Clear', 'ล้างการเลือก'], itemsTotal: ['Items total', 'ยอดรวมรายการ'],
   repeatedExpenseHint: ['Payer and date carried over. You can change either.', 'ใช้ผู้จ่ายและวันที่จากรายการก่อนหน้า แก้ไขได้ทั้งสองช่อง'],
   addItem: ['Add item', 'เพิ่มรายการ'], removeItem: ['Remove item', 'ลบรายการ'], itemName: ['Item name', 'ชื่อรายการ'],
@@ -105,6 +107,21 @@ const strings = {
   removeDraftRefs: ['Remove from the current draft?', 'นำออกจากฉบับร่างนี้หรือไม่'],
   convertTitle: ['Convert to session', 'เปลี่ยนเป็นกลุ่มค่าใช้จ่าย'], convert: ['Convert', 'เปลี่ยนเป็นกลุ่ม'],
   convertBody: ['Keep this expense and add more to the same session.', 'เก็บค่าใช้จ่ายเดิมและเพิ่มรายการในกลุ่มเดียวกัน'],
+  moveToSession: ['Move to existing session', 'ย้ายไปยังกลุ่มที่มีอยู่'],
+  moveExpense: ['Move expense', 'ย้ายค่าใช้จ่าย'], moveSeparate: ['Move as a separate expense', 'ย้ายเป็นค่าใช้จ่ายแยกต่างหาก'],
+  destinationSession: ['Destination session', 'กลุ่มปลายทาง'], chooseSession: ['Choose a session', 'เลือกกลุ่ม'],
+  moveBody: ['The bill will leave Quick Split and appear in the selected session.', 'บิลจะถูกย้ายจากหารบิลไปยังกลุ่มที่เลือก'],
+  noMoveDestination: ['No compatible move. Both records must be open, use the same currency and active participants, and have no unfinished drafts. The Quick Split must have no recorded payments.', 'ย้ายไม่ได้ ทั้งสองรายการต้องเปิดอยู่ ใช้สกุลเงินและผู้ร่วมรายการชุดเดียวกัน และไม่มีฉบับร่างค้างอยู่ บิลที่ย้ายต้องไม่มีการชำระที่บันทึก'],
+  moveNeedsStorage: ['Moving requires working browser storage. Reload or export your work before trying again.', 'การย้ายต้องใช้พื้นที่จัดเก็บของเบราว์เซอร์ ให้โหลดหน้าใหม่หรือส่งออกข้อมูลก่อนลองอีกครั้ง'],
+  viewExpenseDetails: ['View expense details', 'ดูรายละเอียดค่าใช้จ่าย'],
+  possibleDuplicate: ['Possible duplicate expense', 'อาจเป็นค่าใช้จ่ายซ้ำ'], intentionalDuplicate: ['Save a copy of this expense?', 'บันทึกสำเนาค่าใช้จ่ายนี้หรือไม่'],
+  duplicateBody: ['Continue only if this is a separate bill.', 'ดำเนินการต่อเฉพาะเมื่อเป็นบิลคนละใบ'],
+  reviewExpense: ['Review matching expense', 'ตรวจสอบค่าใช้จ่ายที่ตรงกัน'], saveSeparate: ['Save as a separate expense', 'บันทึกเป็นค่าใช้จ่ายแยกต่างหาก'],
+  invalidAmount: ['Enter a valid amount greater than zero.', 'กรอกจำนวนเงินที่ถูกต้องและมากกว่าศูนย์'],
+  choosePayer: ['Choose who paid.', 'เลือกผู้ที่จ่ายเงิน'], chooseBeneficiary: ['Choose at least one person to share the bill.', 'เลือกผู้ร่วมแบ่งบิลอย่างน้อยหนึ่งคน'],
+  invalidShares: ['Enter valid shares that add up to the bill total.', 'กรอกส่วนแบ่งที่ถูกต้องและรวมกันเท่ากับยอดบิล'],
+  invalidItems: ['Enter at least one item. Each item needs a valid amount and someone to share it. Check the total too.', 'เพิ่มอย่างน้อยหนึ่งรายการ แต่ละรายการต้องมีจำนวนเงินที่ถูกต้องและผู้ร่วมแบ่ง โปรดตรวจสอบยอดรวมด้วย'],
+  recordPartial: ['Record partial payment', 'บันทึกการชำระบางส่วน'],
   surplusTitle: ['Confirm rounding credit', 'ยืนยันส่วนต่างจากการปัดเศษ'],
   surplusBody: ['Rounding would reimburse the payer more than the original expense. Review the credit or use exact amounts.', 'การปัดเศษทำให้ผู้จ่ายได้รับคืนมากกว่ายอดเดิม ตรวจสอบส่วนต่างหรือกำหนดยอดเอง'],
   exact: ['Use exact amounts', 'กำหนดยอดแบบตรงจำนวน'], credit: ['Rounding credit', 'ส่วนต่างจากการปัดเศษ'],
@@ -192,21 +209,21 @@ function formatDate(date, language) {
 // Keep these bilingual paragraphs synchronized with docs/USER-GUIDE.md.
 const guide = {
   en: [
-    ["Quick Split","Split one bill or purchase in one form. Enter the amount, choose people and a payer, and decide who shares it. Save and see who owes whom. To add a second expense, convert the bill to a session. The session name starts with the original expense name, and you can change it. Canceling keeps the original bill."],
+    ["Quick Split","Split one bill or purchase in one form. Enter the amount, choose people and a payer, and decide who shares it. Save and see who owes whom. From Settlement, choose Convert to session to keep the bill and any repayments in a new multi-expense session. Choose Move to existing session for an open session with the same currency and people. A move requires no unfinished drafts or Quick Split repayments. Review the totals and confirm before moving."],
     ["New Session","Track multiple expenses for a trip, dinner or event. Name the session, choose people, add expenses as they occur, and settle whenever needed. Use Save & add another to start a blank expense with the previous date and eligible payer. You can change both."],
     ["How to split","Equally divides between selected people; By amount lets you enter exact individual shares; By item lets you choose who shares each dish or purchase. Use Select all or Clear on each item, and check the running total. Equal shares round upward to the nearest 0.01, with the small surplus credited to the payer. If this reimburses more than the original cost, review the warning or use exact custom amounts."],
-    ["Correct mistakes","Open the three-dot menu beside an expense to edit, duplicate or delete it. Recorded payments stay in the session and balances update. Use Undo immediately after deleting an expense."],
+    ["Correct mistakes","Open the three-dot menu beside an expense to edit, duplicate or delete it. Recorded payments stay in the session and balances update. Review a possible duplicate before saving or moving it, then continue only for a separate bill. Use Undo immediately after deleting an expense."],
     ["People and drafts","Reuse saved names or an optional saved group. You can also add someone within the expense. Uncheck a person to exclude them from one bill. Removing someone from the active roster changes future selections. Archived people remain in historical records. Resume drafts from Home. Draft amounts stay out of the totals until you save."],
-    ["Settlement","Open Settle from the session to see who pays whom and the total still to pay. Open Balance details to see what each person paid and how shares and rounding were applied. Choose Share summary to preview Simple or Detailed text before copying. If automatic copying is unavailable, select and copy the preview manually. Use Mark as paid or record a manual or partial payment after the actual transfer. Confirm any payment that exceeds the amount owed. Neptally does not move money. Undo any payment recorded by mistake. Complete a session once everyone has paid and drafts are finished. Reopen it from History before changing financial records."],
+    ["Settlement","Open Settle from the session to see who pays whom and the total still to pay. Open Balance details to see what each person paid and how shares and rounding were applied. Choose Share summary to preview Simple or Detailed text before copying. If automatic copying is unavailable, select and copy the preview manually. After the actual transfer, use Mark as paid for the full amount, Record partial payment on a suggested transfer, or Record repayment to choose the people yourself. Confirm any payment that exceeds the amount owed. Neptally does not move money. Undo any payment recorded by mistake. Complete a session once everyone has paid and drafts are finished. Reopen it from History before changing financial records."],
     ["Settings and backup","Switch light/dark mode and EN/TH. Choose CNY or THB for new sessions. One currency per session; no conversion. Data stays in this browser, not in a shared cloud account. Export a JSON backup regularly. If storage is unavailable, you can keep working temporarily. Export your work as JSON before closing or reloading, since those changes have not been saved. Restore replaces the current data after confirmation; keep a backup first. Clearing browser data or changing devices can lose access to records. A backup contains personal data; share carefully. The loaded app can work without a network, but opening it offline is not guaranteed in V1."],
   ],
   th: [
-    ["หารบิล (Quick Split)","แบ่งค่าใช้จ่ายสำหรับบิลหรือการซื้อหนึ่งครั้งในหน้าเดียว ระบุยอดเงิน เลือกผู้ร่วมรายการ ผู้จ่าย และคนที่ร่วมแบ่ง บันทึกเพื่อดูว่าใครต้องจ่ายให้ใคร หากต้องการเพิ่มค่าใช้จ่ายอีก ให้เปลี่ยนบิลเป็นกลุ่มค่าใช้จ่าย ระบบจะใช้ชื่อรายการเดิมเป็นชื่อกลุ่มและให้แก้ไขได้ หากยกเลิก บิลเดิมจะยังอยู่"],
+    ["หารบิล (Quick Split)","แบ่งค่าใช้จ่ายสำหรับบิลหรือการซื้อหนึ่งครั้งในหน้าเดียว ระบุยอดเงิน เลือกผู้ร่วมรายการ ผู้จ่าย และคนที่ร่วมแบ่ง บันทึกเพื่อดูว่าใครต้องจ่ายให้ใคร จากหน้าสรุปยอด เลือกเปลี่ยนเป็นกลุ่มเพื่อเก็บบิลและรายการชำระเดิมแล้วเพิ่มค่าใช้จ่ายได้ หรือเลือกย้ายไปยังกลุ่มที่มีอยู่ เมื่อกลุ่มเปิดอยู่และใช้สกุลเงินกับรายชื่อชุดเดียวกัน การย้ายต้องไม่มีฉบับร่างค้างหรือรายการชำระในบิล ตรวจสอบยอดก่อนยืนยัน"],
     ["สร้างกลุ่มค่าใช้จ่าย (New Session)","ใช้บันทึกค่าใช้จ่ายหลายรายการ เช่น ทริป มื้ออาหาร หรือกิจกรรม ตั้งชื่อกลุ่ม เลือกผู้ร่วมรายการ แล้วเพิ่มค่าใช้จ่ายได้เรื่อย ๆ กดบันทึกและเพิ่มรายการต่อเพื่อเริ่มรายการใหม่ โดยใช้วันที่เดิมและผู้จ่ายเดิมที่ยังอยู่ในกลุ่ม แก้ไขได้ทั้งสองช่อง"],
     ["วิธีแบ่ง","แบ่งเท่ากันระหว่างคนที่เลือก / กำหนดยอดของแต่ละคนเอง / แยกตามรายการอาหารหรือสินค้า ใช้เลือกทั้งหมดหรือล้างการเลือกในแต่ละรายการ และตรวจสอบยอดรวมรายการ การแบ่งเท่ากันจะปัดขึ้นถึงหน่วย 0.01 และให้ส่วนต่างแก่ผู้ที่จ่ายก่อน หากยอดรับคืนสูงกว่าค่าใช้จ่ายจริง ให้ตรวจสอบคำเตือนหรือกำหนดยอดเอง"],
-    ["แก้ไขข้อผิดพลาด","เปิดเมนูสามจุดข้างค่าใช้จ่ายเพื่อแก้ไข ทำสำเนา หรือลบ ระบบจะคำนวณยอดค้างใหม่โดยเก็บรายการชำระเดิมไว้ กดเลิกทำได้ทันทีหลังลบค่าใช้จ่าย"],
+    ["แก้ไขข้อผิดพลาด","เปิดเมนูสามจุดข้างค่าใช้จ่ายเพื่อแก้ไข ทำสำเนา หรือลบ ระบบจะคำนวณยอดค้างใหม่โดยเก็บรายการชำระเดิมไว้ หากพบค่าใช้จ่ายที่อาจซ้ำ ให้ตรวจสอบก่อนบันทึกหรือย้ายและยืนยันเฉพาะบิลคนละใบ กดเลิกทำได้ทันทีหลังลบค่าใช้จ่าย"],
     ["รายชื่อและฉบับร่าง","เลือกชื่อหรือกลุ่มรายชื่อที่เคยบันทึก หรือเพิ่มคนใหม่ในหน้าค่าใช้จ่าย ยกเลิกการเลือกคนที่ไม่ร่วมบิลนั้น การนำคนออกจากกลุ่มมีผลต่อค่าใช้จ่ายใหม่ ไม่กระทบรายการเดิม รายชื่อที่ซ่อนยังอยู่ในประวัติการเงิน กลับหน้าหลักเพื่อทำฉบับร่างต่อได้ ฉบับร่างจะยังไม่รวมในยอดจนกว่าจะบันทึก"],
-    ["สรุปยอดชำระ","เปิดสรุปยอดชำระจากหน้ากลุ่มเพื่อดูว่าใครต้องโอนให้ใครและยอดค้างรวม เปิดรายละเอียดของยอดเพื่อดูว่าแต่ละคนจ่ายไปเท่าไร มีส่วนแบ่งและส่วนต่างจากการปัดเศษเท่าไร เลือกแชร์สรุปเพื่อดูตัวอย่างแบบย่อหรือแบบละเอียดก่อนคัดลอก หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความตัวอย่างแล้วคัดลอกเอง หลังโอนเงินจริงแล้วให้กดบันทึกว่าชำระแล้ว หรือระบุผู้โอน ผู้รับ และยอดเองได้ รวมถึงการชำระบางส่วน ยืนยันอีกครั้งเมื่อยอดสูงกว่ายอดค้าง เว็บไซต์ไม่ได้โอนเงินให้ ยกเลิกรายการชำระที่บันทึกผิดได้ ปิดกลุ่มเมื่อชำระครบและไม่มีฉบับร่าง หากต้องการแก้ไขข้อมูลการเงิน ให้เปิดกลุ่มอีกครั้งจากหน้าประวัติ"],
+    ["สรุปยอดชำระ","เปิดสรุปยอดชำระจากหน้ากลุ่มเพื่อดูว่าใครต้องโอนให้ใครและยอดค้างรวม เปิดรายละเอียดของยอดเพื่อดูว่าแต่ละคนจ่ายไปเท่าไร มีส่วนแบ่งและส่วนต่างจากการปัดเศษเท่าไร เลือกแชร์สรุปเพื่อดูตัวอย่างแบบย่อหรือแบบละเอียดก่อนคัดลอก หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความตัวอย่างแล้วคัดลอกเอง หลังโอนเงินจริงแล้ว ให้กดบันทึกว่าชำระแล้วสำหรับยอดเต็ม หรือเลือกบันทึกการชำระบางส่วนจากรายการโอนที่แนะนำ หากต้องการเลือกผู้โอนและผู้รับเอง ให้กดบันทึกการชำระ ยืนยันอีกครั้งเมื่อยอดสูงกว่ายอดค้าง เว็บไซต์ไม่ได้โอนเงินให้ ยกเลิกรายการชำระที่บันทึกผิดได้ ปิดกลุ่มเมื่อชำระครบและไม่มีฉบับร่าง หากต้องการแก้ไขข้อมูลการเงิน ให้เปิดกลุ่มอีกครั้งจากหน้าประวัติ"],
     ["การตั้งค่าและสำรองข้อมูล","สลับธีมสว่าง/มืดและภาษา EN/TH เลือก CNY หรือ THB สำหรับรายการใหม่ แต่ละกลุ่มใช้สกุลเงินเดียว ไม่มีการแปลงสกุลเงิน ข้อมูลอยู่ในเบราว์เซอร์นี้ ไม่ได้ซิงก์ผ่านคลาวด์ ควรส่งออกไฟล์ JSON สำรองเป็นระยะ หากใช้พื้นที่จัดเก็บไม่ได้ คุณยังทำงานต่อได้ชั่วคราว ให้ส่งออกเป็น JSON ก่อนปิดหรือโหลดหน้าใหม่ เพราะการเปลี่ยนแปลงยังไม่ได้บันทึก การกู้คืนจะแทนที่ข้อมูลปัจจุบันหลังยืนยัน ควรสำรองก่อน การล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องอาจทำให้เข้าถึงข้อมูลเดิมไม่ได้ ไฟล์สำรองมีข้อมูลส่วนตัว ควรระวังการส่งต่อ เมื่อเปิดเว็บไซต์ไว้แล้วสามารถใช้งานโดยไม่มีอินเทอร์เน็ตได้ แต่ยังไม่รับประกันว่าจะเปิดใหม่แบบออฟไลน์ได้ใน V1"],
   ],
 };
@@ -999,9 +1016,13 @@ function autocomplete(ui, control, label, entries, onPick, floating = false) {
   let results = [];
   let marked = -1;
   let picking = false;
+  let touch = null;
+  let composing = false;
+  let ignoreClick = false;
   function close() {
     results = [];
     marked = -1;
+    touch = null;
     list.hidden = true;
     list.replaceChildren();
     control.setAttribute('aria-expanded', 'false');
@@ -1019,23 +1040,46 @@ function autocomplete(ui, control, label, entries, onPick, floating = false) {
     }
   }
   function refresh(event) {
-    if (picking || event.isComposing) return;
+    if (picking || composing || event.isComposing) return;
     close();
     results = matches(control.value, entries());
     if (!results.length) return;
     list.replaceChildren(...results.map((entry, index) => ui.node('li', {
-      role: 'option', id: `${id}-${index}`, 'aria-selected': 'false',
-      onpointerdown: event => event.preventDefault(), onclick: () => pick(entry),
-    }, ui.node('span', { class: 'button' }, entry.label ?? entry.text))));
+      class: 'suggestion', role: 'option', id: `${id}-${index}`, 'aria-selected': 'false',
+      onpointerdown: event => {
+        if (event.button !== 0) return;
+        ignoreClick = false;
+        event.preventDefault();
+        if (event.pointerType !== 'mouse') touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      },
+      onpointerup: event => {
+        if (touch?.id !== event.pointerId) return;
+        const tapped = Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 10;
+        touch = null;
+        ignoreClick = !tapped;
+        if (tapped) pick(entry);
+        else if (document.activeElement !== control) close();
+      },
+      onpointercancel: () => { touch = null; ignoreClick = true; if (document.activeElement !== control) close(); },
+      onclick: event => { if (!ignoreClick || event.detail === 0) pick(entry); },
+    }, entry.label ?? entry.text)));
     list.hidden = false;
     control.setAttribute('aria-expanded', 'true');
+    if (document.documentElement.classList.contains('keyboard-open')) {
+      requestAnimationFrame(() => {
+        if (!list.hidden) list.firstElementChild?.scrollIntoView({ block: 'nearest' });
+      });
+    }
   }
   control.addEventListener('input', refresh);
   control.addEventListener('focus', refresh);
-  control.addEventListener('compositionend', refresh);
-  control.addEventListener('blur', close);
+  control.addEventListener('compositionstart', () => { composing = true; close(); });
+  control.addEventListener('compositionend', event => { composing = false; refresh(event); });
+  control.addEventListener('blur', () => {
+    setTimeout(() => { if (!touch && document.activeElement !== control) close(); }, 0);
+  });
   control.addEventListener('keydown', event => {
-    if (event.isComposing) return;
+    if (composing || event.isComposing || event.keyCode === 229) return;
     if (event.key === 'Escape' && results.length) {
       event.preventDefault();
       event.stopPropagation();
@@ -1052,12 +1096,12 @@ function autocomplete(ui, control, label, entries, onPick, floating = false) {
       marked = (previous + step + results.length) % results.length;
       Array.from(list.children).forEach((option, index) => {
         option.setAttribute('aria-selected', String(index === marked));
-        option.firstElementChild.classList.toggle('primary', index === marked);
       });
       control.setAttribute('aria-activedescendant', list.children[marked].id);
+      list.children[marked].scrollIntoView({ block: 'nearest' });
     }
   });
-  return ui.node('div', { class: floating ? 'autocomplete-floating' : '' }, ui.field(label, control), list);
+  return ui.node('div', { class: floating ? 'autocomplete autocomplete-floating' : 'autocomplete' }, ui.field(label, control), list);
 }
 
 function contactEntries(ui, available) {
@@ -1091,12 +1135,25 @@ function clearSetup(ui) {
 
 function openSetup(ui, kind) {
   const draft = ui.data.drafts.setup;
-  if (!draft) return ui.navigate(setupRoute(kind));
+  if (kind === 'quick' || draft?.kind !== 'session') return ui.navigate(setupRoute(kind));
   showDraftChoice(ui, () => ui.navigate(setupRoute(draft.kind)), () => {
     if (!clearSetup(ui)) return false;
     ui.navigate(setupRoute(kind));
     return true;
   });
+}
+
+function setSetupDraft(doc, next) {
+  const legacy = doc.drafts.setup;
+  if (legacy?.kind === 'quick') {
+    const { memberIds, currency, name, eventDate } = legacy;
+    const owner = doc.preferences.selfPersonId;
+    doc.drafts.quick = { memberIds, currency, expense: {
+      mode: 'new', description: name, expenseDate: eventDate, payerId: memberIds.includes(owner) ? owner : memberIds[0] ?? '',
+      method: 'equal', amount: '', beneficiaryIds: [...memberIds], customAmounts: {}, items: [],
+    } };
+  }
+  doc.drafts.setup = next;
 }
 
 function defaultSetup(ui, kind) {
@@ -1121,28 +1178,21 @@ function personCheck(ui, id, checked, change, label = ui.personName(id)) {
   return ui.node('label', { class: 'check' }, box, label);
 }
 
+function participantName(ui, name) {
+  return ui.node('span', { class: 'person-name', title: name }, name);
+}
+
 function changeId(ids, id, included) {
   return included ? [...new Set([...ids, id])] : ids.filter(value => value !== id);
 }
 
 function renderSetup(ui, kind) {
   if (kind === 'quick') return renderExpense(ui, null);
-  const saved = ui.data.drafts.setup;
-  const title = ui.t(kind === 'quick' ? 'quick' : 'newSession');
-  if (saved && saved.kind !== kind) {
-    return ui.panel(ui.heading(title), ui.node('p', {}, ui.t('draftOpen')),
-      ui.actions(ui.link(ui.t('resume'), setupRoute(saved.kind), 'button primary'),
-        ui.button(ui.t('discard'), () => ui.dialog({
-          title: ui.t('discardQuestion'), confirmLabel: ui.t('discard'), submit: () => {
-            if (!clearSetup(ui)) return false;
-            ui.navigate(setupRoute(kind), true);
-            return true;
-          },
-        }))));
-  }
+  const saved = () => ui.data.drafts.setup?.kind === 'session' ? ui.data.drafts.setup : null;
+  const title = ui.t('newSession');
 
   const defaults = defaultSetup(ui, kind);
-  const draft = structuredClone(saved ?? defaults);
+  const draft = structuredClone(saved() ?? defaults);
   const available = () => ui.data.people.filter(person => !person.archived);
   draft.memberIds = draft.memberIds.filter(id => available().some(person => person.id === id));
   const problem = notices(ui);
@@ -1157,8 +1207,8 @@ function renderSetup(ui, kind) {
     problem.textContent = '';
     const meaningful = JSON.stringify(draft) !== JSON.stringify(defaults);
     const next = meaningful ? structuredClone(draft) : null;
-    if (JSON.stringify(ui.data.drafts.setup) === JSON.stringify(next)) return;
-    if (!ui.change(doc => { doc.drafts.setup = next; }, { redraw: false })) problem.textContent = ui.t('invalid');
+    if (JSON.stringify(saved()) === JSON.stringify(next)) return;
+    if (!ui.change(doc => setSetupDraft(doc, next), { redraw: false })) problem.textContent = ui.t('invalid');
   };
   function showSelectedCount() {
     selectedCount.textContent = ui.t('selectedCount', { count: draft.memberIds.length });
@@ -1168,7 +1218,7 @@ function renderSetup(ui, kind) {
       draft.memberIds = changeId(draft.memberIds, id, selected);
       persist();
       showSelectedCount();
-    }, ui.node('span', { class: 'setup-person' }, ui.avatar(id), ui.node('span', {}, ui.personName(id))))));
+    }, ui.node('span', { class: 'setup-person' }, ui.avatar(id), participantName(ui, ui.personName(id))))));
     showSelectedCount();
   }
   drawPeople();
@@ -1190,7 +1240,7 @@ function renderSetup(ui, kind) {
     }
     const added = ui.change(doc => {
       const id = newContact(ui, doc, personName);
-      doc.drafts.setup = { ...structuredClone(draft), memberIds: [...draft.memberIds, id] };
+      setSetupDraft(doc, { ...structuredClone(draft), memberIds: [...draft.memberIds, id] });
     }, { redraw: false, notify: true });
     if (!added) {
       problem.textContent = ui.t('invalid');
@@ -1214,7 +1264,7 @@ function renderSetup(ui, kind) {
     groupMessage.textContent = ui.t('groupSkipped', { count: group.memberIds.length - included.length });
   };
   const discard = ui.button(ui.t('discard'), () => {
-    if (!ui.data.drafts.setup) return ui.navigate('home', true);
+    if (!saved()) return ui.navigate('home', true);
     ui.dialog({
       title: ui.t('discardQuestion'), confirmLabel: ui.t('discard'), submit: () => {
         if (!clearSetup(ui)) return false;
@@ -1249,11 +1299,12 @@ function renderSetup(ui, kind) {
     event.preventDefault();
     if (kind === 'session' && !draft.name.trim()) {
       problem.textContent = ui.t('requiredName');
-      name.focus();
+      problem.scrollIntoView({ block: 'nearest' });
       return;
     }
     if (draft.memberIds.length < 2) {
       problem.textContent = ui.t('choosePeople');
+      problem.scrollIntoView({ block: 'nearest' });
       return;
     }
     let id;
@@ -1265,7 +1316,7 @@ function renderSetup(ui, kind) {
         status: 'open', memberIds: [...draft.memberIds], inactiveIds: [], expenses: [], payments: [],
         createdAt: timestamp, updatedAt: timestamp, completedAt: null,
       });
-      doc.drafts.setup = null;
+      setSetupDraft(doc, null);
     }, { redraw: false, notify: true });
     if (created) {
       ui.savedToast('sessionCreated');
@@ -1430,7 +1481,7 @@ function openExpense(ui, sessionId, mode = 'new', expenseId) {
   });
 }
 
-function confirmConversion(ui, session, duplicateSource) {
+function confirmConversion(ui, session, duplicateSource, destination = 'expense') {
   const original = session.expenses[0];
   const name = ui.input(ui.expenseName(original), { maxlength: 160, required: true });
   ui.dialog({
@@ -1453,7 +1504,7 @@ function confirmConversion(ui, session, duplicateSource) {
         if (duplicateSource) setExpenseDraft(doc, session.id, draftFromExpense(ui, current, duplicateSource, 'duplicate'));
         return true;
       }, { redraw: false, notify: true });
-      if (converted) ui.navigate(sessionRoute(session.id, 'expense'));
+      if (converted) ui.navigate(sessionRoute(session.id, destination));
       else problem.textContent = ui.t('invalid');
       return converted;
     },
@@ -1461,8 +1512,14 @@ function confirmConversion(ui, session, duplicateSource) {
   return true;
 }
 
-function convertQuick(ui, sessionId) {
-  return openExpense(ui, sessionId, 'new');
+function convertQuick(ui, sessionId, addExpense = true) {
+  if (addExpense) return openExpense(ui, sessionId, 'new');
+  const session = ui.sessionOf(sessionId);
+  if (session?.kind !== 'quick' || session.status !== 'open' || session.expenses.length !== 1) return;
+  if (currentDraft(ui.data, sessionId)) {
+    return ui.dialog({ title: ui.t('draftOpen'), content: ui.t('completeNeedsDraft'), hideCancel: true });
+  }
+  return confirmConversion(ui, session, null, 'session');
 }
 
 function expenseAmounts(draft) {
@@ -1487,6 +1544,43 @@ function allocationInput(expense) {
     itemized: () => allocation.items.map(item => [item.name, item.amountMinor, item.beneficiaryIds]),
   };
   return JSON.stringify([payerId, method, totalMinor, inputs[method]()]);
+}
+
+const normalizedDescription = text => text.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+
+function duplicateKey(expense) {
+  const { allocation } = expense;
+  const shares = Object.keys(allocation.nominalShares).sort().map(id => [id, allocation.nominalShares[id]]);
+  const items = allocation.items?.map(item => JSON.stringify([
+    normalizedDescription(item.name), item.amountMinor, [...item.beneficiaryIds].sort(),
+  ])).sort() ?? [];
+  return JSON.stringify([normalizedDescription(expense.description), expense.totalMinor, expense.expenseDate,
+    expense.payerId, shares, allocation.roundingCreditMinor, items]);
+}
+
+function findDuplicateExpense(doc, candidate, currency, excludedId) {
+  const signature = duplicateKey(candidate);
+  for (const session of doc.sessions) {
+    if (session.currency !== currency) continue;
+    const expense = session.expenses.find(entry => entry.id !== excludedId && duplicateKey(entry) === signature);
+    if (expense) return { expense, session };
+  }
+  return null;
+}
+
+function confirmDuplicate(ui, match, submit, confirmLabel, preview = null) {
+  const modal = ui.dialog({
+    title: ui.t(match ? 'possibleDuplicate' : 'intentionalDuplicate'), confirmLabel,
+    content: [preview, ui.node('p', {}, ui.t('duplicateBody')), match ? ui.node('div', { class: 'notice stack' },
+      ui.node('strong', {}, ui.sessionName(match.session)), ui.node('p', {}, ui.expenseName(match.expense), ' · ',
+        ui.money(match.expense.totalMinor, match.session.currency), ' · ', ui.dateText(match.expense.expenseDate))) : null],
+    extra: match ? ui.button(ui.t('reviewExpense'), () => {
+      modal.close();
+      ui.reviewExpense(match.session.id, match.expense.id);
+    }) : null,
+    submit,
+  });
+  return modal;
 }
 
 function allocationPeople(draft) {
@@ -1516,7 +1610,8 @@ function selection(ui, ids, selectedIds, onChange, personLabel, compact = false)
   };
   choices.append(...ids.map(id => personCheck(ui, id, selectedIds.includes(id), checked => {
     update(changeId(selectedIds, id, checked));
-  }, compact ? personLabel(id) : ui.node('span', { class: 'setup-person' }, ui.avatar(id), ui.node('span', {}, personLabel(id))))));
+  }, compact ? participantName(ui, personLabel(id))
+    : ui.node('span', { class: 'setup-person' }, ui.avatar(id), participantName(ui, personLabel(id))))));
   return ui.node('fieldset', { class: compact ? 'item-people' : null }, ui.node('legend', {}, ui.t('participants')),
     ui.actions(ui.button(ui.t('selectAll'), () => update([...ids]), { class: 'button-quiet' }),
       ui.button(ui.t(compact ? 'clearSelection' : 'selectNone'), () => update([]), { class: 'button-quiet' })), choices);
@@ -1552,7 +1647,7 @@ function renderExpense(ui, sessionId, repeated) {
   const draft = structuredClone(saved ?? defaults);
   const original = draft.mode === 'edit' ? session.expenses.find(item => item.id === draft.expenseId) : null;
   const route = sessionRoute(sessionId, 'expense');
-  const returnRoute = quick ? 'home' : sessionRoute(sessionId, session.kind === 'quick' && session.expenses.length ? 'settle' : 'session');
+  const returnRoute = quick ? 'home' : sessionRoute(sessionId);
   const blankItem = () => ({ name: '', amount: '', beneficiaryIds: activeIds(session) });
   const problem = notices(ui);
   const preview = ui.node('section', { class: 'panel stack', 'aria-live': 'polite', dataset: { testid: 'allocation-preview' } });
@@ -1569,7 +1664,10 @@ function renderExpense(ui, sessionId, repeated) {
   const date = ui.node('input', { type: 'date', value: draft.expenseDate, required: true });
   const amount = amountInput(ui, draft.amount);
   const prefix = ui.node('span', { class: 'amount-prefix', 'aria-hidden': 'true' }, currencySymbol(session.currency));
-  const amountField = ui.node('div', { class: 'amount-entry' }, ui.field(ui.t('amount'), amount), prefix);
+  const amountLabel = ui.field(ui.t('amount'), amount);
+  amount.replaceWith(ui.node('span', { class: 'prefixed-control' }, prefix));
+  amountLabel.lastElementChild.append(amount);
+  const amountField = ui.node('div', { class: 'amount-entry' }, amountLabel);
   const amountSpot = ui.node('div');
   let eligible = session.memberIds.filter(id => draft.mode === 'edit' || !session.inactiveIds.includes(id) || draftReferences(draft, id));
   const personLabel = id => session.inactiveIds.includes(id)
@@ -1579,6 +1677,7 @@ function renderExpense(ui, sessionId, repeated) {
   const methodControls = new Map(['equal', 'custom', 'itemized'].map(method => [method, ui.node('input', {
     type: 'radio', name: 'method', value: method, checked: draft.method === method,
   })]));
+  const shareDisclosure = quick ? ui.node('details', { class: 'disclosure split-people' }) : null;
   let committed = false;
 
   function writeDraft(doc, next) {
@@ -1621,7 +1720,7 @@ function renderExpense(ui, sessionId, repeated) {
       .filter(person => !person.archived || session.memberIds.includes(person.id))
       .map(person => personCheck(ui, person.id, session.memberIds.includes(person.id),
         checked => updateQuickMember(person.id, checked),
-        ui.node('span', { class: 'setup-person' }, ui.avatar(person.id), ui.node('span', {}, personLabel(person.id))))));
+        ui.node('span', { class: 'setup-person' }, ui.avatar(person.id), participantName(ui, personLabel(person.id))))));
     const name = ui.input('', { maxlength: 160 });
     const add = () => {
       if (!name.value.trim()) { name.focus(); return; }
@@ -1671,6 +1770,9 @@ function renderExpense(ui, sessionId, repeated) {
   }
 
   function drawPreview() {
+    if (quick && draft.method === 'equal') {
+      shareDisclosure.querySelector('.share-count').textContent = ui.t('selectedCount', { count: draft.beneficiaryIds.length });
+    }
     if (draft.method === 'itemized') {
       let total = 0;
       try {
@@ -1723,10 +1825,15 @@ function renderExpense(ui, sessionId, repeated) {
       if (amountField.parentNode !== amountSpot) amountSpot.append(amountField);
     }
     if (draft.method === 'equal') {
-      splitFields.replaceChildren(selection(ui, eligible, draft.beneficiaryIds, ids => {
+      const checks = selection(ui, eligible, draft.beneficiaryIds, ids => {
         draft.beneficiaryIds = ids;
         changeField();
-      }, personLabel));
+      }, personLabel);
+      if (shareDisclosure) {
+        shareDisclosure.replaceChildren(ui.node('summary', {}, ui.icon('users'), ui.node('span', {}, ui.t('shareParticipants')),
+          ui.node('small', { class: 'share-count' }), ui.icon('chevron-down')), checks);
+        splitFields.replaceChildren(shareDisclosure);
+      } else splitFields.replaceChildren(checks);
     } else if (draft.method === 'custom') {
       splitFields.replaceChildren(ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('participants')),
         ui.node('p', { class: 'muted' }, ui.t('customHint')),
@@ -1779,6 +1886,7 @@ function renderExpense(ui, sessionId, repeated) {
   amount.addEventListener('input', () => { draft.amount = amount.value; changeField(); });
   payer.addEventListener('change', () => { draft.payerId = payer.value; changeField(); });
   if (draft.method === 'itemized' && !draft.items.length) draft.items.push(blankItem());
+  if (shareDisclosure) shareDisclosure.open = draft.beneficiaryIds.length !== session.memberIds.length;
   drawSplit();
   drawPreview();
 
@@ -1803,7 +1911,7 @@ function renderExpense(ui, sessionId, repeated) {
   } }) : null;
   const form = ui.node('form', { class: quick ? 'stack expense-form quick-form' : 'panel stack expense-form' },
     ui.node('div', { class: 'page-heading' }, ui.heading(ui.t(title)),
-      quick ? null : ui.node('p', { class: 'muted' }, `${ui.sessionName(session)} · ${session.currency}`)),
+      quick ? null : ui.node('p', { class: 'muted context-subtitle' }, `${ui.sessionName(session)} · ${session.currency}`)),
     quick ? [amountSpot, autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), null, true),
       ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency)),
       quickParticipants(), ui.field(ui.t('payer'), payer)] :
@@ -1813,16 +1921,20 @@ function renderExpense(ui, sessionId, repeated) {
     ui.node('fieldset', {}, ui.node('legend', {}, ui.t('method')), ui.node('div', { class: 'method-segments' },
       [...methodControls].map(([method, radio]) => ui.node('label', { class: 'check' }, radio, ui.t(method))))),
     splitFields, inactiveNotice, preview, problem,
-    ui.actions(ui.node('button', { class: 'primary', type: 'submit' }, ui.labelled('check', ui.t(quick ? 'saveAndSettle' : 'save'))),
-      quick ? null : saveAnother, discard));
+    ui.actions(discard),
+    ui.node('div', { class: 'actions expense-save-actions' },
+      ui.node('button', { class: 'primary', type: 'submit' }, ui.labelled('check', ui.t(quick ? 'saveAndSettle' : 'save'))),
+      session.kind === 'quick' ? null : saveAnother));
 
-  function commit(another, acknowledgementKey = null) {
+  function commit(another, acknowledgementKey = null, duplicateId = null) {
     if (committed) return false;
     let savedId = sessionId;
     const savedExpense = ui.change(doc => {
       if (quick) {
         if (session.memberIds.length < 2 || !session.memberIds.includes(draft.payerId)) return false;
         const candidate = buildExpense(draft);
+        const duplicate = findDuplicateExpense(doc, candidate, session.currency);
+        if (duplicate && duplicate.expense.id !== duplicateId) return false;
         if (candidate.acknowledgement && candidate.acknowledgement.allocationKey !== acknowledgementKey) return false;
         const stamp = now();
         savedId = ui.id(doc);
@@ -1844,6 +1956,8 @@ function renderExpense(ui, sessionId, repeated) {
       if (!editing && current.inactiveIds.some(id => allocationPeople(draft).has(id))) return false;
       const previous = current.expenses[index];
       const candidate = buildExpense(draft, previous);
+      const duplicate = findDuplicateExpense(doc, candidate, current.currency, previous?.id);
+      if (duplicate && duplicate.expense.id !== duplicateId) return false;
       if (candidate.acknowledgement && (!previous || previous.acknowledgement?.allocationKey !== candidate.acknowledgement.allocationKey)
         && candidate.acknowledgement.allocationKey !== acknowledgementKey) return false;
       const timestamp = now();
@@ -1862,39 +1976,19 @@ function renderExpense(ui, sessionId, repeated) {
     }
     committed = true;
     ui.savedToast('expenseSaved');
-    if (session.kind === 'quick') {
+    if (quick || (session.kind === 'quick' && !session.expenses.length && draft.mode !== 'edit')) {
       ui.navigate(sessionRoute(savedId, 'settle'), true);
-      if (another) convertQuick(ui, sessionId);
     } else {
-      ui.navigate(another ? route : sessionRoute(sessionId), true,
+      ui.navigate(another ? route : returnRoute, true,
         another ? { payerId: draft.payerId, expenseDate: draft.expenseDate } : null);
     }
     return true;
   }
 
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (committed) return;
-    if (quick && session.memberIds.length < 2) {
-      problem.textContent = ui.t('choosePeople');
-      return;
-    }
-    const another = event.submitter === saveAnother;
-    if (!draft.payerId || (draft.mode !== 'edit' && session.inactiveIds.some(id => allocationPeople(draft).has(id)))) {
-      problem.textContent = ui.t(draft.payerId ? 'reviewInactive' : 'invalid');
-      return;
-    }
-    let candidate;
-    try {
-      candidate = buildExpense(draft, original);
-    } catch {
-      problem.textContent = ui.t('invalid');
-      return;
-    }
+  function saveExpense(candidate, another, duplicateId = null) {
     const key = candidate.acknowledgement?.allocationKey;
     if (!key || key === original?.acknowledgement?.allocationKey) {
-      commit(another);
-      return;
+      return commit(another, null, duplicateId);
     }
     const modal = ui.dialog({
       title: ui.t('surplusTitle'), confirmLabel: ui.t('acknowledge'),
@@ -1902,17 +1996,52 @@ function renderExpense(ui, sessionId, repeated) {
         ui.node('p', {}, `${ui.t('credit')} `, ui.money(candidate.allocation.roundingCreditMinor, session.currency))],
       extra: ui.button(ui.t('exact'), () => { modal.close(); useExact(candidate); }),
       submit: modalProblem => {
-        const saved = commit(another, key);
+        const saved = commit(another, key, duplicateId);
         if (!saved) modalProblem.textContent = ui.t('invalid');
         return saved;
       },
     });
+    return true;
+  }
+
+  function showProblem(message) {
+    problem.textContent = ui.t(message);
+    problem.scrollIntoView({ block: 'nearest' });
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (committed || document.querySelector('dialog[open]')) return;
+    if (quick && session.memberIds.length < 2) return showProblem('choosePeople');
+    if (!draft.payerId) return showProblem('choosePayer');
+    if (draft.mode !== 'edit' && session.inactiveIds.some(id => allocationPeople(draft).has(id))) return showProblem('reviewInactive');
+    if (draft.method !== 'itemized') {
+      try { parseMinor(draft.amount); } catch { return showProblem('invalidAmount'); }
+    }
+    if (draft.method === 'equal' && !draft.beneficiaryIds.length) {
+      if (shareDisclosure) shareDisclosure.open = true;
+      return showProblem('chooseBeneficiary');
+    }
+    let candidate;
+    try {
+      candidate = buildExpense(draft, original);
+    } catch {
+      return showProblem(draft.method === 'itemized' ? 'invalidItems' : draft.method === 'custom' ? 'invalidShares' : 'invalid');
+    }
+    const another = event.submitter === saveAnother;
+    const match = findDuplicateExpense(ui.data, candidate, session.currency, original?.id);
+    if (!match && draft.mode !== 'duplicate') return saveExpense(candidate, another);
+    confirmDuplicate(ui, match, modalProblem => {
+      const saved = saveExpense(candidate, another, match?.expense.id);
+      if (!saved) modalProblem.textContent = ui.t('invalid');
+      return saved;
+    }, ui.t('saveSeparate'));
   });
   return quick ? form : ui.node('div', { class: 'stack' }, form,
     ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.labelled('users', ui.t('manageParticipants')),
       ui.icon('chevron-down')), renderRoster(ui, sessionId)));
 }
-return { autocomplete, openSetup, renderSetup, renderRoster, openExpense, convertQuick, renderExpense };
+return { autocomplete, openSetup, renderSetup, renderRoster, openExpense, convertQuick, findDuplicateExpense, confirmDuplicate, renderExpense };
 })();
 
 // app.js
@@ -1920,9 +2049,10 @@ modules.app = (() => {
 const { t, formatMinor, formatMoney, formatDate, localToday, guide } = modules.language;
 const { parseMinor, deriveLedger, suggestTransfers } = modules.calculations;
 const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } = modules.storage;
-const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick } = modules.expenses;
+const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
+  findDuplicateExpense, confirmDuplicate } = modules.expenses;
 
-const VERSION = '0.4.6';
+const VERSION = '0.4.7';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -1952,6 +2082,7 @@ let renderRoute = '';
 let repeatedEntry = null;
 let openMenu = null;
 let entryDepth = Number(history.state?.neptallyDepth || 0);
+const mainTabs = ['home', 'people', 'history', 'settings'];
 
 function node(tag, attrs = {}, ...children) {
   const result = document.createElement(tag);
@@ -2021,7 +2152,8 @@ function avatar(id) {
 }
 
 function personChip(id) {
-  return node('span', { class: 'person-chip' }, avatar(id), node('span', {}, personName(id)));
+  const name = personName(id);
+  return node('span', { class: 'person-chip' }, avatar(id), node('span', { class: 'person-name', title: name }, name));
 }
 
 function overflow(id, items, testid) {
@@ -2083,7 +2215,9 @@ function navigate(route, replace = false, expenseDefaults = null) {
   const hash = `#${route}`;
   if (location.hash !== hash) {
     if (!replace) entryDepth += 1;
-    const state = { neptallyDepth: entryDepth };
+    const from = mainTabs.includes(renderRoute) ? renderRoute : history.state?.neptallyOrigin;
+    const state = { neptallyDepth: entryDepth, neptallyOrigin: mainTabs.includes(from) ? from : 'home',
+      neptallyBackToDetails: route.startsWith('settle/') && renderRoute === `session/${route.slice(7)}` };
     if (replace) history.replaceState(state, '', hash);
     else history.pushState(state, '', hash);
   }
@@ -2167,14 +2301,23 @@ function acceptSave(result, notify) {
   if (notify && result.status === 'saved') announce(key('saved'));
 }
 
-function change(mutator, { redraw = true, notify = false } = {}) {
+function change(mutator, { redraw = true, notify = false, requirePersistent = false } = {}) {
   if (storageStatus === 'corrupt' || storageStatus === 'unsupported') return false;
+  if (requirePersistent && storageStatus !== 'ready') return false;
   const proposal = structuredClone(model);
   try {
     if (mutator(proposal) === false) return false;
     validateDocument(proposal);
     if (storageStatus === 'blocked' || storageStatus === 'stale') model = proposal;
-    else acceptSave(saveDocument(driver, proposal, raw), notify);
+    else {
+      const result = saveDocument(driver, proposal, raw);
+      if (requirePersistent && result.status !== 'saved') {
+        storageStatus = result.status;
+        paintBanner();
+        return false;
+      }
+      acceptSave(result, notify);
+    }
   } catch (error) {
     announce(key('invalid'));
     return false;
@@ -2220,10 +2363,16 @@ const ui = {
   get data() { return model; },
   t: key, node, heading, panel, button, link, field, input: textInput, select, list, actions, money, icon, labelled,
   personName, avatar, sessionOf, sessionName, expenseName, dateText, localToday, navigate, change, dialog, announce, savedToast,
+  reviewExpense(sessionId, expenseId) {
+    navigate(`session/${encoded(sessionId)}`);
+    const row = document.getElementById(`expense-${encoded(expenseId)}`);
+    row?.scrollIntoView({ block: 'center' });
+    row?.focus({ preventScroll: true });
+  },
   id: (document = model, reserved = []) => createId(document, reserved),
 };
 
-function drawChrome(route) {
+function drawChrome(route, contextual) {
   const prefs = model.preferences;
   document.documentElement.lang = prefs.language;
   document.documentElement.dataset.theme = prefs.theme;
@@ -2237,7 +2386,8 @@ function drawChrome(route) {
     saveSetting(doc => { doc.preferences.language = prefs.language === 'en' ? 'th' : 'en'; });
     document.getElementById('language-toggle')?.focus();
   }, { id: 'language-toggle', class: 'button-quiet icon-button', 'aria-label': key('language'), title: key('language') });
-  header.replaceChildren(node('div', { class: 'top-inner' }, brand,
+  header.hidden = contextual;
+  header.replaceChildren(contextual ? '' : node('div', { class: 'top-inner' }, brand,
     node('div', { class: 'tools' }, theme, lang)));
   nav.setAttribute('aria-label', key('mainNav'));
   nav.replaceChildren(node('div', { class: 'nav-inner' }, [['home', 'house'], ['people', 'users'],
@@ -2256,26 +2406,35 @@ function home() {
   ], () => openSetup(ui, kind), { class: `action-card ${kind === 'quick' ? 'action-card-main' : ''}`, 'aria-label': key(title) });
   const hero = node('header', { class: 'page-heading' }, heading(key('overview')), node('p', { class: 'muted' }, key('intro')));
   const drafts = [];
-  if (model.drafts.setup) drafts.push(link(`${key('resume')} · ${key(model.drafts.setup.kind === 'quick' ? 'quick' : 'newSession')}`, `setup/${model.drafts.setup.kind}`));
+  const draftCard = (kind, detail, route, symbol) => link([icon(symbol),
+    node('span', { class: 'draft-copy' }, node('strong', {}, kind), detail ? node('small', {}, detail) : null),
+    icon('chevron-right')], route, 'draft-card');
+  if (model.drafts.setup) {
+    const { kind, name } = model.drafts.setup;
+    drafts.push(draftCard(`${key('resume')} · ${key(kind === 'quick' ? 'quick' : 'newSession')}`, name,
+      `setup/${kind}`, kind === 'quick' ? 'zap' : 'folder-plus'));
+  }
   if (model.drafts.quick && model.drafts.setup?.kind !== 'quick') {
-    drafts.push(link(`${key('resume')} · ${key('quick')}`, 'setup/quick'));
+    drafts.push(draftCard(`${key('resume')} · ${key('quick')}`, model.drafts.quick.expense.description, 'setup/quick', 'zap'));
   }
   for (const id of Object.keys(model.drafts.bySessionId)) {
     const session = sessionOf(id);
-    if (session) drafts.push(link(`${key('resume')} · ${sessionName(session)}`, `expense/${encoded(id)}`));
+    if (session) drafts.push(draftCard(`${key('resume')} · ${key('expense')}`,
+      `${sessionName(session)}${model.drafts.bySessionId[id].description ? ` · ${model.drafts.bySessionId[id].description}` : ''}`,
+      `expense/${encoded(id)}`, 'receipt'));
   }
   const sessions = model.sessions.filter(session => session.status === 'open');
   const people = model.people.filter(person => person.id !== model.preferences.selfPersonId && !person.archived);
   return node('div', { class: 'stack home-view' }, hero,
     node('div', { class: 'start-cards' }, card('quick', 'quickHint', 'zap', 'quick'),
       card('newSession', 'sessionHint', 'folder-plus', 'session')),
-    drafts.length ? panel(heading(key('drafts'), 2), list(drafts)) : null,
+    drafts.length ? node('section', { class: 'stack' }, heading(key('drafts'), 2), list(drafts, 'draft-cards')) : null,
     node('section', { class: 'stack', 'aria-label': key('activeSessions') },
       node('div', { class: 'section-heading' }, heading(key('activeSessions'), 2), sessions.length ? node('span', { class: 'muted' }, sessions.length.toString()) : null),
       list(sessionLinks(sessions), 'active-sessions', key(model.sessions.length ? 'homeNoActive' : 'homeNoSessions'))),
     node('section', { class: 'stack' }, node('div', { class: 'section-heading' }, heading(key('savedPeople'), 2),
       link(labelled('chevron-right', key('people')), 'people', 'button-quiet people-link')),
-    people.length ? node('div', { class: 'choices avatars' }, people.slice(0, 8).map(person =>
+    people.length ? node('div', { class: 'avatar-grid' }, people.slice(0, 8).map(person =>
       link(personChip(person.id), 'people', 'avatar-link'))) : node('p', { class: 'muted home-empty' }, key('homeNoPeople'))));
 }
 
@@ -2295,14 +2454,14 @@ function sessionLinks(sessions) {
       return link([icon(session.kind === 'quick' ? 'receipt' : 'folder'),
         node('span', { class: 'session-row-name' }, node('strong', {}, sessionName(session)), node('small', {}, meta)),
         node('span', { class: 'session-row-balance' }, money(ledger.totalMinor, session.currency), node('small', {}, key(status))),
-        icon('chevron-right')], `session/${encoded(session.id)}`, 'session-row');
+        icon('chevron-right')], `${session.kind === 'quick' ? 'settle' : 'session'}/${encoded(session.id)}`, 'session-row');
     });
 }
 
 function historyPage() {
   const current = historyFilter === 'all' ? model.sessions :
     model.sessions.filter(session => session.status === (historyFilter === 'active' ? 'open' : 'completed'));
-  return node('div', { class: 'stack history-view' }, heading(labelled('rotate-ccw', key('history'))),
+  return node('div', { class: 'stack history-view' }, node('div', { class: 'page-heading' }, heading(labelled('rotate-ccw', key('history')))),
     node('div', { class: 'history-filters', role: 'group', 'aria-label': key('history') }, ['all', 'active', 'completed'].map(name => button(key(name), () => {
       historyFilter = name;
       render();
@@ -2322,7 +2481,7 @@ function peoplePage() {
       doc.people.push({ id: createId(doc), name, archived: false, createdAt: now, updatedAt: now });
     })) toast(key(storageStatus === 'ready' ? 'personAdded' : 'settingNotSaved'), storageStatus === 'ready' ? 'success' : 'error');
   } }, field(key('newPerson'), newName), actions(node('button', { class: 'primary', type: 'submit' }, key('addPerson'))));
-  const people = others.map(person => node('div', { class: 'row between' }, node('span', { class: 'row' }, personChip(person.id),
+  const people = others.map(person => node('div', { class: 'people-row' }, node('span', { class: 'row' }, personChip(person.id),
     person.archived ? ` · ${key('archived')}` : ''),
   actions(button(icon('pencil'), () => rename(person, 'person'), {
     id: `rename-person-${encoded(person.id)}`, class: 'button-quiet icon-button', 'aria-label': key('rename'), title: key('rename'),
@@ -2335,9 +2494,9 @@ function peoplePage() {
   const groupName = textInput('', { maxlength: 160, required: true });
   const choices = model.people.filter(person => !person.archived).map(person => {
     const check = node('input', { type: 'checkbox', value: person.id });
-    return [check, node('label', { class: 'check' }, check, personName(person.id))];
+    return [check, node('label', { class: 'check' }, check, personChip(person.id))];
   });
-  const groups = model.groups.map(group => node('div', { class: 'row between' },
+  const groups = model.groups.map(group => node('div', { class: 'group-row' },
     node('div', {}, node('strong', {}, group.name), node('div', { class: 'muted' }, group.memberIds.map(personName).join(', '))),
     overflow(`group-actions-${encoded(group.id)}`, [
       { icon: 'pencil', label: key('rename'), run: () => rename(group, 'group') },
@@ -2351,7 +2510,7 @@ function peoplePage() {
     if (!groupName.value.trim() || !memberIds.length) return announce(key('invalid'));
     change(doc => { doc.groups.push({ id: createId(doc), name: groupName.value.trim(), memberIds }); });
   } }, field(key('groupName'), groupName), node('fieldset', {}, node('legend', {}, key('participants')),
-    node('div', { class: 'choices' }, choices.map(([, label]) => label))),
+    node('div', { class: 'choose-grid' }, choices.map(([, label]) => label))),
     actions(node('button', { type: 'submit' }, key('saveGroup'))));
   return node('div', { class: 'stack' }, node('header', { class: 'page-heading' }, heading(labelled('user-round', key('people'))),
     node('p', { class: 'muted' }, key('peopleHint'))),
@@ -2444,7 +2603,7 @@ function settingsPage() {
   } });
   const restoreAction = field(labelled('upload', key('restoreBackup')), restore);
   restoreAction.className = 'button file-action settings-row';
-  return node('div', { class: 'stack settings-page' }, heading(labelled('settings', key('settings'))),
+  return node('div', { class: 'stack settings-page' }, node('div', { class: 'page-heading' }, heading(labelled('settings', key('settings')))),
     group(key('profileSection'), node('div', { class: 'settings-row' },
       personChip(self.id),
       button(key('edit'), editProfile, { id: 'edit-profile', class: 'button-quiet' }))),
@@ -2542,7 +2701,7 @@ function undoExpense() {
 
 function expensesSection(session) {
   const open = session.status === 'open';
-  const rows = session.expenses.map(expense => node('div', { class: 'expense-row' },
+  const rows = session.expenses.map(expense => node('div', { class: 'expense-row', id: `expense-${encoded(expense.id)}`, tabindex: '-1' },
     icon('receipt'), node('div', { class: 'row-copy' }, node('strong', {}, expenseName(expense)), node('div', { class: 'muted' },
       `${dateText(expense.expenseDate)} · ${personName(expense.payerId)} · ${key(expense.method)}`)),
     money(expense.totalMinor, session.currency),
@@ -2571,6 +2730,93 @@ function setComplete(session, complete) {
   if (applied && complete) savedToast('sessionCompleted');
 }
 
+function moveCandidate(doc, source, destination) {
+  if (source?.kind !== 'quick' || source.status !== 'open' || source.expenses.length !== 1
+    || source.payments.length || Object.hasOwn(doc.drafts.bySessionId, source.id)
+    || destination?.kind !== 'session' || destination.status !== 'open' || destination.currency !== source.currency
+    || Object.hasOwn(doc.drafts.bySessionId, destination.id)) return null;
+  const sourceActive = source.memberIds.filter(id => !source.inactiveIds.includes(id));
+  const destinationActive = destination.memberIds.filter(id => !destination.inactiveIds.includes(id));
+  if (sourceActive.length !== destinationActive.length || !sourceActive.every(id => destinationActive.includes(id))) return null;
+  const expense = source.expenses[0];
+  const references = [expense.payerId, ...Object.keys(expense.allocation.nominalShares),
+    ...(expense.allocation.items ?? []).flatMap(item => item.beneficiaryIds)];
+  if (!references.every(id => destination.memberIds.includes(id))) return null;
+  try {
+    const after = deriveLedger({ ...destination, expenses: [...destination.expenses, expense] });
+    return { expense, before: deriveLedger(destination).totalMinor, after: after.totalMinor };
+  } catch {
+    return null;
+  }
+}
+
+function moveQuickExpense(session) {
+  const targets = model.sessions.filter(destination => moveCandidate(model, session, destination));
+  if (storageStatus !== 'ready' || !targets.length) {
+    return dialog({ title: key('moveToSession'), hideCancel: true,
+      content: node('p', {}, key(storageStatus === 'ready' ? 'noMoveDestination' : 'moveNeedsStorage')) });
+  }
+  const picker = select('', [['', key('chooseSession')], ...targets.map(entry => [entry.id,
+    `${sessionName(entry)} · ${dateText(entry.eventDate)}`])]);
+  const preview = node('div', { class: 'stack', role: 'status' });
+  function previewMove(destination, candidate) {
+    const { expense, before, after } = candidate;
+    return node('div', { class: 'stack' }, node('strong', {}, sessionName(destination)),
+      node('p', {}, expenseName(expense), ' · ', dateText(expense.expenseDate), ' · ', personName(expense.payerId), ' · ',
+        money(expense.totalMinor, destination.currency)),
+      node('p', {}, key('totalSpent'), ' ', money(before, destination.currency), ' → ', money(after, destination.currency)));
+  }
+  picker.addEventListener('change', () => {
+    const destination = sessionOf(picker.value);
+    const candidate = moveCandidate(model, sessionOf(session.id), destination);
+    preview.replaceChildren(candidate ? previewMove(destination, candidate) : key('noMoveDestination'));
+  });
+
+  function move(destinationId, expectedExpenseId, reviewedDuplicate, problem) {
+    const saved = change(doc => {
+      const source = doc.sessions.find(item => item.id === session.id);
+      const destination = doc.sessions.find(item => item.id === destinationId);
+      const candidate = moveCandidate(doc, source, destination);
+      if (!candidate || candidate.expense.id !== expectedExpenseId) return false;
+      const match = findDuplicateExpense(doc, candidate.expense, source.currency, candidate.expense.id);
+      if (match && match.expense.id !== reviewedDuplicate) return false;
+      const stamp = new Date().toISOString();
+      destination.expenses.push(candidate.expense);
+      destination.currencyLockedAt ??= stamp;
+      destination.updatedAt = stamp;
+      doc.sessions = doc.sessions.filter(item => item.id !== source.id);
+    }, { redraw: false, notify: true, requirePersistent: true });
+    if (!saved) {
+      problem.textContent = key(storageStatus === 'ready' ? 'noMoveDestination' : 'moveNeedsStorage');
+      return false;
+    }
+    savedToast('expenseMoved');
+    navigate(`session/${encoded(destinationId)}`, true);
+    return true;
+  }
+
+  return dialog({ title: key('moveToSession'), confirmLabel: key('moveExpense'),
+    content: [node('p', {}, key('moveBody')), field(key('destinationSession'), picker), preview],
+    submit: problem => {
+      const source = sessionOf(session.id);
+      const destination = sessionOf(picker.value);
+      const candidate = moveCandidate(model, source, destination);
+      if (!candidate) { problem.textContent = key(picker.value ? 'noMoveDestination' : 'chooseSession'); return false; }
+      const { expense } = candidate;
+      const match = findDuplicateExpense(model, expense, source.currency, expense.id);
+      if (!match) return move(destination.id, expense.id, null, problem);
+      confirmDuplicate(ui, match, issue => move(destination.id, expense.id, match.expense.id, issue),
+        key('moveSeparate'), previewMove(destination, candidate));
+      return false;
+    } });
+}
+
+function quickActions(session) {
+  if (session.kind !== 'quick' || session.status !== 'open' || session.expenses.length !== 1) return null;
+  return actions(button(labelled('folder-plus', key('convertTitle')), () => convertQuick(ui, session.id, false)),
+    button(labelled('arrow-right', key('moveToSession')), () => moveQuickExpense(session)));
+}
+
 function sessionPage(session, settlement = false) {
   const ledger = deriveLedger(session);
   const transfers = suggestTransfers(ledger);
@@ -2581,13 +2827,14 @@ function sessionPage(session, settlement = false) {
   const reopen = () => button(labelled('rotate-ccw', key('reopen')), () => setComplete(session, false));
   if (settlement) {
     return node('div', { class: 'stack settlement-view' },
-      node('header', { class: 'page-heading' }, heading(key('settlement')),
-        node('p', { class: 'muted' }, `${sessionName(session)} · ${session.currency} · ${sessionMeta(session)}`),
+      node('div', { class: 'page-heading' }, heading(key('settlement')),
+        node('p', { class: 'muted context-subtitle' }, sessionName(session)),
         node('p', { class: 'muted' }, `${key('totalSpent')} `, money(ledger.totalMinor, session.currency))),
+      quickActions(session),
       settlementSection(session, ledger, transfers),
       node('div', { class: 'stack' }, actions(
-        link(labelled('arrow-left', key('backToSession')), `session/${encoded(session.id)}`, 'button'),
-        open && session.kind === 'quick' ? addExpense() : null,
+        session.kind === 'quick' ? link(key('viewExpenseDetails'), `session/${encoded(session.id)}`, 'button') : null,
+        open && session.kind === 'quick' && !session.expenses.length ? addExpense() : null,
         open ? button(labelled('check', key('complete')), () => setComplete(session, true),
           { class: 'primary', disabled: !canComplete }) : reopen()),
       open && !canComplete ? node('div', { class: 'muted compact-note' },
@@ -2596,18 +2843,21 @@ function sessionPage(session, settlement = false) {
         draft ? node('p', {}, key('completeNeedsDraft')) : null) : null));
   }
   const roster = session.memberIds.filter(id => !session.inactiveIds.includes(id));
-  return node('div', { class: 'stack session-view' }, panel(
-    node('div', { class: 'section-heading' }, heading(sessionName(session)), overflow(`session-actions-${encoded(session.id)}`, [
+  return node('div', { class: 'stack session-view' }, heading(sessionName(session)), panel(
+    node('div', { class: 'section-heading' }, node('p', { class: 'muted compact-note' },
+      `${dateText(session.eventDate)} · ${session.currency} · ${key(open ? 'active' : 'completed')}`), overflow(`session-actions-${encoded(session.id)}`, [
       { label: key('modifySession'), icon: 'pencil', run: () => editSession(session) },
       ...(open ? [{ label: key('deleteSession'), icon: 'trash', danger: true, run: () => deleteSession(session) }] : []),
     ], 'session-actions')),
-    node('p', { class: 'muted' }, `${dateText(session.eventDate)} · ${session.currency} · ${key(open ? 'active' : 'completed')}`),
-    node('div', { class: 'session-total' }, node('span', { class: 'muted' }, key('totalSpent')), money(ledger.totalMinor, session.currency), node('span', { class: 'muted' }, sessionMeta(session))),
-    node('div', { class: 'actions session-actions' }, open ? addExpense() : reopen(), link(labelled('arrow-right', key('settle')), `settle/${encoded(session.id)}`, 'button'),
+    node('div', { class: 'session-total' }, node('span', { class: 'muted' }, key('totalSpent')), money(ledger.totalMinor, session.currency),
+      node('small', {}, sessionMeta(session))),
+    quickActions(session),
+    node('div', { class: 'actions session-actions' }, open ? (session.kind !== 'quick' || !session.expenses.length ? addExpense() : null) : reopen(),
+      link(labelled('arrow-right', key('settle')), `settle/${encoded(session.id)}`, 'button'),
       draft && open ? link(key('resume'), `expense/${encoded(session.id)}`, 'button') : null)),
   expensesSection(session),
   node('section', { class: 'stack roster-overview' },
-    heading(key('participants'), 2), node('div', { class: 'choices' }, roster.map(personChip)),
+    heading(key('participants'), 2), node('div', { class: 'avatar-grid' }, roster.map(personChip)),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('manageParticipants')),
       icon('chevron-down')), renderRoster(ui, session.id))));
 }
@@ -2633,9 +2883,11 @@ function settlementSection(session, ledger, transfers) {
       node('strong', {}, personName(entry.fromId)), ' ', icon('arrow-right'), node('span', { class: 'sr-only' }, key('to')),
       ' ', node('strong', {}, personName(entry.toId))),
       money(entry.amountMinor, session.currency)),
-    open ? button(labelled('check', key('recordSuggested')), () => confirmSuggestedPayment(session, entry), {
+    open ? actions(button(labelled('check', key('recordSuggested')), () => confirmSuggestedPayment(session, entry), {
       id: `transfer-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'button-quiet',
-    }) : null));
+    }), button(key('recordPartial'), () => paymentDialog(session, entry), {
+      id: `partial-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'button-quiet',
+    })) : null));
   const paymentRows = session.payments.map(entry => node('div', { class: 'row between payment-row' },
     node('div', {}, transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency),
       node('div', { class: 'muted' }, dateText(entry.paymentDate))),
@@ -2681,36 +2933,44 @@ function paymentDialog(session, suggested) {
   const choices = session.memberIds.map(id => [id, personName(id)]);
   const from = select(suggested?.fromId ?? choices[0][0], choices);
   const to = select(suggested?.toId ?? choices[1][0], choices);
-  const amount = textInput(suggested ? formatMinor(suggested.amountMinor) : '', { inputmode: 'decimal', required: true });
+  const amount = textInput('', { inputmode: 'decimal' });
+  const outstanding = suggested ? node('p', { class: 'muted', role: 'status' }) : null;
   const warning = node('p', { class: 'notice', role: 'alert', dataset: { testid: 'overpayment-warning' } });
   let verified = null;
-  const overpayment = () => {
+  const paymentLimit = () => {
     const current = sessionOf(session.id);
-    const amountMinor = parseMinor(amount.value, { maxMinor: Number.MAX_SAFE_INTEGER });
     if (from.value === to.value || !current || current.status !== 'open') throw new Error('Invalid payment');
-    const balances = deriveLedger(current).people;
-    const source = balances.find(person => person.id === from.value);
-    const target = balances.find(person => person.id === to.value);
+    const ledger = deriveLedger(current);
+    const source = ledger.people.find(person => person.id === from.value);
+    const target = ledger.people.find(person => person.id === to.value);
     if (!source || !target) throw new Error('Invalid payment participants');
     const limit = Math.min(Math.max(-source.netMinor, 0), Math.max(target.netMinor, 0));
-    return { amountMinor, limit };
+    if (!suggested || from.value !== suggested.fromId || to.value !== suggested.toId) return limit;
+    return suggestTransfers(ledger).find(entry => entry.fromId === from.value && entry.toId === to.value)?.amountMinor ?? 0;
   };
   const preview = () => {
     verified = null;
     warning.textContent = '';
+    if (outstanding) outstanding.textContent = '';
     try {
-      const { amountMinor, limit } = overpayment();
+      const limit = paymentLimit();
+      if (outstanding) outstanding.replaceChildren(key('outstandingTotal'), ' ', money(limit, session.currency));
+      const amountMinor = parseMinor(amount.value, { maxMinor: Number.MAX_SAFE_INTEGER });
       if (amountMinor > limit) warning.textContent = key('overpayment');
     } catch { /* Input can be incomplete. */ }
   };
   for (const input of [from, to, amount]) input.addEventListener('input', preview);
   preview();
   dialog({
-    title: key('recordPayment'), content: [field(key('from'), from), field(key('to'), to),
+    title: key(suggested ? 'recordPartial' : 'recordPayment'), content: [outstanding, field(key('from'), from), field(key('to'), to),
       field(key('amount'), amount), warning],
-    fallbackFocus: () => document.getElementById('manual-repayment'),
+    fallbackFocus: () => (suggested && document.getElementById(`partial-${encoded(suggested.fromId)}-${encoded(suggested.toId)}`))
+      || document.getElementById('manual-repayment'),
     submit: problem => {
-      const { amountMinor, limit } = overpayment();
+      let amountMinor;
+      try { amountMinor = parseMinor(amount.value, { maxMinor: Number.MAX_SAFE_INTEGER }); }
+      catch { problem.textContent = key('invalidAmount'); return false; }
+      const limit = paymentLimit();
       const stamp = JSON.stringify([from.value, to.value, amountMinor, limit, raw]);
       if (amountMinor > limit && verified !== stamp) {
         if (!warning.textContent) warning.textContent = key('overpayment');
@@ -2796,8 +3056,10 @@ function render(focus = false) {
   const [route, value] = rawRoute.split('/');
   if (renderRoute && renderRoute !== rawRoute && rawRoute !== 'main') expenseUndo = null;
   renderRoute = rawRoute;
-  drawChrome(route === 'main' ? 'home' : route);
   let page = null;
+  let contextual = false;
+  let destination = 'home';
+  let backLabel = key('back');
   if (['corrupt', 'unsupported'].includes(storageStatus)) page = heading('Neptally');
   else {
     try {
@@ -2806,24 +3068,42 @@ function render(focus = false) {
       if (route === 'people') page = peoplePage();
       else if (route === 'history') page = historyPage();
       else if (route === 'settings') page = settingsPage();
-      else if (route === 'setup') page = renderSetup(ui, id === 'quick' ? 'quick' : 'session');
-      else if (session && route === 'session') page = sessionPage(session);
-      else if (session && route === 'settle') page = sessionPage(session, true);
-      else if (session && route === 'expense') page = session.status === 'open'
-        ? renderExpense(ui, id, repeatedEntry?.expenseDefaults) : sessionPage(session);
+      else if (route === 'setup') {
+        page = renderSetup(ui, id === 'quick' ? 'quick' : 'session');
+        contextual = true;
+      } else if (session && ['session', 'settle', 'expense'].includes(route)) {
+        page = route === 'expense' && session.status === 'open'
+          ? renderExpense(ui, id, repeatedEntry?.expenseDefaults) : sessionPage(session, route === 'settle');
+        contextual = true;
+        const origin = history.state?.neptallyOrigin;
+        destination = mainTabs.includes(origin) ? origin : 'home';
+        if ((route === 'expense' && session.status === 'open') || (route === 'settle'
+          && (session.kind === 'session' || history.state?.neptallyBackToDetails))) {
+          destination = `session/${encoded(id)}`;
+          if (route === 'settle') backLabel = key('backToSession');
+        }
+      }
       else page = home();
     } catch (error) {
       console.error(error);
       page = panel(heading('Neptally'), node('p', { role: 'alert' }, key('appError')), link(key('home'), 'home'));
     }
   }
+  drawChrome(contextual ? route : mainTabs.includes(route) ? route : 'home', contextual);
+  document.body.classList.toggle('editing-expense', Boolean(page?.matches('.expense-form') || page?.querySelector('.expense-form')));
+  let contextHeader = null;
+  if (contextual) {
+    const title = page.querySelector('h1');
+    const titleGroup = title.parentElement;
+    const subtitle = page.querySelector('.context-subtitle');
+    contextHeader = node('div', { class: 'context-header' },
+      button(icon('arrow-left'), () => navigate(destination, true), {
+        class: 'button-quiet icon-button', 'aria-label': backLabel, title: backLabel,
+      }), node('div', { class: 'context-title' }, title, subtitle));
+    if (titleGroup.classList.contains('page-heading') && !titleGroup.childElementCount) titleGroup.remove();
+  }
   main.replaceChildren(node('div', { class: 'stack' },
-    ['setup', 'session', 'expense'].includes(route) ? actions(button(labelled('arrow-left', key('back')),
-      () => {
-        const session = route === 'expense' ? sessionOf(decodeURIComponent(value || '')) : null;
-        const destination = session ? `${session.kind === 'quick' && session.expenses.length ? 'settle' : 'session'}/${encoded(session.id)}` : 'home';
-        navigate(destination, true);
-      }, { class: 'back button-quiet' })) : null,
+    contextHeader,
     banner(), navigator.onLine ? null : node('p', { class: 'notice', role: 'status' }, key('offline')), page));
   if (focus && !modal.open) main.focus({ preventScroll: true });
 }
@@ -2856,10 +3136,15 @@ if (window.visualViewport) {
   const updateViewport = () => {
     const focused = document.activeElement;
     const editing = focused && (focused.matches('textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])') || focused.isContentEditable);
-    document.documentElement.classList.toggle('keyboard-open', Boolean(editing && visualViewport.scale === 1 && window.innerHeight - visualViewport.height > 150));
+    const inset = Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop);
+    const keyboardOpen = visualViewport.scale === 1 && window.innerHeight - visualViewport.height > 150
+      && (editing || document.documentElement.classList.contains('keyboard-open'));
+    document.documentElement.classList.toggle('keyboard-open', Boolean(keyboardOpen));
     document.documentElement.style.setProperty('--available-height', `${visualViewport.height}px`);
+    document.documentElement.style.setProperty('--keyboard-inset', `${keyboardOpen ? inset : 0}px`);
   };
   visualViewport.addEventListener('resize', updateViewport);
+  visualViewport.addEventListener('scroll', updateViewport);
   document.addEventListener('focusin', updateViewport);
   document.addEventListener('focusout', () => setTimeout(updateViewport, 0));
   updateViewport();

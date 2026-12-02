@@ -14,8 +14,9 @@ test('C09 resumes a setup draft after reload and reopening the page', async ({ c
   await expect(action(page.getByRole('main'), /^resume/i)).toBeVisible()
   expect((await storedDocument(page)).sessions).toHaveLength(0)
   await action(page.getByRole('main'), 'Quick Split').click()
-  await expect(dialog(page)).toContainText(/draft/i)
-  await action(dialog(page), 'Cancel').click()
+  await expect(dialog(page)).toBeHidden()
+  await expect(field(page.getByRole('main'), 'Amount')).toBeVisible()
+  await action(page.getByRole('main'), 'Back').click()
   await page.reload()
   await expect(action(page.getByRole('main'), /^resume/i)).toBeVisible()
   await page.close()
@@ -114,8 +115,10 @@ for (const scenario of [
     const main = await quickSplit(page, ['Aster'])
     await enterExpense(main, { description: scenario.description, amount: '10.00', payer: 'Aster' })
     await action(main, 'Save & view settlement').click()
-    await expect(action(main, 'Back to session')).toBeVisible()
-    await action(main, 'Add expense').click()
+    await expect(action(main, 'Back')).toBeVisible()
+    await action(main, 'Mark as paid').click()
+    await action(dialog(page), 'Confirm').click()
+    await action(main, 'Convert to session').click()
     const modal = dialog(page)
     await expect(modal).toContainText(/convert/i)
     await expect(field(modal, /^session name\b/i)).toHaveValue(scenario.prefill)
@@ -123,16 +126,18 @@ for (const scenario of [
     const before = await onlySession(page)
     expect(before.kind).toBe('quick')
     expect(before.expenses).toHaveLength(1)
+    expect(before.payments).toHaveLength(1)
     await action(modal, 'Cancel').click()
     await openSettlement(main)
     expect((await onlySession(page)).expenses).toEqual(before.expenses)
 
-    await action(main, 'Add expense').click()
+    await action(main, 'Convert to session').click()
     await field(modal, /^session name\b/i).fill('Renamed synthetic session')
     await action(modal, 'Convert').click()
+    await action(main, 'Add expense').click()
     await expect(field(main, 'Amount')).toHaveValue('')
     expect(await onlySession(page)).toMatchObject({
-      id: before.id, kind: 'session', name: 'Renamed synthetic session', expenses: before.expenses,
+      id: before.id, kind: 'session', name: 'Renamed synthetic session', expenses: before.expenses, payments: before.payments,
     })
     await enterExpense(main, { description: 'Second expense', amount: '12.34' })
     await action(main, 'Save').click()
@@ -231,12 +236,12 @@ test('C11 language, theme, and default currency persist independently of existin
 
 test('autocomplete deduplicates recent matches and inserts only text on keyboard selection', async ({ page }) => {
   const main = await createSession(page, ['Aster'])
-  for (const description of [
+  for (const [index, description] of [
     'Garden tea', 'Garden rice', 'Garden salad', 'Garden eggs',
     'Garden juice', 'Garden juice', 'ชานมทดสอบ',
-  ]) {
+  ].entries()) {
     await action(main, 'Add expense').click()
-    await enterExpense(main, { description, amount: '12.34' })
+    await enterExpense(main, { description, amount: index === 5 ? '12.35' : '12.34' })
     await action(main, 'Save').click()
   }
   await action(main, 'Add expense').click()

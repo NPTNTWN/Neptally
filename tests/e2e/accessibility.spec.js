@@ -4,6 +4,57 @@ import {
   quickSplit, startSetup, test, testRow,
 } from './support.js'
 
+test.describe('mobile suggestion selection', () => {
+  test.use({ hasTouch: true, viewport: { width: 375, height: 667 } })
+
+  test('taps full suggestion rows for expenses, items, sessions and contacts', async ({ page }) => {
+    await page.goto(appPath)
+    const main = await createSession(page, ['Arden Longname'], 'Garden group')
+    await action(main, 'Add expense').tap()
+    await field(main, 'Description').fill('Garden dinner')
+    await main.getByRole('radio', { name: 'By item' }).check()
+    const item = main.getByRole('group', { name: 'Item 1', exact: true })
+    await field(item, 'Item name').fill('ข้าวผัดทดสอบ')
+    await field(item, 'Amount').fill('40')
+    await action(main, 'Save').tap()
+    await action(main, 'Add expense').tap()
+
+    async function tapSuggestion(input, query, text, expected = text) {
+      await input.fill(query)
+      const option = page.getByRole('option', { name: text, exact: true })
+      await expect(option).toBeVisible()
+      await expect(input).toHaveValue(query)
+      const height = await option.evaluate(row => row.getBoundingClientRect().height)
+      expect(height).toBeGreaterThanOrEqual(44)
+      await option.tap({ position: { x: 3, y: 12 } })
+      await expect(input).toHaveValue(expected)
+      await expect(option).toBeHidden()
+    }
+
+    await tapSuggestion(field(main, 'Description'), 'Garden', 'Garden dinner')
+    await main.getByRole('radio', { name: 'By item' }).check()
+    const itemName = field(item, 'Item name')
+    await itemName.focus()
+    await itemName.evaluate(control => {
+      control.dispatchEvent(new CompositionEvent('compositionstart'))
+      control.value = 'ข้าว'
+      control.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'ข้าว', isComposing: true }))
+    })
+    await expect(item.getByRole('listbox')).toHaveCount(0)
+    await itemName.dispatchEvent('compositionend')
+    await expect(main.getByRole('option', { name: 'ข้าวผัดทดสอบ', exact: true })).toBeVisible()
+    await tapSuggestion(itemName, 'ข้าว', 'ข้าวผัดทดสอบ')
+    await action(main, 'Back').tap()
+    await action(main, 'Back').tap()
+    const card = main.getByRole('link', { name: /Resume draft.*Expense.*Garden/ })
+    await expect(card).toBeVisible()
+    await action(main, 'New Session').tap()
+    await tapSuggestion(field(main, 'Session name'), 'Garden', 'Garden group')
+    await tapSuggestion(field(main, 'New person'), 'Arden', 'Arden Longname', '')
+    await expect(main.getByRole('checkbox', { name: 'Arden Longname', exact: true })).toBeChecked()
+  })
+})
+
 test('C14 keeps navigation and controls reachable at the approved viewport sizes', async ({ page }) => {
   await page.goto(appPath)
   for (const viewport of [
