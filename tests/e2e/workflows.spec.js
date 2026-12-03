@@ -218,7 +218,7 @@ test('C11 language, theme, and default currency persist independently of existin
   expect(original.currency).toBe('CNY')
 
   await navigate(page, 'Settings')
-  await field(main, 'Default currency').selectOption('THB')
+  await main.getByRole('group', { name: 'Default currency' }).getByRole('button', { name: '฿ THB' }).click()
   const current = await page.locator('html').getAttribute('data-theme')
   const opposite = current === 'dark' ? 'light' : 'dark'
   const header = page.getByRole('banner')

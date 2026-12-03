@@ -1,10 +1,10 @@
-import { t, formatMinor, formatMoney, formatDate, localToday, guide } from './language.js';
+import { t, formatMinor, formatMoney, formatDate, localToday, help } from './language.js';
 import { parseMinor, deriveLedger, suggestTransfers } from './calculations.js';
 import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } from './storage.js';
 import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
   findDuplicateExpense, confirmDuplicate, dismissSuggestions } from './expenses.js';
 
-export const VERSION = '0.4.9';
+export const VERSION = '0.4.10';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -121,7 +121,7 @@ function overflow(id, items, testid) {
     button(labelled(item.icon, item.label), () => {
       close(true);
       item.run();
-    }, { class: item.danger ? 'danger' : '' })));
+    }, { class: item.danger ? 'danger' : '', disabled: item.disabled })));
   // Preserve focus until activation, including WebKit mouse events synthesized from touch.
   const keepFocus = event => {
     if (event.button === 0 && event.target.closest('button')) event.preventDefault();
@@ -145,7 +145,7 @@ function overflow(id, items, testid) {
     if (content.getBoundingClientRect().bottom > window.innerHeight - nav.offsetHeight) {
       content.classList.add('above');
     }
-    content.querySelector('button')?.focus({ preventScroll: true });
+    content.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
   }
   element.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !content.hidden) {
@@ -181,7 +181,7 @@ function navigate(route, replace = false, expenseDefaults = null) {
   window.scrollTo(0, 0);
 }
 
-function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, hideCancel = false, fallbackFocus, stacked = false }) {
+function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, hideCancel = false, fallbackFocus, stacked = false, danger = false }) {
   if (modal.open) modal.close();
   const trigger = document.activeElement;
   const problem = node('p', { id: 'dialog-problem', class: 'notice', role: 'alert' });
@@ -189,7 +189,7 @@ function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, 
   const cancel = button(key(hideCancel ? 'close' : 'cancel'), () => modal.close(), { class: stacked ? 'button-quiet' : '' });
   const initialFocus = stacked ? extra : cancel;
   initialFocus.autofocus = true;
-  const confirm = submit ? node('button', { class: stacked ? '' : 'primary', type: 'submit' }, confirmLabel) : null;
+  const confirm = submit ? node('button', { class: danger ? 'danger' : stacked ? '' : 'primary', type: 'submit' }, confirmLabel) : null;
   const buttons = actions(...(stacked ? [extra, confirm, cancel] : [extra, cancel, confirm]));
   if (stacked) buttons.classList.add('dialog-stacked');
   else if (confirm && !extra) buttons.classList.add('dialog-pair');
@@ -364,8 +364,9 @@ function headerShortcuts() {
     if (!saveSetting(doc => { doc.preferences.theme = doc.preferences.theme === 'dark' ? 'light' : 'dark'; }, null, { redraw: false })) return;
     document.documentElement.dataset.theme = model.preferences.theme;
     theme.replaceChildren(themeIcon());
-    const setting = document.getElementById('setting-theme');
-    if (setting) setting.value = model.preferences.theme;
+    document.querySelectorAll('[data-preference="theme"] button').forEach(control => {
+      control.setAttribute('aria-pressed', String(control.dataset.value === model.preferences.theme));
+    });
   }, { id: 'theme-toggle', class: 'button-quiet icon-button', 'aria-label': key('theme'), title: key('theme') });
   const lang = button(model.preferences.language.toUpperCase(), switchLanguage,
     { id: 'language-toggle', class: 'button-quiet icon-button', 'aria-label': key('language'), title: key('language') });
@@ -418,6 +419,7 @@ function home() {
   const sessions = model.sessions.filter(session => session.status === 'open');
   const people = model.people.filter(person => person.id !== model.preferences.selfPersonId && !person.archived);
   return node('div', { class: 'stack home-view' }, hero,
+    !model.sessions.length && !model.drafts.setup && !model.drafts.quick && !Object.keys(model.drafts.bySessionId).length ? link(help[model.preferences.language].intro, 'help') : null,
     node('div', { class: 'start-cards' }, card('quick', 'quickHint', 'zap', 'quick'),
       card('newSession', 'sessionHint', 'folder-plus', 'session')),
     drafts.length ? node('section', { class: 'stack' }, heading(key('drafts'), 2), list(drafts, 'draft-cards')) : null,
@@ -443,10 +445,19 @@ function sessionLinks(sessions) {
       const owed = ledger.people.some(person => person.netMinor !== 0);
       const status = session.status === 'completed' ? 'completed' : owed ? 'unsettled' : session.expenses.length ? 'settled' : 'active';
       const meta = renderRoute === 'history' ? `${dateText(session.eventDate)} · ${sessionMeta(session)}` : sessionMeta(session);
-      return link([icon(session.kind === 'quick' ? 'receipt' : 'folder'),
+      const row = link([icon(session.kind === 'quick' ? 'receipt' : 'folder'),
         node('span', { class: 'session-row-name' }, node('strong', {}, sessionName(session)), node('small', {}, meta)),
         node('span', { class: 'session-row-balance' }, money(ledger.totalMinor, session.currency), node('small', {}, key(status))),
         icon('chevron-right')], `${session.kind === 'quick' ? 'settle' : 'session'}/${encoded(session.id)}`, 'session-row');
+      if (renderRoute !== 'history') return row;
+      const quick = session.kind === 'quick';
+      const locked = session.status !== 'open';
+      const menu = overflow('history-actions-' + encoded(session.id), [
+        { label: key(quick ? 'editBill' : 'editGroup'), icon: 'pencil', disabled: quick && (locked || !session.expenses.length),
+          run: () => quick ? openExpense(ui, session.id, 'edit', session.expenses[0].id) : editSession(session) },
+        { label: key(quick ? 'deleteBill' : 'deleteGroup'), icon: 'trash', danger: true, disabled: locked, run: () => deleteSession(session) },
+      ]);
+      return node('div', { class: 'history-card' }, row, menu);
     });
 }
 
@@ -557,14 +568,22 @@ function settingsPage() {
   const group = (title, ...rows) => node('section', { class: 'settings-group' },
     heading(title, 2), node('div', { class: 'settings-card' }, rows));
   const preference = (label, symbol, property, options, success) => {
-    const control = select(prefs[property], options, { id: 'setting-' + property, onchange: event => {
-      const value = event.target.value;
-      saveSetting(doc => { doc.preferences[property] = value; }, success);
-      document.getElementById('setting-' + property)?.focus();
-    } });
-    const row = field(labelled(symbol, key(label)), control);
-    row.classList.add('settings-row');
-    return row;
+    const caption = node('span', { class: 'preference-label' }, labelled(symbol, key(label)));
+    const group = node('div', { class: 'segments', role: 'group', 'aria-label': key(label), dataset: { preference: property } });
+    const controls = options.map(([value, text]) => button(text, () => {
+      if (value === model.preferences[property]) return;
+      if (!saveSetting(doc => { doc.preferences[property] = value; }, success)) return;
+      document.querySelector('[data-preference="' + property + '"] button[data-value="' + value + '"]')?.focus();
+    }, { 'aria-pressed': String(prefs[property] === value), dataset: { value } }));
+    group.append(...controls);
+    group.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const position = controls.indexOf(document.activeElement);
+      if (position < 0) return;
+      controls[(position + (event.key === 'ArrowRight' ? 1 : controls.length - 1)) % controls.length].click();
+    });
+    return node('div', { class: 'settings-row preference-row' }, caption, group);
   };
   const disclosure = (label, symbol, content) => node('details', {},
     node('summary', { class: 'settings-row' }, labelled(symbol, key(label)), icon('chevron-down')),
@@ -610,16 +629,34 @@ function settingsPage() {
       button(key('edit'), editProfile, { id: 'edit-profile', class: 'button-quiet' }))),
     group(key('preferences'),
       preference('appearance', 'moon', 'theme', [['light', key('light')], ['dark', key('dark')]]),
-      preference('language', 'sliders-horizontal', 'language', [['en', 'English'], ['th', 'ไทย']]),
+      preference('language', 'sliders-horizontal', 'language', [['en', 'EN'], ['th', 'ไทย']]),
       preference('defaultCurrency', 'receipt', 'defaultCurrency', [['CNY', '¥ CNY'], ['THB', '฿ THB']], 'currencySaved')),
     group(key('dataBackup'), button(labelled('download', key('exportBackup')), () => {
       try { exportCurrent(); toast(key('backupStarted'), 'info'); }
       catch { toast(key('exportFailed'), true); }
     }, { class: 'button-quiet settings-row' }), restoreAction,
     disclosure('privacyStorage', 'info', node('p', {}, key('privacy')))),
-    group(key('support'), disclosure('guide', 'info', node('div', { class: 'stack guide-body' },
-      guide[prefs.language].map(([title, body]) => node('section', {}, heading(title, 3), node('p', {}, body))))),
+    group(key('support'), link(labelled('info', help[prefs.language].title), 'help', 'settings-row'),
     node('div', { class: 'settings-row' }, node('span', {}, labelled('info', key('version'))), node('span', { class: 'muted' }, VERSION))));
+}
+
+function helpPage(index) {
+  const content = help[model.preferences.language];
+  const topic = Number.isInteger(index) ? content.topics[index] : null;
+  if (!topic) return node('div', { class: 'stack' },
+    heading(content.title),
+    node('div', { class: 'help-topics' }, content.topics.map((item, i) =>
+      link([icon(item.icon), node('span', {}, item.title), icon('chevron-right')], 'help/' + i, 'help-topic'))),
+    node('section', { class: 'stack help-faq' }, heading(content.faq, 2), content.faqs.map(([question, answer]) =>
+      node('details', {}, node('summary', {}, question), node('p', {}, answer)))));
+  return node('div', { class: 'stack' }, heading(topic.title),
+    node('ol', { class: 'help-steps' }, topic.steps.map(step => node('li', {}, step))),
+    topic.examples ? node('div', { class: 'help-example' }, topic.examples.map(example => node('p', {}, example))) : null,
+    node('details', { class: 'help-detail' }, node('summary', {}, content.details), node('p', {}, topic.detail)),
+    topic.action ? button(topic.action, () => {
+      if (index === 5) navigate('settings');
+      else openSetup(ui, index === 0 ? 'quick' : 'session');
+    }, { class: 'button' }) : null);
 }
 
 function startExpense(session) {
@@ -649,7 +686,15 @@ function editSession(session) {
 }
 
 function deleteSession(session) {
-  dialog({ title: key('deleteSession'), content: node('p', {}, key('deleteSessionBody')),
+  const ledger = deriveLedger(session);
+  const outstanding = suggestTransfers(ledger).reduce((sum, transfer) => sum + transfer.amountMinor, 0);
+  const drafts = Object.hasOwn(model.drafts.bySessionId, session.id) ? 1 : 0;
+  dialog({ title: key(session.kind === 'quick' ? 'deleteBillQuestion' : 'deleteGroupQuestion'),
+    content: [node('p', {}, node('strong', {}, sessionName(session))),
+      node('p', {}, key('totalSpent') + ': ', money(ledger.totalMinor, session.currency)),
+      outstanding ? node('p', {}, key('outstandingTotal') + ': ', money(outstanding, session.currency)) : null,
+      node('p', {}, key('deleteRecordDetails', { expenses: session.expenses.length, payments: session.payments.length, drafts })),
+      node('p', {}, key('deleteRecordConsequence'))], confirmLabel: key(session.kind === 'quick' ? 'deleteBill' : 'deleteGroup'), danger: true,
     submit: () => {
       const deleted = change(doc => {
         if (doc.sessions.find(item => item.id === session.id)?.status !== 'open') return false;
@@ -1022,7 +1067,7 @@ function shareSummary(session, ledger, transfers, outstanding) {
   const { currency } = session;
   const format = select('simple', [['simple', key('summarySimple')], ['detailed', key('summaryDetailed')], ['visual', key('summaryVisual')]]);
   const theme = select(model.preferences.theme, [['light', key('light')], ['dark', key('dark')]]);
-  const language = select(model.preferences.language, [['en', 'English'], ['th', 'ไทย']]);
+  const language = select(model.preferences.language, [['en', 'EN'], ['th', 'ไทย']]);
   const shareKey = (name, values) => t(language.value, name, values);
   const shareName = id => displayPersonName(id, language.value);
   const shareDate = date => formatDate(date, language.value);
@@ -1131,7 +1176,12 @@ function render(focus = false, view = null) {
       if (route === 'people') page = peoplePage(view);
       else if (route === 'history') page = historyPage();
       else if (route === 'settings') page = settingsPage();
-      else if (route === 'setup') {
+      else if (route === 'help') {
+        const index = value !== undefined && /^[0-5]$/.test(value) ? Number(value) : null;
+        page = helpPage(index);
+        contextual = true;
+        destination = index === null ? (history.state?.neptallyOrigin === 'settings' ? 'settings' : 'home') : 'help';
+      } else if (route === 'setup') {
         page = renderSetup(ui, id === 'quick' ? 'quick' : 'session', view);
         contextual = true;
       } else if (session && ['session', 'settle', 'expense'].includes(route)) {

@@ -42,7 +42,7 @@ if (location.protocol === 'file:') {
 modules.language = (() => {
 const strings = {
   profileSection: ['Profile', 'โปรไฟล์'], preferences: ['Preferences', "ตั้งค่าทั่วไป"],
-  appearance: ['Appearance', "รูปแบบหน้าจอ"], dataBackup: ['Data & Backup', "ข้อมูลและไฟล์สำรอง"],
+  appearance: ['Appearance', 'ธีม'], dataBackup: ['Data & Backup', "ข้อมูลและไฟล์สำรอง"],
   exportBackup: ['Export backup', "ดาวน์โหลดไฟล์สำรอง"], privacyStorage: ['Privacy & storage', "ความเป็นส่วนตัวและข้อมูล"],
   support: ['Support', 'ความช่วยเหลือ'], version: ['Version', 'เวอร์ชัน'],
   profileSaved: ['Profile saved.', 'บันทึกโปรไฟล์แล้ว'], currencySaved: ['Default currency saved.', 'บันทึกสกุลเงินเริ่มต้นแล้ว'],
@@ -102,6 +102,10 @@ const strings = {
   cancel: ['Cancel', 'ยกเลิก'], confirm: ['Confirm', 'ยืนยัน'], undo: ['Undo', 'เลิกทำ'], close: ['Close', 'ปิด'],
   removeExpense: ['Delete expense?', "ลบค่าใช้จ่ายนี้ไหม?"], deletedExpense: ['Expense deleted.', 'ลบค่าใช้จ่ายแล้ว'],
   deleteEditDraft: ['This also discards the edit draft for this expense.', "แบบร่างที่แก้ไขค่าใช้จ่ายนี้ไว้จะถูกลบด้วย"],
+  editBill: ['Edit bill', 'แก้ไขบิล'], deleteBill: ['Delete bill', 'ลบบิล'], editGroup: ['Edit group', 'แก้ไขกลุ่ม'], deleteGroup: ['Delete group', 'ลบกลุ่ม'],
+  deleteBillQuestion: ['Delete this bill?', 'ลบบิลนี้ไหม?'], deleteGroupQuestion: ['Delete this group?', 'ลบกลุ่มนี้ไหม?'],
+  deleteRecordDetails: ['Expenses: {expenses} · Repayments: {payments} · Drafts: {drafts}. These will be removed.', 'ค่าใช้จ่าย: {expenses} · บันทึกการจ่ายคืน: {payments} · แบบร่าง: {drafts} รายการเหล่านี้จะถูกลบ'],
+  deleteRecordConsequence: ['This record and its history cannot be recovered after deletion. Saved contacts and other records remain.', 'เมื่อลบแล้วจะกู้คืนรายการและประวัตินี้ไม่ได้ รายชื่อที่บันทึกและรายการอื่นยังคงอยู่'],
   deleteSession: ['Delete session?', "ลบกลุ่มนี้ไหม?"], deleteSessionBody: ['This removes the session, expenses, repayments, and drafts.', "ค่าใช้จ่าย บันทึกการจ่ายคืน และแบบร่างทั้งหมดในกลุ่มนี้จะถูกลบด้วย"],
   resume: ['Resume draft', "ทำรายการต่อ"], discard: ['Discard draft', "ลบแบบร่าง"], draftOpen: ['A draft is already open.', "มีแบบร่างที่ทำค้างไว้อยู่"],
   discardQuestion: ['Discard this draft?', "ลบแบบร่างนี้ไหม?"],
@@ -213,28 +217,46 @@ function formatDate(date, language) {
   return new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en', { dateStyle: 'medium', timeZone: 'UTC' }).format(timestamp);
 }
 
-// Keep these bilingual paragraphs synchronized with docs/USER-GUIDE.md.
-const guide = {
-  en: [
-    ["Quick Split","Split one bill or purchase in one form. Enter the amount, choose people and a payer, and decide who shares it. Save and see who owes whom. In Settlement, open More options and choose Convert to session to keep the bill and any repayments in a new multi-expense session. Choose Move to existing session for an open session with the same currency and people. A move requires no unfinished drafts or Quick Split repayments. Review the totals and confirm before moving."],
-    ["New Session","Track multiple expenses for a trip, dinner or event. Name the session, choose people, add expenses as they occur, and settle whenever needed. Use Save & add another to start a blank expense with the previous date and eligible payer. You can change both."],
-    ["How to split","Equally divides between selected people; By amount lets you enter exact individual shares; By item lets you choose who shares each dish or purchase. Use Select all or Clear on each item, and check the running total. Equal shares round upward to the nearest 0.01, with the small surplus credited to the payer. If this reimburses more than the original cost, review the warning or use exact custom amounts."],
-    ["Correct mistakes","Open the three-dot menu beside an expense to edit, duplicate or delete it. Recorded payments stay in the session and balances update. Review a possible duplicate before saving or moving it, then continue only for a separate bill. Use Undo immediately after deleting an expense."],
-    ["People and drafts","On People, tap Add to open the contact form. Reuse saved names or an optional saved group. You can also add someone within the expense. Uncheck a person to exclude them from one bill. Removing someone from the active roster changes future selections. Archived people remain in historical records. Resume drafts from Home. Draft amounts stay out of the totals until you save."],
-    ["Settlement","Open Settle from the session to see who pays whom and the total still to pay. Open More options for individual balances, recorded payments, and manual repayment. Balance details shows what everyone paid and how shares and rounding were applied. Choose Share summary to preview Simple or Detailed text, or use Visual for a screenshot. The share theme and language apply only to the preview. If automatic copying is unavailable, select and copy the preview manually. After the actual transfer, use Mark as paid for the full amount, Record partial payment on a suggested transfer, or Record repayment to choose the people yourself. Confirm any payment that exceeds the amount owed. Neptally does not move money. Undo any payment recorded by mistake. Complete a session once everyone has paid and drafts are finished. Reopen it from History before changing financial records."],
-    ["Settings and backup","Switch light/dark mode and EN/TH. Choose CNY or THB for new sessions. One currency per session; no conversion. Data stays in this browser, not in a shared cloud account. Export a JSON backup regularly. If storage is unavailable, you can keep working temporarily. Export your work as JSON before closing or reloading, since those changes have not been saved. Restore replaces the current data after confirmation; keep a backup first. Clearing browser data or changing devices can lose access to records. A backup contains personal data; share carefully. The loaded app can work without a network, but opening it offline is not guaranteed in V1."],
-  ],
-  th: [
-    ["หารบิล (Quick Split)","แบ่งค่าใช้จ่ายสำหรับบิลหรือการซื้อหนึ่งครั้งในหน้าเดียว ระบุยอดเงิน เลือกผู้ร่วมรายการ ผู้จ่าย และคนที่ร่วมแบ่ง บันทึกเพื่อดูว่าใครต้องจ่ายให้ใคร จากหน้าสรุปยอด เปิดตัวเลือกอื่น ๆ แล้วเลือกเปลี่ยนเป็นกลุ่มเพื่อเก็บบิลและรายการชำระเดิมแล้วเพิ่มค่าใช้จ่ายได้ หรือเลือกย้ายไปยังกลุ่มที่มีอยู่ เมื่อกลุ่มเปิดอยู่และใช้สกุลเงินกับรายชื่อชุดเดียวกัน การย้ายต้องไม่มีฉบับร่างค้างหรือรายการชำระในบิล ตรวจสอบยอดก่อนยืนยัน"],
-    ["สร้างกลุ่มค่าใช้จ่าย (New Session)","ใช้บันทึกค่าใช้จ่ายหลายรายการ เช่น ทริป มื้ออาหาร หรือกิจกรรม ตั้งชื่อกลุ่ม เลือกผู้ร่วมรายการ แล้วเพิ่มค่าใช้จ่ายได้เรื่อย ๆ กดบันทึกและเพิ่มรายการต่อเพื่อเริ่มรายการใหม่ โดยใช้วันที่เดิมและผู้จ่ายเดิมที่ยังอยู่ในกลุ่ม แก้ไขได้ทั้งสองช่อง"],
-    ["วิธีแบ่ง","แบ่งเท่ากันระหว่างคนที่เลือก / กำหนดยอดของแต่ละคนเอง / แยกตามรายการอาหารหรือสินค้า ใช้เลือกทั้งหมดหรือล้างการเลือกในแต่ละรายการ และตรวจสอบยอดรวมรายการ การแบ่งเท่ากันจะปัดขึ้นถึงหน่วย 0.01 และให้ส่วนต่างแก่ผู้ที่จ่ายก่อน หากยอดรับคืนสูงกว่าค่าใช้จ่ายจริง ให้ตรวจสอบคำเตือนหรือกำหนดยอดเอง"],
-    ["แก้ไขข้อผิดพลาด","เปิดเมนูสามจุดข้างค่าใช้จ่ายเพื่อแก้ไข ทำสำเนา หรือลบ ระบบจะคำนวณยอดค้างใหม่โดยเก็บรายการชำระเดิมไว้ หากพบค่าใช้จ่ายที่อาจซ้ำ ให้ตรวจสอบก่อนบันทึกหรือย้ายและยืนยันเฉพาะบิลคนละใบ กดเลิกทำได้ทันทีหลังลบค่าใช้จ่าย"],
-    ["รายชื่อและฉบับร่าง","ในหน้ารายชื่อ กดเพิ่มเพื่อเปิดฟอร์มเพิ่มรายชื่อ เลือกชื่อหรือกลุ่มรายชื่อที่เคยบันทึก หรือเพิ่มคนใหม่ในหน้าค่าใช้จ่าย ยกเลิกการเลือกคนที่ไม่ร่วมบิลนั้น การนำคนออกจากกลุ่มมีผลต่อค่าใช้จ่ายใหม่ ไม่กระทบรายการเดิม รายชื่อที่ซ่อนยังอยู่ในประวัติการเงิน กลับหน้าหลักเพื่อทำฉบับร่างต่อได้ ฉบับร่างจะยังไม่รวมในยอดจนกว่าจะบันทึก"],
-    ["สรุปยอดชำระ","เปิดสรุปยอดชำระจากหน้ากลุ่มเพื่อดูว่าใครต้องโอนให้ใครและยอดค้างรวม เปิดตัวเลือกอื่น ๆ เพื่อดูยอดของแต่ละคน รายการชำระที่บันทึก หรือบันทึกการชำระเอง เปิดรายละเอียดของยอดเพื่อดูยอดที่จ่าย ส่วนแบ่ง และส่วนต่างจากการปัดเศษ เลือกแชร์สรุปเพื่อดูตัวอย่างแบบย่อหรือแบบละเอียด หรือเลือกแบบภาพเพื่อจับภาพหน้าจอ ธีมและภาษาสำหรับแชร์มีผลกับตัวอย่างเท่านั้น หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความตัวอย่างแล้วคัดลอกเอง หลังโอนเงินจริงแล้ว ให้กดบันทึกว่าชำระแล้วสำหรับยอดเต็ม หรือเลือกบันทึกการชำระบางส่วนจากรายการโอนที่แนะนำ หากต้องการเลือกผู้โอนและผู้รับเอง ให้กดบันทึกการชำระ ยืนยันอีกครั้งเมื่อยอดสูงกว่ายอดค้าง เว็บไซต์ไม่ได้โอนเงินให้ ยกเลิกรายการชำระที่บันทึกผิดได้ ปิดกลุ่มเมื่อชำระครบและไม่มีฉบับร่าง หากต้องการแก้ไขข้อมูลการเงิน ให้เปิดกลุ่มอีกครั้งจากหน้าประวัติ"],
-    ["การตั้งค่าและสำรองข้อมูล","สลับธีมสว่าง/มืดและภาษา EN/TH เลือก CNY หรือ THB สำหรับรายการใหม่ แต่ละกลุ่มใช้สกุลเงินเดียว ไม่มีการแปลงสกุลเงิน ข้อมูลอยู่ในเบราว์เซอร์นี้ ไม่ได้ซิงก์ผ่านคลาวด์ ควรส่งออกไฟล์ JSON สำรองเป็นระยะ หากใช้พื้นที่จัดเก็บไม่ได้ คุณยังทำงานต่อได้ชั่วคราว ให้ส่งออกเป็น JSON ก่อนปิดหรือโหลดหน้าใหม่ เพราะการเปลี่ยนแปลงยังไม่ได้บันทึก การกู้คืนจะแทนที่ข้อมูลปัจจุบันหลังยืนยัน ควรสำรองก่อน การล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องอาจทำให้เข้าถึงข้อมูลเดิมไม่ได้ ไฟล์สำรองมีข้อมูลส่วนตัว ควรระวังการส่งต่อ เมื่อเปิดเว็บไซต์ไว้แล้วสามารถใช้งานโดยไม่มีอินเทอร์เน็ตได้ แต่ยังไม่รับประกันว่าจะเปิดใหม่แบบออฟไลน์ได้ใน V1"],
-  ],
+// Task-based help content; all examples use whole baht amounts.
+const help = {
+  en: {
+    title: 'Help Center', intro: 'New to Neptally?', faq: 'Frequently asked questions', details: 'More details',
+    topics: [
+      { title: 'Quick Split', icon: 'zap', steps: ['Enter the amount and description.', 'Select the people sharing and who paid.', 'Save and view Settlement.'], action: 'Start splitting', detail: 'Drafts stay out of totals until saved. From Settlement you can convert a bill to a session. Moving requires an open session with matching currency and active people, no drafts on either record, and no repayments on the bill.' },
+      { title: 'New Session', icon: 'folder-plus', steps: ['Name the group and select people.', 'Add expenses as they occur.', 'View Settlement when needed.'], action: 'Create a group', detail: 'Resume drafts from Home. Use the expense menu to edit, duplicate or delete. Adding or removing participants affects future selections; historical shares remain intact.' },
+      { title: 'Split methods', icon: 'users', steps: ['Equally: divide among selected people.', 'By amount: enter each exact share.', 'By item: select who shares each item.'], examples: ['Equally · ฿600: A = 200, B = 200, C = 200', 'By amount · ฿600: A = 100, B = 200, C = 300', 'By item · ฿600: Pizza 300 (A, B, C); Steak 200 (A); Drinks 100 (B, C).', 'A = 300, B = 150, C = 150'], detail: 'Equal shares round upward to 0.01; the payer receives the difference. If reimbursements exceed the bill, review the warning or use exact amounts.' },
+      { title: 'Settlement', icon: 'receipt', steps: ['Review who owes whom.', 'Make the actual payment separately.', 'Record a full or partial repayment.', 'Undo payments recorded incorrectly.'], detail: 'Neptally does not transfer money. An overpayment requires confirmation and may reverse a balance. Reopen a completed session before changing financial records.' },
+      { title: 'Share summary', icon: 'arrow-up-right', steps: ['Open Share summary.', 'Choose Simple, Detailed or Visual.', 'Choose the share theme and language.', 'Copy text or take a screenshot.'], detail: 'If copying fails, select and copy the preview manually. Share preferences apply only to the preview.' },
+      { title: 'Data & Backup', icon: 'download', steps: ['Download a JSON backup from Settings.', 'Store the file safely.', 'Restore it when changing devices.'], action: 'Open Settings', detail: 'Data stays in this browser and does not sync automatically. Backups contain private data; restoration replaces existing data after confirmation. Clearing browser data can erase records. The loaded app works offline, but opening it offline is not guaranteed. If storage fails, export temporary work before closing or reloading.' },
+    ],
+    faqs: [
+      ['How are Quick Split and New Session different?', 'Quick Split is for one bill. New Session keeps multiple bills together.'],
+      ['Why is the split slightly higher?', 'Equal shares round up to 0.01. The payer receives the difference.'],
+      ['What if I paid back only part?', 'Record the actual partial payment. The outstanding balance updates.'],
+      ['Will my data be lost when I change devices?', 'Export a backup on the original device and restore it on the new one. Records do not sync automatically.'],
+      ['Can I correct a mistake?', 'Use the expense menu to edit or delete. Undo incorrectly recorded repayments.'],
+    ],
+  },
+  th: {
+    title: 'ศูนย์ช่วยเหลือ', intro: 'เพิ่งเริ่มใช้ Neptally?', faq: 'คำถามที่พบบ่อย', details: 'รายละเอียดเพิ่มเติม',
+    topics: [
+      { title: 'หารบิล', icon: 'zap', steps: ['ระบุยอดเงินและรายละเอียด', 'เลือกคนที่ร่วมหารและผู้จ่าย', 'บันทึกแล้วดูสรุปยอด'], action: 'เริ่มหารบิล', detail: 'แบบร่างจะไม่รวมในยอดจนกว่าจะบันทึก เปลี่ยนบิลเป็นกลุ่มได้จากหน้าสรุปยอด หากย้ายบิล กลุ่มปลายทางต้องเปิดอยู่ ใช้สกุลเงินและรายชื่อที่ยังอยู่ตรงกัน ทั้งสองรายการต้องไม่มีแบบร่าง และบิลต้องไม่มีรายการชำระ' },
+      { title: 'สร้างกลุ่ม', icon: 'folder-plus', steps: ['ตั้งชื่อกลุ่มและเลือกผู้ร่วมรายการ', 'เพิ่มค่าใช้จ่ายเมื่อมีรายการใหม่', 'ดูสรุปยอดเมื่อต้องการ'], action: 'สร้างกลุ่ม', detail: 'กลับมาทำแบบร่างต่อได้จากหน้าหลัก ใช้เมนูค่าใช้จ่ายเพื่อแก้ไข ทำสำเนา หรือลบ การเพิ่มหรือนำคนออกมีผลต่อรายการใหม่ ส่วนแบ่งเดิมยังคงอยู่' },
+      { title: 'วิธีหาร', icon: 'users', steps: ['แบ่งเท่ากันระหว่างคนที่เลือก', 'กำหนดยอดของแต่ละคนเอง', 'แยกตามรายการและเลือกคนที่ร่วมหาร'], examples: ['แบ่งเท่ากัน · ฿600: A = 200, B = 200, C = 200', 'กำหนดยอดเอง · ฿600: A = 100, B = 200, C = 300', 'แยกตามรายการ · ฿600: พิซซ่า 300 (A, B, C); สเต๊ก 200 (A); เครื่องดื่ม 100 (B, C)', 'A = 300, B = 150, C = 150'], detail: 'ส่วนแบ่งเท่ากันปัดขึ้นถึง 0.01 และให้ส่วนต่างแก่ผู้จ่าย หากยอดรับคืนเกินค่าบิล ให้ตรวจสอบคำเตือนหรือกำหนดยอดเอง' },
+      { title: 'สรุปยอด', icon: 'receipt', steps: ['ตรวจสอบว่าใครต้องจ่ายให้ใคร', 'โอนเงินจริงแยกต่างหาก', 'บันทึกการจ่ายคืนเต็มจำนวนหรือบางส่วน', 'เลิกทำรายการชำระที่บันทึกผิด'], detail: 'Neptally ไม่ได้โอนเงินให้ การชำระเกินต้องยืนยันและอาจทำให้ยอดกลับด้าน เปิดกลุ่มที่ปิดแล้วอีกครั้งก่อนแก้ไขข้อมูลการเงิน' },
+      { title: 'แชร์ยอด', icon: 'arrow-up-right', steps: ['เปิดแชร์สรุป', 'เลือกแบบย่อ แบบละเอียด หรือแบบภาพ', 'เลือกธีมและภาษาสำหรับแชร์', 'คัดลอกข้อความหรือจับภาพหน้าจอ'], detail: 'หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความแล้วคัดลอกเอง ธีมและภาษานี้มีผลเฉพาะตัวอย่าง' },
+      { title: 'สำรองข้อมูล', icon: 'download', steps: ['ดาวน์โหลดไฟล์สำรอง JSON จากตั้งค่า', 'เก็บไฟล์ไว้ในที่ปลอดภัย', 'กู้คืนไฟล์เมื่อเปลี่ยนเครื่อง'], action: 'ไปที่ตั้งค่า', detail: 'ข้อมูลอยู่ในเบราว์เซอร์นี้และไม่ซิงก์อัตโนมัติ ไฟล์สำรองมีข้อมูลส่วนตัว การกู้คืนจะแทนที่ข้อมูลปัจจุบันหลังยืนยัน การล้างข้อมูลเบราว์เซอร์อาจลบข้อมูล เมื่อเปิดเว็บแล้วใช้งานออฟไลน์ได้ แต่ไม่รับประกันว่าจะเปิดใหม่ออฟไลน์ได้ หากพื้นที่จัดเก็บมีปัญหา ให้ส่งออกงานชั่วคราวก่อนปิดหรือโหลดใหม่' },
+    ],
+    faqs: [
+      ['หารบิลกับสร้างกลุ่มต่างกันยังไง?', 'หารบิลใช้กับบิลเดียว สร้างกลุ่มใช้เก็บหลายบิลด้วยกัน'],
+      ['ทำไมยอดหารถึงเกินมานิดหน่อย?', 'ส่วนแบ่งเท่ากันปัดขึ้นถึง 0.01 และผู้จ่ายได้รับส่วนต่าง'],
+      ['จ่ายคืนไปบางส่วนแล้ว ทำยังไง?', 'บันทึกยอดที่จ่ายคืนจริง ยอดค้างจะปรับตาม'],
+      ['เปลี่ยนเครื่องแล้วข้อมูลจะหายไหม?', 'ส่งออกไฟล์สำรองจากเครื่องเดิม แล้วกู้คืนในเครื่องใหม่ ข้อมูลไม่ซิงก์อัตโนมัติ'],
+      ['ถ้าบันทึกผิด แก้ไขได้ไหม?', 'ใช้เมนูค่าใช้จ่ายเพื่อแก้ไขหรือลบ และเลิกทำรายการชำระที่บันทึกผิด'],
+    ],
+  },
 };
-return { t, formatMinor, currencySymbol, formatMoney, localToday, formatDate, guide };
+return { t, formatMinor, currencySymbol, formatMoney, localToday, formatDate, help };
 })();
 
 // calculations.js
@@ -2127,13 +2149,13 @@ return { dismissSuggestions, autocomplete, openSetup, renderSetup, renderRoster,
 
 // app.js
 modules.app = (() => {
-const { t, formatMinor, formatMoney, formatDate, localToday, guide } = modules.language;
+const { t, formatMinor, formatMoney, formatDate, localToday, help } = modules.language;
 const { parseMinor, deriveLedger, suggestTransfers } = modules.calculations;
 const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } = modules.storage;
 const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
   findDuplicateExpense, confirmDuplicate, dismissSuggestions } = modules.expenses;
 
-const VERSION = '0.4.9';
+const VERSION = '0.4.10';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -2250,7 +2272,7 @@ function overflow(id, items, testid) {
     button(labelled(item.icon, item.label), () => {
       close(true);
       item.run();
-    }, { class: item.danger ? 'danger' : '' })));
+    }, { class: item.danger ? 'danger' : '', disabled: item.disabled })));
   // Preserve focus until activation, including WebKit mouse events synthesized from touch.
   const keepFocus = event => {
     if (event.button === 0 && event.target.closest('button')) event.preventDefault();
@@ -2274,7 +2296,7 @@ function overflow(id, items, testid) {
     if (content.getBoundingClientRect().bottom > window.innerHeight - nav.offsetHeight) {
       content.classList.add('above');
     }
-    content.querySelector('button')?.focus({ preventScroll: true });
+    content.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
   }
   element.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !content.hidden) {
@@ -2310,7 +2332,7 @@ function navigate(route, replace = false, expenseDefaults = null) {
   window.scrollTo(0, 0);
 }
 
-function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, hideCancel = false, fallbackFocus, stacked = false }) {
+function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, hideCancel = false, fallbackFocus, stacked = false, danger = false }) {
   if (modal.open) modal.close();
   const trigger = document.activeElement;
   const problem = node('p', { id: 'dialog-problem', class: 'notice', role: 'alert' });
@@ -2318,7 +2340,7 @@ function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, 
   const cancel = button(key(hideCancel ? 'close' : 'cancel'), () => modal.close(), { class: stacked ? 'button-quiet' : '' });
   const initialFocus = stacked ? extra : cancel;
   initialFocus.autofocus = true;
-  const confirm = submit ? node('button', { class: stacked ? '' : 'primary', type: 'submit' }, confirmLabel) : null;
+  const confirm = submit ? node('button', { class: danger ? 'danger' : stacked ? '' : 'primary', type: 'submit' }, confirmLabel) : null;
   const buttons = actions(...(stacked ? [extra, confirm, cancel] : [extra, cancel, confirm]));
   if (stacked) buttons.classList.add('dialog-stacked');
   else if (confirm && !extra) buttons.classList.add('dialog-pair');
@@ -2493,8 +2515,9 @@ function headerShortcuts() {
     if (!saveSetting(doc => { doc.preferences.theme = doc.preferences.theme === 'dark' ? 'light' : 'dark'; }, null, { redraw: false })) return;
     document.documentElement.dataset.theme = model.preferences.theme;
     theme.replaceChildren(themeIcon());
-    const setting = document.getElementById('setting-theme');
-    if (setting) setting.value = model.preferences.theme;
+    document.querySelectorAll('[data-preference="theme"] button').forEach(control => {
+      control.setAttribute('aria-pressed', String(control.dataset.value === model.preferences.theme));
+    });
   }, { id: 'theme-toggle', class: 'button-quiet icon-button', 'aria-label': key('theme'), title: key('theme') });
   const lang = button(model.preferences.language.toUpperCase(), switchLanguage,
     { id: 'language-toggle', class: 'button-quiet icon-button', 'aria-label': key('language'), title: key('language') });
@@ -2547,6 +2570,7 @@ function home() {
   const sessions = model.sessions.filter(session => session.status === 'open');
   const people = model.people.filter(person => person.id !== model.preferences.selfPersonId && !person.archived);
   return node('div', { class: 'stack home-view' }, hero,
+    !model.sessions.length && !model.drafts.setup && !model.drafts.quick && !Object.keys(model.drafts.bySessionId).length ? link(help[model.preferences.language].intro, 'help') : null,
     node('div', { class: 'start-cards' }, card('quick', 'quickHint', 'zap', 'quick'),
       card('newSession', 'sessionHint', 'folder-plus', 'session')),
     drafts.length ? node('section', { class: 'stack' }, heading(key('drafts'), 2), list(drafts, 'draft-cards')) : null,
@@ -2572,10 +2596,19 @@ function sessionLinks(sessions) {
       const owed = ledger.people.some(person => person.netMinor !== 0);
       const status = session.status === 'completed' ? 'completed' : owed ? 'unsettled' : session.expenses.length ? 'settled' : 'active';
       const meta = renderRoute === 'history' ? `${dateText(session.eventDate)} · ${sessionMeta(session)}` : sessionMeta(session);
-      return link([icon(session.kind === 'quick' ? 'receipt' : 'folder'),
+      const row = link([icon(session.kind === 'quick' ? 'receipt' : 'folder'),
         node('span', { class: 'session-row-name' }, node('strong', {}, sessionName(session)), node('small', {}, meta)),
         node('span', { class: 'session-row-balance' }, money(ledger.totalMinor, session.currency), node('small', {}, key(status))),
         icon('chevron-right')], `${session.kind === 'quick' ? 'settle' : 'session'}/${encoded(session.id)}`, 'session-row');
+      if (renderRoute !== 'history') return row;
+      const quick = session.kind === 'quick';
+      const locked = session.status !== 'open';
+      const menu = overflow('history-actions-' + encoded(session.id), [
+        { label: key(quick ? 'editBill' : 'editGroup'), icon: 'pencil', disabled: quick && (locked || !session.expenses.length),
+          run: () => quick ? openExpense(ui, session.id, 'edit', session.expenses[0].id) : editSession(session) },
+        { label: key(quick ? 'deleteBill' : 'deleteGroup'), icon: 'trash', danger: true, disabled: locked, run: () => deleteSession(session) },
+      ]);
+      return node('div', { class: 'history-card' }, row, menu);
     });
 }
 
@@ -2686,14 +2719,22 @@ function settingsPage() {
   const group = (title, ...rows) => node('section', { class: 'settings-group' },
     heading(title, 2), node('div', { class: 'settings-card' }, rows));
   const preference = (label, symbol, property, options, success) => {
-    const control = select(prefs[property], options, { id: 'setting-' + property, onchange: event => {
-      const value = event.target.value;
-      saveSetting(doc => { doc.preferences[property] = value; }, success);
-      document.getElementById('setting-' + property)?.focus();
-    } });
-    const row = field(labelled(symbol, key(label)), control);
-    row.classList.add('settings-row');
-    return row;
+    const caption = node('span', { class: 'preference-label' }, labelled(symbol, key(label)));
+    const group = node('div', { class: 'segments', role: 'group', 'aria-label': key(label), dataset: { preference: property } });
+    const controls = options.map(([value, text]) => button(text, () => {
+      if (value === model.preferences[property]) return;
+      if (!saveSetting(doc => { doc.preferences[property] = value; }, success)) return;
+      document.querySelector('[data-preference="' + property + '"] button[data-value="' + value + '"]')?.focus();
+    }, { 'aria-pressed': String(prefs[property] === value), dataset: { value } }));
+    group.append(...controls);
+    group.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const position = controls.indexOf(document.activeElement);
+      if (position < 0) return;
+      controls[(position + (event.key === 'ArrowRight' ? 1 : controls.length - 1)) % controls.length].click();
+    });
+    return node('div', { class: 'settings-row preference-row' }, caption, group);
   };
   const disclosure = (label, symbol, content) => node('details', {},
     node('summary', { class: 'settings-row' }, labelled(symbol, key(label)), icon('chevron-down')),
@@ -2739,16 +2780,34 @@ function settingsPage() {
       button(key('edit'), editProfile, { id: 'edit-profile', class: 'button-quiet' }))),
     group(key('preferences'),
       preference('appearance', 'moon', 'theme', [['light', key('light')], ['dark', key('dark')]]),
-      preference('language', 'sliders-horizontal', 'language', [['en', 'English'], ['th', 'ไทย']]),
+      preference('language', 'sliders-horizontal', 'language', [['en', 'EN'], ['th', 'ไทย']]),
       preference('defaultCurrency', 'receipt', 'defaultCurrency', [['CNY', '¥ CNY'], ['THB', '฿ THB']], 'currencySaved')),
     group(key('dataBackup'), button(labelled('download', key('exportBackup')), () => {
       try { exportCurrent(); toast(key('backupStarted'), 'info'); }
       catch { toast(key('exportFailed'), true); }
     }, { class: 'button-quiet settings-row' }), restoreAction,
     disclosure('privacyStorage', 'info', node('p', {}, key('privacy')))),
-    group(key('support'), disclosure('guide', 'info', node('div', { class: 'stack guide-body' },
-      guide[prefs.language].map(([title, body]) => node('section', {}, heading(title, 3), node('p', {}, body))))),
+    group(key('support'), link(labelled('info', help[prefs.language].title), 'help', 'settings-row'),
     node('div', { class: 'settings-row' }, node('span', {}, labelled('info', key('version'))), node('span', { class: 'muted' }, VERSION))));
+}
+
+function helpPage(index) {
+  const content = help[model.preferences.language];
+  const topic = Number.isInteger(index) ? content.topics[index] : null;
+  if (!topic) return node('div', { class: 'stack' },
+    heading(content.title),
+    node('div', { class: 'help-topics' }, content.topics.map((item, i) =>
+      link([icon(item.icon), node('span', {}, item.title), icon('chevron-right')], 'help/' + i, 'help-topic'))),
+    node('section', { class: 'stack help-faq' }, heading(content.faq, 2), content.faqs.map(([question, answer]) =>
+      node('details', {}, node('summary', {}, question), node('p', {}, answer)))));
+  return node('div', { class: 'stack' }, heading(topic.title),
+    node('ol', { class: 'help-steps' }, topic.steps.map(step => node('li', {}, step))),
+    topic.examples ? node('div', { class: 'help-example' }, topic.examples.map(example => node('p', {}, example))) : null,
+    node('details', { class: 'help-detail' }, node('summary', {}, content.details), node('p', {}, topic.detail)),
+    topic.action ? button(topic.action, () => {
+      if (index === 5) navigate('settings');
+      else openSetup(ui, index === 0 ? 'quick' : 'session');
+    }, { class: 'button' }) : null);
 }
 
 function startExpense(session) {
@@ -2778,7 +2837,15 @@ function editSession(session) {
 }
 
 function deleteSession(session) {
-  dialog({ title: key('deleteSession'), content: node('p', {}, key('deleteSessionBody')),
+  const ledger = deriveLedger(session);
+  const outstanding = suggestTransfers(ledger).reduce((sum, transfer) => sum + transfer.amountMinor, 0);
+  const drafts = Object.hasOwn(model.drafts.bySessionId, session.id) ? 1 : 0;
+  dialog({ title: key(session.kind === 'quick' ? 'deleteBillQuestion' : 'deleteGroupQuestion'),
+    content: [node('p', {}, node('strong', {}, sessionName(session))),
+      node('p', {}, key('totalSpent') + ': ', money(ledger.totalMinor, session.currency)),
+      outstanding ? node('p', {}, key('outstandingTotal') + ': ', money(outstanding, session.currency)) : null,
+      node('p', {}, key('deleteRecordDetails', { expenses: session.expenses.length, payments: session.payments.length, drafts })),
+      node('p', {}, key('deleteRecordConsequence'))], confirmLabel: key(session.kind === 'quick' ? 'deleteBill' : 'deleteGroup'), danger: true,
     submit: () => {
       const deleted = change(doc => {
         if (doc.sessions.find(item => item.id === session.id)?.status !== 'open') return false;
@@ -3151,7 +3218,7 @@ function shareSummary(session, ledger, transfers, outstanding) {
   const { currency } = session;
   const format = select('simple', [['simple', key('summarySimple')], ['detailed', key('summaryDetailed')], ['visual', key('summaryVisual')]]);
   const theme = select(model.preferences.theme, [['light', key('light')], ['dark', key('dark')]]);
-  const language = select(model.preferences.language, [['en', 'English'], ['th', 'ไทย']]);
+  const language = select(model.preferences.language, [['en', 'EN'], ['th', 'ไทย']]);
   const shareKey = (name, values) => t(language.value, name, values);
   const shareName = id => displayPersonName(id, language.value);
   const shareDate = date => formatDate(date, language.value);
@@ -3260,7 +3327,12 @@ function render(focus = false, view = null) {
       if (route === 'people') page = peoplePage(view);
       else if (route === 'history') page = historyPage();
       else if (route === 'settings') page = settingsPage();
-      else if (route === 'setup') {
+      else if (route === 'help') {
+        const index = value !== undefined && /^[0-5]$/.test(value) ? Number(value) : null;
+        page = helpPage(index);
+        contextual = true;
+        destination = index === null ? (history.state?.neptallyOrigin === 'settings' ? 'settings' : 'home') : 'help';
+      } else if (route === 'setup') {
         page = renderSetup(ui, id === 'quick' ? 'quick' : 'session', view);
         contextual = true;
       } else if (session && ['session', 'settle', 'expense'].includes(route)) {

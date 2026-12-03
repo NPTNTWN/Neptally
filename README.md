@@ -1,7 +1,7 @@
 # Neptally — Development package
 Shared expenses, simplified. A project by NPTNTWN.
 
-**Status** — Development build 0.4.8. Release requires real-device acceptance and separate owner approval.
+**Status** — Development build 0.4.10. Release requires real-device acceptance and separate owner approval.
 
 ## Start here
 1. Read docs/SPEC.md — approved V1 scope and product decisions.
@@ -15,7 +15,7 @@ Shared expenses, simplified. A project by NPTNTWN.
 - Storage uses schema V2, full backup replacement and best-effort multi-tab conflict detection. When storage is unavailable, temporary work can be exported as JSON. Expenses are capped at 1,000,000 CNY/THB with checked safe-integer arithmetic throughout.
 
 ## Documents
-AGENTS.md — ongoing AI rules; docs/MAINTENANCE.md — file map and reusable change prompt; docs/USER-GUIDE.md — bilingual in-app help draft; CHANGELOG.md — project/version log; CODEX-START.md — staged initial prompt. Update documentation as code evolves.
+AGENTS.md — ongoing AI rules; docs/MAINTENANCE.md — file map and reusable change prompt; docs/USER-GUIDE.md — bilingual task-based Help Center; CHANGELOG.md — project/version log; CODEX-START.md — staged initial prompt. Update documentation as code evolves.
 
 ## Run locally
 

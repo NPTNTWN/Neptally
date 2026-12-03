@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.10 — Help and everyday usability
+
+- Added a bilingual task-based Help Center, optional empty-home introduction and guarded shortcuts.
+- Added History management menus and contextual deletion summaries.
+- Replaced Settings preference dropdowns with accessible segmented controls.
+
 ## 0.4.9 — Natural Thai & microcopy
 
 - Refined Thai interface wording and context-specific labels while preserving English and both guides.

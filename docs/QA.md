@@ -72,3 +72,9 @@ Owner acceptance on the actual phone, iPad and laptop is the remaining release g
 `node --test tests/*.test.js tests/direct-launch.browser.js` passed 38 unit tests and two direct-launch workflows in installed Chrome on Windows. Tests used synthetic data and covered V1 migration and V2 restore, Quick Split drafts and atomic save, equal/custom/itemized calculations, repeat entry, partial repayment, Simple and Detailed previews, and clipboard success and rejection. `node tests/build-direct-launch.js --check` passed.
 
 The targeted hosted browser runner was stopped after it produced no results. The hosted three-engine matrix, release score and owner device acceptance are pending for 0.4.6. Keep a V1 snapshot if a downgrade to v0.4.5 may be needed, since that build cannot open or restore V2 data.
+
+## Local evidence for 0.4.10
+
+Batch A and B checks used synthetic records. The financial and storage unit suite passed 38 tests. Targeted Chromium runs passed 10 Help, History, Settings and currency checks and 15 Help, History, Settings and recovery checks. Eight targeted WebKit checks passed, followed by two checks of the final deletion and edit changes. The generated bundle consistency check and `git diff --check` passed. These results do not constitute full release qualification.
+
+Firefox is unverified: Playwright failed to create a page before the application loaded. Physical-device acceptance remains pending. The optional Home help link may reappear after all retained activity is deleted; the owner accepted this limitation. A bounded run using an existing local server exited normally after managed-server runs did not exit promptly; the underlying cleanup issue remains unconfirmed.
