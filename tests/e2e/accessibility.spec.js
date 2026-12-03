@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import {
   action, appPath, backToSession, createSession, dialog, enterExpense, field, navigate, openSettlement,
-  quickSplit, startSetup, test, testRow,
+  openMoreOptions, quickSplit, startSetup, test, testRow,
 } from './support.js'
 
 test.describe('mobile suggestion selection', () => {
@@ -50,7 +50,9 @@ test.describe('mobile suggestion selection', () => {
     await expect(card).toBeVisible()
     await action(main, 'New Session').tap()
     await tapSuggestion(field(main, 'Session name'), 'Garden', 'Garden group')
-    await tapSuggestion(field(main, 'New person'), 'Arden', 'Arden Longname', '')
+    await tapSuggestion(field(main, 'New person'), 'Arden', 'Arden Longname')
+    await expect(main.getByRole('checkbox', { name: 'Arden Longname', exact: true })).not.toBeChecked()
+    await action(main, 'Add person').tap()
     await expect(main.getByRole('checkbox', { name: 'Arden Longname', exact: true })).toBeChecked()
   })
 })
@@ -100,6 +102,7 @@ test.describe('mobile touch emulation', () => {
     await openSettlement(main)
     await expect(page.getByTestId('outstanding-total')).toContainText('฿10.00')
 
+    await openMoreOptions(main)
     const trigger = action(main, 'Record repayment')
     await trigger.tap()
     const modal = dialog(page)

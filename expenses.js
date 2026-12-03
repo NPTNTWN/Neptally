@@ -10,6 +10,11 @@ const currentDraft = (doc, id) => Object.hasOwn(doc.drafts.bySessionId, id) ? do
 const now = () => new Date().toISOString();
 
 let suggestionId = 0;
+let closeActiveSuggestions = null;
+
+export function dismissSuggestions() {
+  closeActiveSuggestions?.();
+}
 
 function matches(query, entries) {
   const normalized = query.trim().toLowerCase();
@@ -17,7 +22,7 @@ function matches(query, entries) {
   const byName = new Map();
   for (const entry of entries) {
     const name = entry.text.trim().toLowerCase();
-    if (!name.includes(normalized)) continue;
+    if (name === normalized || !name.includes(normalized)) continue;
     const previous = byName.get(name);
     const latest = previous && previous.usedAt > entry.usedAt ? previous : entry;
     byName.set(name, { ...latest, count: (previous?.count ?? 0) + 1 });
@@ -26,9 +31,12 @@ function matches(query, entries) {
     || b.count - a.count || a.text.localeCompare(b.text)).slice(0, 4);
 }
 
-export function autocomplete(ui, control, label, entries, onPick, floating = false) {
+export function autocomplete(ui, control, label, entries, recentLabel, onPick) {
   const id = `suggestions-${++suggestionId}`;
-  const list = ui.node('ul', { class: 'list', id, role: 'listbox', 'aria-label': ui.t('suggestions'), hidden: true });
+  const caption = ui.node('p', { class: 'suggestions-label', id: `${id}-label` }, ui.t(recentLabel));
+  const list = ui.node('ul', { class: 'list', id, role: 'listbox', 'aria-labelledby': caption.id });
+  const popup = ui.node('div', { class: 'suggestions-popup', hidden: true }, caption, list);
+  const wrapper = ui.node('div', { class: 'autocomplete' }, ui.field(label, control), popup);
   control.setAttribute('role', 'combobox');
   control.setAttribute('aria-autocomplete', 'list');
   control.setAttribute('aria-controls', id);
@@ -38,14 +46,17 @@ export function autocomplete(ui, control, label, entries, onPick, floating = fal
   let results = [];
   let marked = -1;
   let picking = false;
-  let touch = null;
+  let gesture = null;
   let composing = false;
-  let ignoreClick = false;
+  let canceled = false;
+  let popupEvents;
   function close() {
+    if (closeActiveSuggestions === close) closeActiveSuggestions = null;
+    popupEvents?.abort();
     results = [];
     marked = -1;
-    touch = null;
-    list.hidden = true;
+    gesture = null;
+    popup.hidden = true;
     list.replaceChildren();
     control.setAttribute('aria-expanded', 'false');
     control.removeAttribute('aria-activedescendant');
@@ -61,54 +72,92 @@ export function autocomplete(ui, control, label, entries, onPick, floating = fal
       picking = false;
     }
   }
+  function positionPopup() {
+    const anchor = control.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    let top = viewport?.offsetTop ?? 0;
+    let bottom = top + (viewport?.height ?? window.innerHeight);
+    const dialog = control.closest('dialog');
+    if (dialog) {
+      const bounds = dialog.getBoundingClientRect();
+      top = Math.max(top, bounds.top);
+      bottom = Math.min(bottom, bounds.bottom);
+    } else {
+      for (const header of document.querySelectorAll('.top, .context-header')) {
+        if (getComputedStyle(header).position === 'sticky') top = Math.max(top, header.getBoundingClientRect().bottom);
+      }
+      for (const bar of document.querySelectorAll('.nav, .expense-save-actions')) {
+        if (bar.getClientRects().length && getComputedStyle(bar).position === 'fixed') {
+          bottom = Math.min(bottom, bar.getBoundingClientRect().top);
+        }
+      }
+    }
+    const above = anchor.top - top - 8;
+    const below = bottom - anchor.bottom - 8;
+    const openAbove = below < Math.min(220, caption.offsetHeight + list.scrollHeight) && above > below;
+    popup.classList.toggle('above', openAbove);
+    popup.style.setProperty('--suggestion-space', `${Math.max(64, openAbove ? above : below)}px`);
+  }
+
   function refresh(event) {
     if (picking || composing || event.isComposing) return;
     close();
     results = matches(control.value, entries());
     if (!results.length) return;
+    dismissSuggestions();
     list.replaceChildren(...results.map((entry, index) => ui.node('li', {
       class: 'suggestion', role: 'option', id: `${id}-${index}`, 'aria-selected': 'false',
       onpointerdown: event => {
         if (event.button !== 0) return;
-        ignoreClick = false;
+        canceled = false;
+        gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
         event.preventDefault();
-        if (event.pointerType !== 'mouse') touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
       },
       onpointerup: event => {
-        if (touch?.id !== event.pointerId) return;
-        const tapped = Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 10;
-        touch = null;
-        ignoreClick = !tapped;
-        if (tapped) pick(entry);
-        else if (document.activeElement !== control) close();
+        if (gesture?.id === event.pointerId) canceled = Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 10;
       },
-      onpointercancel: () => { touch = null; ignoreClick = true; if (document.activeElement !== control) close(); },
-      onclick: event => { if (!ignoreClick || event.detail === 0) pick(entry); },
-    }, entry.label ?? entry.text)));
-    list.hidden = false;
+      onpointercancel: () => { gesture = null; canceled = true; },
+      onclick: event => {
+        // Keep the target attached until the browser delivers its click after a tap.
+        event.preventDefault();
+        event.stopPropagation();
+        gesture = null;
+        if (!canceled || event.detail === 0) pick(entry);
+      },
+    }, ui.icon('rotate-ccw'), ui.node('span', {}, entry.label ?? entry.text))));
+    popup.hidden = false;
     control.setAttribute('aria-expanded', 'true');
-    if (document.documentElement.classList.contains('keyboard-open')) {
-      requestAnimationFrame(() => {
-        if (!list.hidden) list.firstElementChild?.scrollIntoView({ block: 'nearest' });
-      });
-    }
+    closeActiveSuggestions = close;
+    popupEvents = new AbortController();
+    const signal = popupEvents.signal;
+    document.addEventListener('pointerdown', event => { if (!wrapper.contains(event.target)) close(); }, { capture: true, signal });
+    control.closest('dialog')?.addEventListener('close', close, { signal });
+    window.addEventListener('resize', positionPopup, { signal });
+    window.addEventListener('scroll', positionPopup, { capture: true, passive: true, signal });
+    window.visualViewport?.addEventListener('resize', positionPopup, { signal });
+    window.visualViewport?.addEventListener('scroll', positionPopup, { signal });
+    positionPopup();
   }
   control.addEventListener('input', refresh);
   control.addEventListener('focus', refresh);
   control.addEventListener('compositionstart', () => { composing = true; close(); });
   control.addEventListener('compositionend', event => { composing = false; refresh(event); });
-  control.addEventListener('blur', () => {
-    setTimeout(() => { if (!touch && document.activeElement !== control) close(); }, 0);
+  control.addEventListener('blur', event => {
+    if (!gesture && !wrapper.contains(event.relatedTarget)) close();
   });
   control.addEventListener('keydown', event => {
-    if (composing || event.isComposing || event.keyCode === 229) return;
+    if (composing || event.isComposing || event.keyCode === 229) {
+      if (event.key === 'Enter') event.stopImmediatePropagation();
+      return;
+    }
     if (event.key === 'Escape' && results.length) {
       event.preventDefault();
       event.stopPropagation();
       close();
-    } else if (event.key === 'Enter' && results[marked]) {
+    } else if (event.key === 'Enter' && results.length) {
       event.preventDefault();
-      pick(results[marked]);
+      event.stopPropagation();
+      if (results[marked]) pick(results[marked]);
     } else if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
       if (!results.length) refresh(event);
       if (!results.length) return;
@@ -120,15 +169,25 @@ export function autocomplete(ui, control, label, entries, onPick, floating = fal
         option.setAttribute('aria-selected', String(index === marked));
       });
       control.setAttribute('aria-activedescendant', list.children[marked].id);
-      list.children[marked].scrollIntoView({ block: 'nearest' });
+      const option = list.children[marked];
+      const bounds = popup.getBoundingClientRect();
+      const row = option.getBoundingClientRect();
+      if (row.bottom > bounds.bottom) popup.scrollTop += row.bottom - bounds.bottom;
+      else if (row.top < bounds.top) popup.scrollTop -= bounds.top - row.top;
     }
   });
-  return ui.node('div', { class: floating ? 'autocomplete autocomplete-floating' : 'autocomplete' }, ui.field(label, control), list);
+  return wrapper;
 }
 
 function contactEntries(ui, available) {
   return ui.data.people.filter(person => !person.archived && person.name && available(person.id))
     .map(person => ({ text: person.name, usedAt: person.updatedAt, id: person.id, label: ui.personName(person.id) }));
+}
+
+function contactAutocomplete(ui, control, available) {
+  control.addEventListener('input', () => { delete control.dataset.selectedContact; });
+  return autocomplete(ui, control, ui.t('newPerson'), () => contactEntries(ui, available),
+    'recentContacts', entry => { control.dataset.selectedContact = entry.id; });
 }
 
 function expenseEntries(ui, items = false) {
@@ -208,13 +267,14 @@ function changeId(ids, id, included) {
   return included ? [...new Set([...ids, id])] : ids.filter(value => value !== id);
 }
 
-export function renderSetup(ui, kind) {
-  if (kind === 'quick') return renderExpense(ui, null);
+export function renderSetup(ui, kind, view) {
+  if (kind === 'quick') return renderExpense(ui, null, null, view);
   const saved = () => ui.data.drafts.setup?.kind === 'session' ? ui.data.drafts.setup : null;
   const title = ui.t('newSession');
 
   const defaults = defaultSetup(ui, kind);
-  const draft = structuredClone(saved() ?? defaults);
+  const draft = structuredClone(view?.draft ?? saved() ?? defaults);
+  ui.preserveView(() => ({ draft }));
   const available = () => ui.data.people.filter(person => !person.archived);
   draft.memberIds = draft.memberIds.filter(id => available().some(person => person.id === id));
   const problem = notices(ui);
@@ -252,8 +312,10 @@ export function renderSetup(ui, kind) {
     persist();
     drawPeople();
     addName.value = '';
+    delete addName.dataset.selectedContact;
   }
   function addPerson() {
+    if (addName.dataset.selectedContact) return usePerson(addName.dataset.selectedContact);
     const personName = addName.value.trim();
     if (!personName) {
       problem.textContent = ui.t('requiredName');
@@ -298,15 +360,14 @@ export function renderSetup(ui, kind) {
   const form = ui.node('form', { class: 'panel stack setup-form' }, ui.heading(title),
     ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', {}, ui.t('setupDetails')),
     autocomplete(ui, name, ui.t(kind === 'quick' ? 'optionalSessionName' : 'sessionName'), () => ui.data.sessions
-      .filter(session => session.name).map(session => ({ text: session.name, usedAt: session.updatedAt }))),
+      .filter(session => session.name).map(session => ({ text: session.name, usedAt: session.updatedAt })), 'recentSessions'),
     ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency))),
     ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', {}, ui.t('joining')),
     ui.data.groups.length ? ui.node('div', { class: 'stack' }, ui.field(ui.t('groups'), groups),
       ui.actions(ui.button(ui.t('apply'), applyGroup)), groupMessage) : null,
     choices,
     ui.node('div', { class: 'inline-add' },
-      autocomplete(ui, addName, ui.t('newPerson'), () => contactEntries(ui, id => !draft.memberIds.includes(id)),
-        entry => usePerson(entry.id)),
+      contactAutocomplete(ui, addName, id => !draft.memberIds.includes(id)),
       ui.button(ui.icon('plus'), addPerson, { class: 'icon-button', 'aria-label': ui.t('addPerson'), title: ui.t('addPerson') })),
     selectedCount), problem,
     ui.actions(ui.node('button', { class: 'primary', type: 'submit' },
@@ -424,6 +485,7 @@ export function renderRoster(ui, sessionId) {
   const addName = ui.input('', { maxlength: 160 });
   const add = ui.node('form', { class: 'stack', onsubmit: event => {
     event.preventDefault();
+    if (addName.dataset.selectedContact) return selectPerson(addName.dataset.selectedContact, true);
     const name = addName.value.trim();
     if (!name) {
       problem.textContent = ui.t('requiredName');
@@ -437,8 +499,7 @@ export function renderRoster(ui, sessionId) {
       current.updatedAt = now();
       return true;
     }, { notify: true })) problem.textContent = ui.t('invalid');
-  } }, autocomplete(ui, addName, ui.t('newPerson'), () => contactEntries(ui, isNew),
-    entry => selectPerson(entry.id, true)),
+  } }, contactAutocomplete(ui, addName, isNew),
   ui.actions(ui.node('button', { type: 'submit' }, ui.t('addPerson'))));
   return ui.panel(ui.heading(ui.t('participants'), 2), ui.list(rows, 'roster'),
     editable ? ui.node('div', { class: 'stack' },
@@ -510,7 +571,7 @@ function confirmConversion(ui, session, duplicateSource, destination = 'expense'
     title: ui.t('convertTitle'), confirmLabel: ui.t('convert'),
     content: [ui.node('p', {}, ui.t('convertBody')),
       autocomplete(ui, name, ui.t('sessionName'), () => ui.data.sessions.filter(item => item.name)
-        .map(item => ({ text: item.name, usedAt: item.updatedAt })))],
+        .map(item => ({ text: item.name, usedAt: item.updatedAt })), 'recentSessions')],
     submit: problem => {
       if (!name.value.trim()) {
         problem.textContent = ui.t('requiredName');
@@ -599,7 +660,8 @@ export function confirmDuplicate(ui, match, submit, confirmLabel, preview = null
     extra: match ? ui.button(ui.t('reviewExpense'), () => {
       modal.close();
       ui.reviewExpense(match.session.id, match.expense.id);
-    }) : null,
+    }, { class: 'primary' }) : null,
+    stacked: Boolean(match),
     submit,
   });
   return modal;
@@ -641,14 +703,15 @@ function selection(ui, ids, selectedIds, onChange, personLabel, compact = false)
 
 const amountInput = (ui, value = '') => ui.input(value, { inputmode: 'decimal' });
 
-export function renderExpense(ui, sessionId, repeated) {
+export function renderExpense(ui, sessionId, repeated, view) {
   const quick = sessionId === null;
   const legacy = quick && ui.data.drafts.setup?.kind === 'quick' ? ui.data.drafts.setup : null;
   const combined = quick ? ui.data.drafts.quick : null;
   const setup = quick ? legacy ?? defaultSetup(ui, 'quick') : null;
   const session = quick ? {
     kind: 'quick', expenses: [], inactiveIds: [],
-    memberIds: [...(combined?.memberIds ?? setup.memberIds)], currency: combined?.currency ?? setup.currency,
+    memberIds: [...(view?.memberIds ?? combined?.memberIds ?? setup.memberIds)],
+    currency: view?.currency ?? combined?.currency ?? setup.currency,
   } : ui.sessionOf(sessionId);
   const saved = quick ? combined?.expense : currentDraft(ui.data, sessionId);
   if (!saved && session.kind === 'quick' && session.expenses.length) {
@@ -666,12 +729,14 @@ export function renderExpense(ui, sessionId, repeated) {
     defaults.expenseDate = legacy.eventDate;
     defaults.description = legacy.name;
   }
-  const draft = structuredClone(saved ?? defaults);
+  const draft = structuredClone(view?.draft ?? saved ?? defaults);
+  ui.preserveView(() => ({ draft, memberIds: session.memberIds, currency: session.currency }));
   const original = draft.mode === 'edit' ? session.expenses.find(item => item.id === draft.expenseId) : null;
   const route = sessionRoute(sessionId, 'expense');
   const returnRoute = quick ? 'home' : sessionRoute(sessionId);
   const blankItem = () => ({ name: '', amount: '', beneficiaryIds: activeIds(session) });
   const problem = notices(ui);
+  problem.id = 'expense-problem';
   const preview = ui.node('section', { class: 'panel stack', 'aria-live': 'polite', dataset: { testid: 'allocation-preview' } });
   const inactiveNotice = ui.node('p', { class: 'notice', role: 'status' });
   const splitFields = ui.node('div', { class: 'stack' });
@@ -747,9 +812,11 @@ export function renderExpense(ui, sessionId, repeated) {
     const add = () => {
       if (!name.value.trim()) { name.focus(); return; }
       let id;
-      if (!ui.change(doc => { id = newContact(ui, doc, name.value.trim()); }, { redraw: false })) return;
+      if (name.dataset.selectedContact) id = name.dataset.selectedContact;
+      else if (!ui.change(doc => { id = newContact(ui, doc, name.value.trim()); }, { redraw: false })) return;
       updateQuickMember(id, true);
       name.value = '';
+      delete name.dataset.selectedContact;
       draw();
       name.focus();
     };
@@ -760,7 +827,8 @@ export function renderExpense(ui, sessionId, repeated) {
     const groups = ui.select('', [['', ui.t('chooseGroup')], ...ui.data.groups.map(group => [group.id, group.name])]);
     const notice = ui.node('p', { class: 'notice', role: 'status' });
     return ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('joining')), choices,
-      ui.data.groups.length ? ui.node('div', { class: 'inline-add' }, ui.field(ui.t('groups'), groups),
+      ui.data.groups.length ? ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.icon('users'),
+        ui.node('span', {}, ui.t('groups')), ui.icon('chevron-down')), ui.node('div', { class: 'inline-add' }, ui.field(ui.t('groups'), groups),
         ui.button(ui.t('apply'), () => {
           const group = ui.data.groups.find(item => item.id === groups.value);
           if (!group) return;
@@ -768,16 +836,17 @@ export function renderExpense(ui, sessionId, repeated) {
           for (const id of available) updateQuickMember(id, true);
           notice.textContent = ui.t('groupSkipped', { count: group.memberIds.length - available.length });
           draw();
-        }), notice) : null,
-      ui.node('div', { class: 'inline-add' }, autocomplete(ui, name, ui.t('newPerson'),
-        () => contactEntries(ui, id => !session.memberIds.includes(id)), entry => {
-          updateQuickMember(entry.id, true); name.value = ''; draw();
-        }),
+        }), notice)) : null,
+      ui.node('div', { class: 'inline-add' }, contactAutocomplete(ui, name, id => !session.memberIds.includes(id)),
       ui.button(ui.icon('plus'), add, { class: 'icon-button', 'aria-label': ui.t('addPerson') })));
   }
 
   function changeField() {
     problem.textContent = '';
+    for (const invalid of form.querySelectorAll('[aria-invalid="true"]')) {
+      invalid.removeAttribute('aria-invalid');
+      invalid.removeAttribute('aria-errormessage');
+    }
     persist();
     drawPreview();
   }
@@ -883,7 +952,7 @@ export function renderExpense(ui, sessionId, repeated) {
         }, { class: 'button-quiet' });
         return ui.node('fieldset', { class: 'stack item-card' }, ui.node('legend', {}, ui.t('itemNumber', { number: index + 1 })),
           ui.node('div', { class: 'item-fields' },
-            autocomplete(ui, name, ui.t('itemName'), () => expenseEntries(ui, true)),
+            autocomplete(ui, name, ui.t('itemName'), () => expenseEntries(ui, true), 'recentItems'),
             ui.field(ui.t('amount'), itemAmount)),
           selection(ui, eligible, item.beneficiaryIds, ids => {
             item.beneficiaryIds = ids;
@@ -934,11 +1003,11 @@ export function renderExpense(ui, sessionId, repeated) {
   const form = ui.node('form', { class: quick ? 'stack expense-form quick-form' : 'panel stack expense-form' },
     ui.node('div', { class: 'page-heading' }, ui.heading(ui.t(title)),
       quick ? null : ui.node('p', { class: 'muted context-subtitle' }, `${ui.sessionName(session)} · ${session.currency}`)),
-    quick ? [amountSpot, autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), null, true),
+    quick ? [amountSpot, autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), 'recentDescriptions'),
       ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency)),
       quickParticipants(), ui.field(ui.t('payer'), payer)] :
     ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('expenseDetails')), amountSpot,
-    autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), null, true),
+    autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), 'recentDescriptions'),
     baseFields, repeated && !saved ? ui.node('small', {}, ui.t('repeatedExpenseHint')) : null),
     ui.node('fieldset', {}, ui.node('legend', {}, ui.t('method')), ui.node('div', { class: 'method-segments' },
       [...methodControls].map(([method, radio]) => ui.node('label', { class: 'check' }, radio, ui.t(method))))),
@@ -1026,8 +1095,12 @@ export function renderExpense(ui, sessionId, repeated) {
     return true;
   }
 
-  function showProblem(message) {
+  function showProblem(message, controls = []) {
     problem.textContent = ui.t(message);
+    for (const control of controls) {
+      control.setAttribute('aria-invalid', 'true');
+      control.setAttribute('aria-errormessage', problem.id);
+    }
     problem.scrollIntoView({ block: 'nearest' });
   }
 
@@ -1035,10 +1108,10 @@ export function renderExpense(ui, sessionId, repeated) {
     event.preventDefault();
     if (committed || document.querySelector('dialog[open]')) return;
     if (quick && session.memberIds.length < 2) return showProblem('choosePeople');
-    if (!draft.payerId) return showProblem('choosePayer');
+    if (!draft.payerId) return showProblem('choosePayer', [payer]);
     if (draft.mode !== 'edit' && session.inactiveIds.some(id => allocationPeople(draft).has(id))) return showProblem('reviewInactive');
     if (draft.method !== 'itemized') {
-      try { parseMinor(draft.amount); } catch { return showProblem('invalidAmount'); }
+      try { parseMinor(draft.amount); } catch { return showProblem('invalidAmount', [amount]); }
     }
     if (draft.method === 'equal' && !draft.beneficiaryIds.length) {
       if (shareDisclosure) shareDisclosure.open = true;
@@ -1048,7 +1121,8 @@ export function renderExpense(ui, sessionId, repeated) {
     try {
       candidate = buildExpense(draft, original);
     } catch {
-      return showProblem(draft.method === 'itemized' ? 'invalidItems' : draft.method === 'custom' ? 'invalidShares' : 'invalid');
+      return showProblem(draft.method === 'itemized' ? 'invalidItems' : draft.method === 'custom' ? 'invalidShares' : 'invalid',
+        splitFields.querySelectorAll('input[inputmode="decimal"]'));
     }
     const another = event.submitter === saveAnother;
     const match = findDuplicateExpense(ui.data, candidate, session.currency, original?.id);

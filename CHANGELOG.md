@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.8 — Clarity and mobile polish
+
+- Fixed autocomplete tap-through, added viewport-aware floating suggestions and kept theme and language shortcuts on subpages.
+- Restored WebKit date sizing, aligned mobile actions and dialogs, and improved focus states and financial color contrast.
+- People reveals its contact form on demand. Settlement prioritizes totals, transfer actions and sharing, with advanced options expandable.
+- Share summary adds a Visual screenshot card and independent theme and language controls alongside Simple and Detailed text.
+
 ## 0.4.7 — Everyday usability
 
 - Added contextual Back headers, a mobile Save bar, draft cards, and more reliable touch autocomplete.

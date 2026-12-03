@@ -48,6 +48,8 @@ export async function onlySession(page) {
 }
 
 export async function addPerson(scope, name) {
+  const addDisclosure = action(scope, 'Add')
+  if (await addDisclosure.isVisible() && !(await field(scope, 'New person').isVisible())) await addDisclosure.click()
   await field(scope, 'New person').fill(name)
   await action(scope, 'Add person').click()
 }
@@ -104,12 +106,18 @@ export async function backToSession(main) {
   await expect(main.getByRole('heading', { name: 'Settlement', exact: true })).toBeHidden()
 }
 
+export async function openMoreOptions(main) {
+  const closed = main.locator('.settlement-more:not([open]) > summary')
+  if (await closed.count()) await closed.click()
+}
+
 export async function chooseExpenseAction(row, name) {
   await action(row, /^More actions\b/i).click()
   await action(row, name).click()
 }
 
 export async function submitManualRepayment(page, main, from, to, amount) {
+  await openMoreOptions(main)
   await action(main, 'Record repayment').click()
   const modal = dialog(page)
   await field(modal, 'From').selectOption({ label: from })

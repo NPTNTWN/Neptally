@@ -56,6 +56,8 @@ const strings = {
   exportFailed: ['Could not export the backup.', 'ส่งออกข้อมูลสำรองไม่ได้'],
   settingNotSaved: ['This setting could not be saved to browser storage.', 'บันทึกการตั้งค่านี้ในเบราว์เซอร์ไม่ได้'],
   home: ['Home', 'หน้าหลัก'], people: ['People', 'รายชื่อ'], history: ['History', 'ประวัติ'], settings: ['Settings', 'ตั้งค่า'],
+  add: ['Add', 'เพิ่ม'], moreOptions: ['More options', 'ตัวเลือกอื่น ๆ'],
+  undoLastPayment: ['Undo last repayment', 'ยกเลิกการชำระล่าสุด'],
   overview: ['Overview', 'ภาพรวม'],
   quick: ['Quick Split', 'หารบิล'], newSession: ['New Session', 'สร้างกลุ่มค่าใช้จ่าย'],
   intro: ['Shared expenses, simplified.', 'จัดการค่าใช้จ่ายร่วมกันได้ง่ายขึ้น'],
@@ -162,7 +164,12 @@ const strings = {
   appError: ['Neptally could not complete this action.', 'Neptally ทำรายการนี้ไม่สำเร็จ'],
   backup: ['Backup and privacy', 'สำรองข้อมูลและความเป็นส่วนตัว'], privacy: ['Data stays in this browser and is not encrypted. Clearing browser data can erase records. Backups may contain personal information.', 'ข้อมูลอยู่ในเบราว์เซอร์นี้โดยไม่เข้ารหัส การล้างข้อมูลเบราว์เซอร์อาจลบประวัติ ไฟล์สำรองอาจมีข้อมูลส่วนตัว'],
   guide: ['How to use', 'คู่มือการใช้งาน'],
-  suggestions: ['Suggestions', 'คำแนะนำ'],
+  recentDescriptions: ['Recent descriptions', 'รายละเอียดล่าสุด'], recentItems: ['Recent items', 'รายการล่าสุด'],
+  recentSessions: ['Recent session names', 'ชื่อกลุ่มล่าสุด'], recentContacts: ['Recent contacts', 'รายชื่อล่าสุด'],
+  summaryVisual: ['Visual', 'แบบภาพ'], shareTheme: ['Share theme', 'ธีมสำหรับแชร์'], shareLanguage: ['Share language', 'ภาษาสำหรับแชร์'],
+  shareTotalExpenses: ['Total expenses', 'ค่าใช้จ่ายรวม'],
+  screenshotHint: ['Take a screenshot of the card to share it. For a long summary, scroll and take more than one screenshot.',
+    'จับภาพหน้าจอของการ์ดเพื่อแชร์ หากสรุปยาว ให้เลื่อนและจับภาพหลายครั้ง'],
   chooseGroup: ['Choose a saved group', 'เลือกกลุ่มรายชื่อที่บันทึก'],
   choosePerson: ['Choose a person', 'เลือกรายชื่อ'],
   addSavedPerson: ['Add saved person', 'เพิ่มรายชื่อที่บันทึก'],
@@ -209,21 +216,21 @@ function formatDate(date, language) {
 // Keep these bilingual paragraphs synchronized with docs/USER-GUIDE.md.
 const guide = {
   en: [
-    ["Quick Split","Split one bill or purchase in one form. Enter the amount, choose people and a payer, and decide who shares it. Save and see who owes whom. From Settlement, choose Convert to session to keep the bill and any repayments in a new multi-expense session. Choose Move to existing session for an open session with the same currency and people. A move requires no unfinished drafts or Quick Split repayments. Review the totals and confirm before moving."],
+    ["Quick Split","Split one bill or purchase in one form. Enter the amount, choose people and a payer, and decide who shares it. Save and see who owes whom. In Settlement, open More options and choose Convert to session to keep the bill and any repayments in a new multi-expense session. Choose Move to existing session for an open session with the same currency and people. A move requires no unfinished drafts or Quick Split repayments. Review the totals and confirm before moving."],
     ["New Session","Track multiple expenses for a trip, dinner or event. Name the session, choose people, add expenses as they occur, and settle whenever needed. Use Save & add another to start a blank expense with the previous date and eligible payer. You can change both."],
     ["How to split","Equally divides between selected people; By amount lets you enter exact individual shares; By item lets you choose who shares each dish or purchase. Use Select all or Clear on each item, and check the running total. Equal shares round upward to the nearest 0.01, with the small surplus credited to the payer. If this reimburses more than the original cost, review the warning or use exact custom amounts."],
     ["Correct mistakes","Open the three-dot menu beside an expense to edit, duplicate or delete it. Recorded payments stay in the session and balances update. Review a possible duplicate before saving or moving it, then continue only for a separate bill. Use Undo immediately after deleting an expense."],
-    ["People and drafts","Reuse saved names or an optional saved group. You can also add someone within the expense. Uncheck a person to exclude them from one bill. Removing someone from the active roster changes future selections. Archived people remain in historical records. Resume drafts from Home. Draft amounts stay out of the totals until you save."],
-    ["Settlement","Open Settle from the session to see who pays whom and the total still to pay. Open Balance details to see what each person paid and how shares and rounding were applied. Choose Share summary to preview Simple or Detailed text before copying. If automatic copying is unavailable, select and copy the preview manually. After the actual transfer, use Mark as paid for the full amount, Record partial payment on a suggested transfer, or Record repayment to choose the people yourself. Confirm any payment that exceeds the amount owed. Neptally does not move money. Undo any payment recorded by mistake. Complete a session once everyone has paid and drafts are finished. Reopen it from History before changing financial records."],
+    ["People and drafts","On People, tap Add to open the contact form. Reuse saved names or an optional saved group. You can also add someone within the expense. Uncheck a person to exclude them from one bill. Removing someone from the active roster changes future selections. Archived people remain in historical records. Resume drafts from Home. Draft amounts stay out of the totals until you save."],
+    ["Settlement","Open Settle from the session to see who pays whom and the total still to pay. Open More options for individual balances, recorded payments, and manual repayment. Balance details shows what everyone paid and how shares and rounding were applied. Choose Share summary to preview Simple or Detailed text, or use Visual for a screenshot. The share theme and language apply only to the preview. If automatic copying is unavailable, select and copy the preview manually. After the actual transfer, use Mark as paid for the full amount, Record partial payment on a suggested transfer, or Record repayment to choose the people yourself. Confirm any payment that exceeds the amount owed. Neptally does not move money. Undo any payment recorded by mistake. Complete a session once everyone has paid and drafts are finished. Reopen it from History before changing financial records."],
     ["Settings and backup","Switch light/dark mode and EN/TH. Choose CNY or THB for new sessions. One currency per session; no conversion. Data stays in this browser, not in a shared cloud account. Export a JSON backup regularly. If storage is unavailable, you can keep working temporarily. Export your work as JSON before closing or reloading, since those changes have not been saved. Restore replaces the current data after confirmation; keep a backup first. Clearing browser data or changing devices can lose access to records. A backup contains personal data; share carefully. The loaded app can work without a network, but opening it offline is not guaranteed in V1."],
   ],
   th: [
-    ["หารบิล (Quick Split)","แบ่งค่าใช้จ่ายสำหรับบิลหรือการซื้อหนึ่งครั้งในหน้าเดียว ระบุยอดเงิน เลือกผู้ร่วมรายการ ผู้จ่าย และคนที่ร่วมแบ่ง บันทึกเพื่อดูว่าใครต้องจ่ายให้ใคร จากหน้าสรุปยอด เลือกเปลี่ยนเป็นกลุ่มเพื่อเก็บบิลและรายการชำระเดิมแล้วเพิ่มค่าใช้จ่ายได้ หรือเลือกย้ายไปยังกลุ่มที่มีอยู่ เมื่อกลุ่มเปิดอยู่และใช้สกุลเงินกับรายชื่อชุดเดียวกัน การย้ายต้องไม่มีฉบับร่างค้างหรือรายการชำระในบิล ตรวจสอบยอดก่อนยืนยัน"],
+    ["หารบิล (Quick Split)","แบ่งค่าใช้จ่ายสำหรับบิลหรือการซื้อหนึ่งครั้งในหน้าเดียว ระบุยอดเงิน เลือกผู้ร่วมรายการ ผู้จ่าย และคนที่ร่วมแบ่ง บันทึกเพื่อดูว่าใครต้องจ่ายให้ใคร จากหน้าสรุปยอด เปิดตัวเลือกอื่น ๆ แล้วเลือกเปลี่ยนเป็นกลุ่มเพื่อเก็บบิลและรายการชำระเดิมแล้วเพิ่มค่าใช้จ่ายได้ หรือเลือกย้ายไปยังกลุ่มที่มีอยู่ เมื่อกลุ่มเปิดอยู่และใช้สกุลเงินกับรายชื่อชุดเดียวกัน การย้ายต้องไม่มีฉบับร่างค้างหรือรายการชำระในบิล ตรวจสอบยอดก่อนยืนยัน"],
     ["สร้างกลุ่มค่าใช้จ่าย (New Session)","ใช้บันทึกค่าใช้จ่ายหลายรายการ เช่น ทริป มื้ออาหาร หรือกิจกรรม ตั้งชื่อกลุ่ม เลือกผู้ร่วมรายการ แล้วเพิ่มค่าใช้จ่ายได้เรื่อย ๆ กดบันทึกและเพิ่มรายการต่อเพื่อเริ่มรายการใหม่ โดยใช้วันที่เดิมและผู้จ่ายเดิมที่ยังอยู่ในกลุ่ม แก้ไขได้ทั้งสองช่อง"],
     ["วิธีแบ่ง","แบ่งเท่ากันระหว่างคนที่เลือก / กำหนดยอดของแต่ละคนเอง / แยกตามรายการอาหารหรือสินค้า ใช้เลือกทั้งหมดหรือล้างการเลือกในแต่ละรายการ และตรวจสอบยอดรวมรายการ การแบ่งเท่ากันจะปัดขึ้นถึงหน่วย 0.01 และให้ส่วนต่างแก่ผู้ที่จ่ายก่อน หากยอดรับคืนสูงกว่าค่าใช้จ่ายจริง ให้ตรวจสอบคำเตือนหรือกำหนดยอดเอง"],
     ["แก้ไขข้อผิดพลาด","เปิดเมนูสามจุดข้างค่าใช้จ่ายเพื่อแก้ไข ทำสำเนา หรือลบ ระบบจะคำนวณยอดค้างใหม่โดยเก็บรายการชำระเดิมไว้ หากพบค่าใช้จ่ายที่อาจซ้ำ ให้ตรวจสอบก่อนบันทึกหรือย้ายและยืนยันเฉพาะบิลคนละใบ กดเลิกทำได้ทันทีหลังลบค่าใช้จ่าย"],
-    ["รายชื่อและฉบับร่าง","เลือกชื่อหรือกลุ่มรายชื่อที่เคยบันทึก หรือเพิ่มคนใหม่ในหน้าค่าใช้จ่าย ยกเลิกการเลือกคนที่ไม่ร่วมบิลนั้น การนำคนออกจากกลุ่มมีผลต่อค่าใช้จ่ายใหม่ ไม่กระทบรายการเดิม รายชื่อที่ซ่อนยังอยู่ในประวัติการเงิน กลับหน้าหลักเพื่อทำฉบับร่างต่อได้ ฉบับร่างจะยังไม่รวมในยอดจนกว่าจะบันทึก"],
-    ["สรุปยอดชำระ","เปิดสรุปยอดชำระจากหน้ากลุ่มเพื่อดูว่าใครต้องโอนให้ใครและยอดค้างรวม เปิดรายละเอียดของยอดเพื่อดูว่าแต่ละคนจ่ายไปเท่าไร มีส่วนแบ่งและส่วนต่างจากการปัดเศษเท่าไร เลือกแชร์สรุปเพื่อดูตัวอย่างแบบย่อหรือแบบละเอียดก่อนคัดลอก หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความตัวอย่างแล้วคัดลอกเอง หลังโอนเงินจริงแล้ว ให้กดบันทึกว่าชำระแล้วสำหรับยอดเต็ม หรือเลือกบันทึกการชำระบางส่วนจากรายการโอนที่แนะนำ หากต้องการเลือกผู้โอนและผู้รับเอง ให้กดบันทึกการชำระ ยืนยันอีกครั้งเมื่อยอดสูงกว่ายอดค้าง เว็บไซต์ไม่ได้โอนเงินให้ ยกเลิกรายการชำระที่บันทึกผิดได้ ปิดกลุ่มเมื่อชำระครบและไม่มีฉบับร่าง หากต้องการแก้ไขข้อมูลการเงิน ให้เปิดกลุ่มอีกครั้งจากหน้าประวัติ"],
+    ["รายชื่อและฉบับร่าง","ในหน้ารายชื่อ กดเพิ่มเพื่อเปิดฟอร์มเพิ่มรายชื่อ เลือกชื่อหรือกลุ่มรายชื่อที่เคยบันทึก หรือเพิ่มคนใหม่ในหน้าค่าใช้จ่าย ยกเลิกการเลือกคนที่ไม่ร่วมบิลนั้น การนำคนออกจากกลุ่มมีผลต่อค่าใช้จ่ายใหม่ ไม่กระทบรายการเดิม รายชื่อที่ซ่อนยังอยู่ในประวัติการเงิน กลับหน้าหลักเพื่อทำฉบับร่างต่อได้ ฉบับร่างจะยังไม่รวมในยอดจนกว่าจะบันทึก"],
+    ["สรุปยอดชำระ","เปิดสรุปยอดชำระจากหน้ากลุ่มเพื่อดูว่าใครต้องโอนให้ใครและยอดค้างรวม เปิดตัวเลือกอื่น ๆ เพื่อดูยอดของแต่ละคน รายการชำระที่บันทึก หรือบันทึกการชำระเอง เปิดรายละเอียดของยอดเพื่อดูยอดที่จ่าย ส่วนแบ่ง และส่วนต่างจากการปัดเศษ เลือกแชร์สรุปเพื่อดูตัวอย่างแบบย่อหรือแบบละเอียด หรือเลือกแบบภาพเพื่อจับภาพหน้าจอ ธีมและภาษาสำหรับแชร์มีผลกับตัวอย่างเท่านั้น หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความตัวอย่างแล้วคัดลอกเอง หลังโอนเงินจริงแล้ว ให้กดบันทึกว่าชำระแล้วสำหรับยอดเต็ม หรือเลือกบันทึกการชำระบางส่วนจากรายการโอนที่แนะนำ หากต้องการเลือกผู้โอนและผู้รับเอง ให้กดบันทึกการชำระ ยืนยันอีกครั้งเมื่อยอดสูงกว่ายอดค้าง เว็บไซต์ไม่ได้โอนเงินให้ ยกเลิกรายการชำระที่บันทึกผิดได้ ปิดกลุ่มเมื่อชำระครบและไม่มีฉบับร่าง หากต้องการแก้ไขข้อมูลการเงิน ให้เปิดกลุ่มอีกครั้งจากหน้าประวัติ"],
     ["การตั้งค่าและสำรองข้อมูล","สลับธีมสว่าง/มืดและภาษา EN/TH เลือก CNY หรือ THB สำหรับรายการใหม่ แต่ละกลุ่มใช้สกุลเงินเดียว ไม่มีการแปลงสกุลเงิน ข้อมูลอยู่ในเบราว์เซอร์นี้ ไม่ได้ซิงก์ผ่านคลาวด์ ควรส่งออกไฟล์ JSON สำรองเป็นระยะ หากใช้พื้นที่จัดเก็บไม่ได้ คุณยังทำงานต่อได้ชั่วคราว ให้ส่งออกเป็น JSON ก่อนปิดหรือโหลดหน้าใหม่ เพราะการเปลี่ยนแปลงยังไม่ได้บันทึก การกู้คืนจะแทนที่ข้อมูลปัจจุบันหลังยืนยัน ควรสำรองก่อน การล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องอาจทำให้เข้าถึงข้อมูลเดิมไม่ได้ ไฟล์สำรองมีข้อมูลส่วนตัว ควรระวังการส่งต่อ เมื่อเปิดเว็บไซต์ไว้แล้วสามารถใช้งานโดยไม่มีอินเทอร์เน็ตได้ แต่ยังไม่รับประกันว่าจะเปิดใหม่แบบออฟไลน์ได้ใน V1"],
   ],
 };
@@ -988,6 +995,11 @@ const currentDraft = (doc, id) => Object.hasOwn(doc.drafts.bySessionId, id) ? do
 const now = () => new Date().toISOString();
 
 let suggestionId = 0;
+let closeActiveSuggestions = null;
+
+function dismissSuggestions() {
+  closeActiveSuggestions?.();
+}
 
 function matches(query, entries) {
   const normalized = query.trim().toLowerCase();
@@ -995,7 +1007,7 @@ function matches(query, entries) {
   const byName = new Map();
   for (const entry of entries) {
     const name = entry.text.trim().toLowerCase();
-    if (!name.includes(normalized)) continue;
+    if (name === normalized || !name.includes(normalized)) continue;
     const previous = byName.get(name);
     const latest = previous && previous.usedAt > entry.usedAt ? previous : entry;
     byName.set(name, { ...latest, count: (previous?.count ?? 0) + 1 });
@@ -1004,9 +1016,12 @@ function matches(query, entries) {
     || b.count - a.count || a.text.localeCompare(b.text)).slice(0, 4);
 }
 
-function autocomplete(ui, control, label, entries, onPick, floating = false) {
+function autocomplete(ui, control, label, entries, recentLabel, onPick) {
   const id = `suggestions-${++suggestionId}`;
-  const list = ui.node('ul', { class: 'list', id, role: 'listbox', 'aria-label': ui.t('suggestions'), hidden: true });
+  const caption = ui.node('p', { class: 'suggestions-label', id: `${id}-label` }, ui.t(recentLabel));
+  const list = ui.node('ul', { class: 'list', id, role: 'listbox', 'aria-labelledby': caption.id });
+  const popup = ui.node('div', { class: 'suggestions-popup', hidden: true }, caption, list);
+  const wrapper = ui.node('div', { class: 'autocomplete' }, ui.field(label, control), popup);
   control.setAttribute('role', 'combobox');
   control.setAttribute('aria-autocomplete', 'list');
   control.setAttribute('aria-controls', id);
@@ -1016,14 +1031,17 @@ function autocomplete(ui, control, label, entries, onPick, floating = false) {
   let results = [];
   let marked = -1;
   let picking = false;
-  let touch = null;
+  let gesture = null;
   let composing = false;
-  let ignoreClick = false;
+  let canceled = false;
+  let popupEvents;
   function close() {
+    if (closeActiveSuggestions === close) closeActiveSuggestions = null;
+    popupEvents?.abort();
     results = [];
     marked = -1;
-    touch = null;
-    list.hidden = true;
+    gesture = null;
+    popup.hidden = true;
     list.replaceChildren();
     control.setAttribute('aria-expanded', 'false');
     control.removeAttribute('aria-activedescendant');
@@ -1039,54 +1057,92 @@ function autocomplete(ui, control, label, entries, onPick, floating = false) {
       picking = false;
     }
   }
+  function positionPopup() {
+    const anchor = control.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    let top = viewport?.offsetTop ?? 0;
+    let bottom = top + (viewport?.height ?? window.innerHeight);
+    const dialog = control.closest('dialog');
+    if (dialog) {
+      const bounds = dialog.getBoundingClientRect();
+      top = Math.max(top, bounds.top);
+      bottom = Math.min(bottom, bounds.bottom);
+    } else {
+      for (const header of document.querySelectorAll('.top, .context-header')) {
+        if (getComputedStyle(header).position === 'sticky') top = Math.max(top, header.getBoundingClientRect().bottom);
+      }
+      for (const bar of document.querySelectorAll('.nav, .expense-save-actions')) {
+        if (bar.getClientRects().length && getComputedStyle(bar).position === 'fixed') {
+          bottom = Math.min(bottom, bar.getBoundingClientRect().top);
+        }
+      }
+    }
+    const above = anchor.top - top - 8;
+    const below = bottom - anchor.bottom - 8;
+    const openAbove = below < Math.min(220, caption.offsetHeight + list.scrollHeight) && above > below;
+    popup.classList.toggle('above', openAbove);
+    popup.style.setProperty('--suggestion-space', `${Math.max(64, openAbove ? above : below)}px`);
+  }
+
   function refresh(event) {
     if (picking || composing || event.isComposing) return;
     close();
     results = matches(control.value, entries());
     if (!results.length) return;
+    dismissSuggestions();
     list.replaceChildren(...results.map((entry, index) => ui.node('li', {
       class: 'suggestion', role: 'option', id: `${id}-${index}`, 'aria-selected': 'false',
       onpointerdown: event => {
         if (event.button !== 0) return;
-        ignoreClick = false;
+        canceled = false;
+        gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
         event.preventDefault();
-        if (event.pointerType !== 'mouse') touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
       },
       onpointerup: event => {
-        if (touch?.id !== event.pointerId) return;
-        const tapped = Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 10;
-        touch = null;
-        ignoreClick = !tapped;
-        if (tapped) pick(entry);
-        else if (document.activeElement !== control) close();
+        if (gesture?.id === event.pointerId) canceled = Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 10;
       },
-      onpointercancel: () => { touch = null; ignoreClick = true; if (document.activeElement !== control) close(); },
-      onclick: event => { if (!ignoreClick || event.detail === 0) pick(entry); },
-    }, entry.label ?? entry.text)));
-    list.hidden = false;
+      onpointercancel: () => { gesture = null; canceled = true; },
+      onclick: event => {
+        // Keep the target attached until the browser delivers its click after a tap.
+        event.preventDefault();
+        event.stopPropagation();
+        gesture = null;
+        if (!canceled || event.detail === 0) pick(entry);
+      },
+    }, ui.icon('rotate-ccw'), ui.node('span', {}, entry.label ?? entry.text))));
+    popup.hidden = false;
     control.setAttribute('aria-expanded', 'true');
-    if (document.documentElement.classList.contains('keyboard-open')) {
-      requestAnimationFrame(() => {
-        if (!list.hidden) list.firstElementChild?.scrollIntoView({ block: 'nearest' });
-      });
-    }
+    closeActiveSuggestions = close;
+    popupEvents = new AbortController();
+    const signal = popupEvents.signal;
+    document.addEventListener('pointerdown', event => { if (!wrapper.contains(event.target)) close(); }, { capture: true, signal });
+    control.closest('dialog')?.addEventListener('close', close, { signal });
+    window.addEventListener('resize', positionPopup, { signal });
+    window.addEventListener('scroll', positionPopup, { capture: true, passive: true, signal });
+    window.visualViewport?.addEventListener('resize', positionPopup, { signal });
+    window.visualViewport?.addEventListener('scroll', positionPopup, { signal });
+    positionPopup();
   }
   control.addEventListener('input', refresh);
   control.addEventListener('focus', refresh);
   control.addEventListener('compositionstart', () => { composing = true; close(); });
   control.addEventListener('compositionend', event => { composing = false; refresh(event); });
-  control.addEventListener('blur', () => {
-    setTimeout(() => { if (!touch && document.activeElement !== control) close(); }, 0);
+  control.addEventListener('blur', event => {
+    if (!gesture && !wrapper.contains(event.relatedTarget)) close();
   });
   control.addEventListener('keydown', event => {
-    if (composing || event.isComposing || event.keyCode === 229) return;
+    if (composing || event.isComposing || event.keyCode === 229) {
+      if (event.key === 'Enter') event.stopImmediatePropagation();
+      return;
+    }
     if (event.key === 'Escape' && results.length) {
       event.preventDefault();
       event.stopPropagation();
       close();
-    } else if (event.key === 'Enter' && results[marked]) {
+    } else if (event.key === 'Enter' && results.length) {
       event.preventDefault();
-      pick(results[marked]);
+      event.stopPropagation();
+      if (results[marked]) pick(results[marked]);
     } else if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
       if (!results.length) refresh(event);
       if (!results.length) return;
@@ -1098,15 +1154,25 @@ function autocomplete(ui, control, label, entries, onPick, floating = false) {
         option.setAttribute('aria-selected', String(index === marked));
       });
       control.setAttribute('aria-activedescendant', list.children[marked].id);
-      list.children[marked].scrollIntoView({ block: 'nearest' });
+      const option = list.children[marked];
+      const bounds = popup.getBoundingClientRect();
+      const row = option.getBoundingClientRect();
+      if (row.bottom > bounds.bottom) popup.scrollTop += row.bottom - bounds.bottom;
+      else if (row.top < bounds.top) popup.scrollTop -= bounds.top - row.top;
     }
   });
-  return ui.node('div', { class: floating ? 'autocomplete autocomplete-floating' : 'autocomplete' }, ui.field(label, control), list);
+  return wrapper;
 }
 
 function contactEntries(ui, available) {
   return ui.data.people.filter(person => !person.archived && person.name && available(person.id))
     .map(person => ({ text: person.name, usedAt: person.updatedAt, id: person.id, label: ui.personName(person.id) }));
+}
+
+function contactAutocomplete(ui, control, available) {
+  control.addEventListener('input', () => { delete control.dataset.selectedContact; });
+  return autocomplete(ui, control, ui.t('newPerson'), () => contactEntries(ui, available),
+    'recentContacts', entry => { control.dataset.selectedContact = entry.id; });
 }
 
 function expenseEntries(ui, items = false) {
@@ -1186,13 +1252,14 @@ function changeId(ids, id, included) {
   return included ? [...new Set([...ids, id])] : ids.filter(value => value !== id);
 }
 
-function renderSetup(ui, kind) {
-  if (kind === 'quick') return renderExpense(ui, null);
+function renderSetup(ui, kind, view) {
+  if (kind === 'quick') return renderExpense(ui, null, null, view);
   const saved = () => ui.data.drafts.setup?.kind === 'session' ? ui.data.drafts.setup : null;
   const title = ui.t('newSession');
 
   const defaults = defaultSetup(ui, kind);
-  const draft = structuredClone(saved() ?? defaults);
+  const draft = structuredClone(view?.draft ?? saved() ?? defaults);
+  ui.preserveView(() => ({ draft }));
   const available = () => ui.data.people.filter(person => !person.archived);
   draft.memberIds = draft.memberIds.filter(id => available().some(person => person.id === id));
   const problem = notices(ui);
@@ -1230,8 +1297,10 @@ function renderSetup(ui, kind) {
     persist();
     drawPeople();
     addName.value = '';
+    delete addName.dataset.selectedContact;
   }
   function addPerson() {
+    if (addName.dataset.selectedContact) return usePerson(addName.dataset.selectedContact);
     const personName = addName.value.trim();
     if (!personName) {
       problem.textContent = ui.t('requiredName');
@@ -1276,15 +1345,14 @@ function renderSetup(ui, kind) {
   const form = ui.node('form', { class: 'panel stack setup-form' }, ui.heading(title),
     ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', {}, ui.t('setupDetails')),
     autocomplete(ui, name, ui.t(kind === 'quick' ? 'optionalSessionName' : 'sessionName'), () => ui.data.sessions
-      .filter(session => session.name).map(session => ({ text: session.name, usedAt: session.updatedAt }))),
+      .filter(session => session.name).map(session => ({ text: session.name, usedAt: session.updatedAt })), 'recentSessions'),
     ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency))),
     ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', {}, ui.t('joining')),
     ui.data.groups.length ? ui.node('div', { class: 'stack' }, ui.field(ui.t('groups'), groups),
       ui.actions(ui.button(ui.t('apply'), applyGroup)), groupMessage) : null,
     choices,
     ui.node('div', { class: 'inline-add' },
-      autocomplete(ui, addName, ui.t('newPerson'), () => contactEntries(ui, id => !draft.memberIds.includes(id)),
-        entry => usePerson(entry.id)),
+      contactAutocomplete(ui, addName, id => !draft.memberIds.includes(id)),
       ui.button(ui.icon('plus'), addPerson, { class: 'icon-button', 'aria-label': ui.t('addPerson'), title: ui.t('addPerson') })),
     selectedCount), problem,
     ui.actions(ui.node('button', { class: 'primary', type: 'submit' },
@@ -1402,6 +1470,7 @@ function renderRoster(ui, sessionId) {
   const addName = ui.input('', { maxlength: 160 });
   const add = ui.node('form', { class: 'stack', onsubmit: event => {
     event.preventDefault();
+    if (addName.dataset.selectedContact) return selectPerson(addName.dataset.selectedContact, true);
     const name = addName.value.trim();
     if (!name) {
       problem.textContent = ui.t('requiredName');
@@ -1415,8 +1484,7 @@ function renderRoster(ui, sessionId) {
       current.updatedAt = now();
       return true;
     }, { notify: true })) problem.textContent = ui.t('invalid');
-  } }, autocomplete(ui, addName, ui.t('newPerson'), () => contactEntries(ui, isNew),
-    entry => selectPerson(entry.id, true)),
+  } }, contactAutocomplete(ui, addName, isNew),
   ui.actions(ui.node('button', { type: 'submit' }, ui.t('addPerson'))));
   return ui.panel(ui.heading(ui.t('participants'), 2), ui.list(rows, 'roster'),
     editable ? ui.node('div', { class: 'stack' },
@@ -1488,7 +1556,7 @@ function confirmConversion(ui, session, duplicateSource, destination = 'expense'
     title: ui.t('convertTitle'), confirmLabel: ui.t('convert'),
     content: [ui.node('p', {}, ui.t('convertBody')),
       autocomplete(ui, name, ui.t('sessionName'), () => ui.data.sessions.filter(item => item.name)
-        .map(item => ({ text: item.name, usedAt: item.updatedAt })))],
+        .map(item => ({ text: item.name, usedAt: item.updatedAt })), 'recentSessions')],
     submit: problem => {
       if (!name.value.trim()) {
         problem.textContent = ui.t('requiredName');
@@ -1577,7 +1645,8 @@ function confirmDuplicate(ui, match, submit, confirmLabel, preview = null) {
     extra: match ? ui.button(ui.t('reviewExpense'), () => {
       modal.close();
       ui.reviewExpense(match.session.id, match.expense.id);
-    }) : null,
+    }, { class: 'primary' }) : null,
+    stacked: Boolean(match),
     submit,
   });
   return modal;
@@ -1619,14 +1688,15 @@ function selection(ui, ids, selectedIds, onChange, personLabel, compact = false)
 
 const amountInput = (ui, value = '') => ui.input(value, { inputmode: 'decimal' });
 
-function renderExpense(ui, sessionId, repeated) {
+function renderExpense(ui, sessionId, repeated, view) {
   const quick = sessionId === null;
   const legacy = quick && ui.data.drafts.setup?.kind === 'quick' ? ui.data.drafts.setup : null;
   const combined = quick ? ui.data.drafts.quick : null;
   const setup = quick ? legacy ?? defaultSetup(ui, 'quick') : null;
   const session = quick ? {
     kind: 'quick', expenses: [], inactiveIds: [],
-    memberIds: [...(combined?.memberIds ?? setup.memberIds)], currency: combined?.currency ?? setup.currency,
+    memberIds: [...(view?.memberIds ?? combined?.memberIds ?? setup.memberIds)],
+    currency: view?.currency ?? combined?.currency ?? setup.currency,
   } : ui.sessionOf(sessionId);
   const saved = quick ? combined?.expense : currentDraft(ui.data, sessionId);
   if (!saved && session.kind === 'quick' && session.expenses.length) {
@@ -1644,12 +1714,14 @@ function renderExpense(ui, sessionId, repeated) {
     defaults.expenseDate = legacy.eventDate;
     defaults.description = legacy.name;
   }
-  const draft = structuredClone(saved ?? defaults);
+  const draft = structuredClone(view?.draft ?? saved ?? defaults);
+  ui.preserveView(() => ({ draft, memberIds: session.memberIds, currency: session.currency }));
   const original = draft.mode === 'edit' ? session.expenses.find(item => item.id === draft.expenseId) : null;
   const route = sessionRoute(sessionId, 'expense');
   const returnRoute = quick ? 'home' : sessionRoute(sessionId);
   const blankItem = () => ({ name: '', amount: '', beneficiaryIds: activeIds(session) });
   const problem = notices(ui);
+  problem.id = 'expense-problem';
   const preview = ui.node('section', { class: 'panel stack', 'aria-live': 'polite', dataset: { testid: 'allocation-preview' } });
   const inactiveNotice = ui.node('p', { class: 'notice', role: 'status' });
   const splitFields = ui.node('div', { class: 'stack' });
@@ -1725,9 +1797,11 @@ function renderExpense(ui, sessionId, repeated) {
     const add = () => {
       if (!name.value.trim()) { name.focus(); return; }
       let id;
-      if (!ui.change(doc => { id = newContact(ui, doc, name.value.trim()); }, { redraw: false })) return;
+      if (name.dataset.selectedContact) id = name.dataset.selectedContact;
+      else if (!ui.change(doc => { id = newContact(ui, doc, name.value.trim()); }, { redraw: false })) return;
       updateQuickMember(id, true);
       name.value = '';
+      delete name.dataset.selectedContact;
       draw();
       name.focus();
     };
@@ -1738,7 +1812,8 @@ function renderExpense(ui, sessionId, repeated) {
     const groups = ui.select('', [['', ui.t('chooseGroup')], ...ui.data.groups.map(group => [group.id, group.name])]);
     const notice = ui.node('p', { class: 'notice', role: 'status' });
     return ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('joining')), choices,
-      ui.data.groups.length ? ui.node('div', { class: 'inline-add' }, ui.field(ui.t('groups'), groups),
+      ui.data.groups.length ? ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.icon('users'),
+        ui.node('span', {}, ui.t('groups')), ui.icon('chevron-down')), ui.node('div', { class: 'inline-add' }, ui.field(ui.t('groups'), groups),
         ui.button(ui.t('apply'), () => {
           const group = ui.data.groups.find(item => item.id === groups.value);
           if (!group) return;
@@ -1746,16 +1821,17 @@ function renderExpense(ui, sessionId, repeated) {
           for (const id of available) updateQuickMember(id, true);
           notice.textContent = ui.t('groupSkipped', { count: group.memberIds.length - available.length });
           draw();
-        }), notice) : null,
-      ui.node('div', { class: 'inline-add' }, autocomplete(ui, name, ui.t('newPerson'),
-        () => contactEntries(ui, id => !session.memberIds.includes(id)), entry => {
-          updateQuickMember(entry.id, true); name.value = ''; draw();
-        }),
+        }), notice)) : null,
+      ui.node('div', { class: 'inline-add' }, contactAutocomplete(ui, name, id => !session.memberIds.includes(id)),
       ui.button(ui.icon('plus'), add, { class: 'icon-button', 'aria-label': ui.t('addPerson') })));
   }
 
   function changeField() {
     problem.textContent = '';
+    for (const invalid of form.querySelectorAll('[aria-invalid="true"]')) {
+      invalid.removeAttribute('aria-invalid');
+      invalid.removeAttribute('aria-errormessage');
+    }
     persist();
     drawPreview();
   }
@@ -1861,7 +1937,7 @@ function renderExpense(ui, sessionId, repeated) {
         }, { class: 'button-quiet' });
         return ui.node('fieldset', { class: 'stack item-card' }, ui.node('legend', {}, ui.t('itemNumber', { number: index + 1 })),
           ui.node('div', { class: 'item-fields' },
-            autocomplete(ui, name, ui.t('itemName'), () => expenseEntries(ui, true)),
+            autocomplete(ui, name, ui.t('itemName'), () => expenseEntries(ui, true), 'recentItems'),
             ui.field(ui.t('amount'), itemAmount)),
           selection(ui, eligible, item.beneficiaryIds, ids => {
             item.beneficiaryIds = ids;
@@ -1912,11 +1988,11 @@ function renderExpense(ui, sessionId, repeated) {
   const form = ui.node('form', { class: quick ? 'stack expense-form quick-form' : 'panel stack expense-form' },
     ui.node('div', { class: 'page-heading' }, ui.heading(ui.t(title)),
       quick ? null : ui.node('p', { class: 'muted context-subtitle' }, `${ui.sessionName(session)} · ${session.currency}`)),
-    quick ? [amountSpot, autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), null, true),
+    quick ? [amountSpot, autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), 'recentDescriptions'),
       ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency)),
       quickParticipants(), ui.field(ui.t('payer'), payer)] :
     ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('expenseDetails')), amountSpot,
-    autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), null, true),
+    autocomplete(ui, description, ui.t('description'), () => expenseEntries(ui), 'recentDescriptions'),
     baseFields, repeated && !saved ? ui.node('small', {}, ui.t('repeatedExpenseHint')) : null),
     ui.node('fieldset', {}, ui.node('legend', {}, ui.t('method')), ui.node('div', { class: 'method-segments' },
       [...methodControls].map(([method, radio]) => ui.node('label', { class: 'check' }, radio, ui.t(method))))),
@@ -2004,8 +2080,12 @@ function renderExpense(ui, sessionId, repeated) {
     return true;
   }
 
-  function showProblem(message) {
+  function showProblem(message, controls = []) {
     problem.textContent = ui.t(message);
+    for (const control of controls) {
+      control.setAttribute('aria-invalid', 'true');
+      control.setAttribute('aria-errormessage', problem.id);
+    }
     problem.scrollIntoView({ block: 'nearest' });
   }
 
@@ -2013,10 +2093,10 @@ function renderExpense(ui, sessionId, repeated) {
     event.preventDefault();
     if (committed || document.querySelector('dialog[open]')) return;
     if (quick && session.memberIds.length < 2) return showProblem('choosePeople');
-    if (!draft.payerId) return showProblem('choosePayer');
+    if (!draft.payerId) return showProblem('choosePayer', [payer]);
     if (draft.mode !== 'edit' && session.inactiveIds.some(id => allocationPeople(draft).has(id))) return showProblem('reviewInactive');
     if (draft.method !== 'itemized') {
-      try { parseMinor(draft.amount); } catch { return showProblem('invalidAmount'); }
+      try { parseMinor(draft.amount); } catch { return showProblem('invalidAmount', [amount]); }
     }
     if (draft.method === 'equal' && !draft.beneficiaryIds.length) {
       if (shareDisclosure) shareDisclosure.open = true;
@@ -2026,7 +2106,8 @@ function renderExpense(ui, sessionId, repeated) {
     try {
       candidate = buildExpense(draft, original);
     } catch {
-      return showProblem(draft.method === 'itemized' ? 'invalidItems' : draft.method === 'custom' ? 'invalidShares' : 'invalid');
+      return showProblem(draft.method === 'itemized' ? 'invalidItems' : draft.method === 'custom' ? 'invalidShares' : 'invalid',
+        splitFields.querySelectorAll('input[inputmode="decimal"]'));
     }
     const another = event.submitter === saveAnother;
     const match = findDuplicateExpense(ui.data, candidate, session.currency, original?.id);
@@ -2041,7 +2122,7 @@ function renderExpense(ui, sessionId, repeated) {
     ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.labelled('users', ui.t('manageParticipants')),
       ui.icon('chevron-down')), renderRoster(ui, sessionId)));
 }
-return { autocomplete, openSetup, renderSetup, renderRoster, openExpense, convertQuick, findDuplicateExpense, confirmDuplicate, renderExpense };
+return { dismissSuggestions, autocomplete, openSetup, renderSetup, renderRoster, openExpense, convertQuick, findDuplicateExpense, confirmDuplicate, renderExpense };
 })();
 
 // app.js
@@ -2050,9 +2131,9 @@ const { t, formatMinor, formatMoney, formatDate, localToday, guide } = modules.l
 const { parseMinor, deriveLedger, suggestTransfers } = modules.calculations;
 const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } = modules.storage;
 const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
-  findDuplicateExpense, confirmDuplicate } = modules.expenses;
+  findDuplicateExpense, confirmDuplicate, dismissSuggestions } = modules.expenses;
 
-const VERSION = '0.4.7';
+const VERSION = '0.4.8';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -2083,6 +2164,8 @@ let repeatedEntry = null;
 let openMenu = null;
 let entryDepth = Number(history.state?.neptallyDepth || 0);
 const mainTabs = ['home', 'people', 'history', 'settings'];
+let readViewState = null;
+let settlementOptionsOpen = false;
 
 function node(tag, attrs = {}, ...children) {
   const result = document.createElement(tag);
@@ -2137,13 +2220,15 @@ const sessionName = session => session.name || key(session.kind === 'quick' ? 'q
 const expenseName = expense => expense.description || key('expense');
 const dateText = date => formatDate(date, model.preferences.language);
 const encoded = id => encodeURIComponent(id);
-const personName = id => {
+function displayPersonName(id, language) {
   const person = model.people.find(entry => entry.id === id);
-  if (!person) return key('people');
-  const name = person.name || key('self');
-  const same = model.people.filter(entry => (entry.name || key('self')) === name);
+  if (!person) return t(language, 'people');
+  const self = t(language, 'self');
+  const name = person.name || self;
+  const same = model.people.filter(entry => (entry.name || self) === name);
   return same.length > 1 ? `${name} · ${same.indexOf(person) + 1}` : name;
-};
+}
+const personName = id => displayPersonName(id, model.preferences.language);
 function avatar(id) {
   const name = model.people.find(person => person.id === id)?.name?.trim() || key('self');
   const initials = name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
@@ -2225,16 +2310,20 @@ function navigate(route, replace = false, expenseDefaults = null) {
   window.scrollTo(0, 0);
 }
 
-function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, hideCancel = false, fallbackFocus }) {
+function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, hideCancel = false, fallbackFocus, stacked = false }) {
   if (modal.open) modal.close();
   const trigger = document.activeElement;
-  const problem = node('p', { class: 'notice', role: 'alert' });
+  const problem = node('p', { id: 'dialog-problem', class: 'notice', role: 'alert' });
   const form = node('form', { class: 'stack' });
-  const cancel = button(key(hideCancel ? 'close' : 'cancel'), () => modal.close());
-  cancel.autofocus = true;
-  const primary = submit ? node('button', { class: 'primary', type: 'submit' }, confirmLabel) : null;
+  const cancel = button(key(hideCancel ? 'close' : 'cancel'), () => modal.close(), { class: stacked ? 'button-quiet' : '' });
+  const initialFocus = stacked ? extra : cancel;
+  initialFocus.autofocus = true;
+  const confirm = submit ? node('button', { class: stacked ? '' : 'primary', type: 'submit' }, confirmLabel) : null;
+  const buttons = actions(...(stacked ? [extra, confirm, cancel] : [extra, cancel, confirm]));
+  if (stacked) buttons.classList.add('dialog-stacked');
+  else if (confirm && !extra) buttons.classList.add('dialog-pair');
   form.append(node('h2', { id: 'dialog-title' }, title), ...[content].flat().filter(Boolean), problem,
-    actions(extra, cancel, primary));
+    buttons);
   modal.replaceChildren(form);
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -2263,7 +2352,7 @@ function dialog({ title, content, confirmLabel = key('confirm'), submit, extra, 
     (trigger?.isConnected ? trigger : replacement || fallbackFocus?.() || main).focus();
   };
   modal.showModal();
-  cancel.focus({ preventScroll: true });
+  initialFocus.focus({ preventScroll: true });
   return modal;
 }
 
@@ -2346,8 +2435,8 @@ function toast(message, kind = 'success') {
   toastArea.append(entry);
 }
 
-function saveSetting(update, success) {
-  const applied = change(update);
+function saveSetting(update, success, options) {
+  const applied = change(update, options);
   if (!applied || storageStatus !== 'ready') {
     toast(key('settingNotSaved'), true);
     return applied;
@@ -2363,6 +2452,7 @@ const ui = {
   get data() { return model; },
   t: key, node, heading, panel, button, link, field, input: textInput, select, list, actions, money, icon, labelled,
   personName, avatar, sessionOf, sessionName, expenseName, dateText, localToday, navigate, change, dialog, announce, savedToast,
+  preserveView(read) { readViewState = read; },
   reviewExpense(sessionId, expenseId) {
     navigate(`session/${encoded(sessionId)}`);
     const row = document.getElementById(`expense-${encoded(expenseId)}`);
@@ -2372,23 +2462,54 @@ const ui = {
   id: (document = model, reserved = []) => createId(document, reserved),
 };
 
+function viewControls() {
+  return [...main.querySelectorAll('input:not([type="file"]), textarea, select, details')];
+}
+
+function switchLanguage() {
+  const view = readViewState?.();
+  const previous = viewControls().map(control => ({
+    tag: control.tagName, type: control.type, value: control.value, checked: control.checked,
+    open: control.open, selectedContact: control.dataset.selectedContact,
+  }));
+  const { scrollX: x, scrollY: y } = window;
+  if (!saveSetting(doc => { doc.preferences.language = doc.preferences.language === 'en' ? 'th' : 'en'; }, null, { redraw: false })) return;
+  render(false, view);
+  viewControls().forEach((control, index) => {
+    const state = previous[index];
+    if (control.id === 'setting-language' || control.tagName !== state?.tag || control.type !== state.type) return;
+    if (state.open !== undefined) control.open = state.open;
+    if (state.checked !== undefined) control.checked = state.checked;
+    if (state.value !== undefined) control.value = state.value;
+    if (state.selectedContact) control.dataset.selectedContact = state.selectedContact;
+  });
+  document.getElementById('language-toggle')?.focus({ preventScroll: true });
+  window.scrollTo(x, y);
+}
+
+function headerShortcuts() {
+  const themeIcon = () => icon(model.preferences.theme === 'dark' ? 'sun' : 'moon');
+  const theme = button(themeIcon(), () => {
+    if (!saveSetting(doc => { doc.preferences.theme = doc.preferences.theme === 'dark' ? 'light' : 'dark'; }, null, { redraw: false })) return;
+    document.documentElement.dataset.theme = model.preferences.theme;
+    theme.replaceChildren(themeIcon());
+    const setting = document.getElementById('setting-theme');
+    if (setting) setting.value = model.preferences.theme;
+  }, { id: 'theme-toggle', class: 'button-quiet icon-button', 'aria-label': key('theme'), title: key('theme') });
+  const lang = button(model.preferences.language.toUpperCase(), switchLanguage,
+    { id: 'language-toggle', class: 'button-quiet icon-button', 'aria-label': key('language'), title: key('language') });
+  return node('div', { class: 'tools' }, theme, lang);
+}
+
 function drawChrome(route, contextual) {
   const prefs = model.preferences;
   document.documentElement.lang = prefs.language;
   document.documentElement.dataset.theme = prefs.theme;
   document.getElementById('skip').textContent = key('skip');
   const brand = link([node('img', { src: './assets/logo.svg', alt: '' }), 'Neptally'], 'home', 'logo');
-  const theme = button(icon(prefs.theme === 'dark' ? 'sun' : 'moon'), () => {
-    saveSetting(doc => { doc.preferences.theme = prefs.theme === 'dark' ? 'light' : 'dark'; });
-    document.getElementById('theme-toggle')?.focus();
-  }, { id: 'theme-toggle', class: 'button-quiet icon-button', 'aria-label': key('theme'), title: key('theme') });
-  const lang = button(prefs.language.toUpperCase(), () => {
-    saveSetting(doc => { doc.preferences.language = prefs.language === 'en' ? 'th' : 'en'; });
-    document.getElementById('language-toggle')?.focus();
-  }, { id: 'language-toggle', class: 'button-quiet icon-button', 'aria-label': key('language'), title: key('language') });
   header.hidden = contextual;
   header.replaceChildren(contextual ? '' : node('div', { class: 'top-inner' }, brand,
-    node('div', { class: 'tools' }, theme, lang)));
+    headerShortcuts()));
   nav.setAttribute('aria-label', key('mainNav'));
   nav.replaceChildren(node('div', { class: 'nav-inner' }, [['home', 'house'], ['people', 'users'],
     ['history', 'rotate-ccw'], ['settings', 'settings']].map(([name, symbol]) => {
@@ -2470,17 +2591,26 @@ function historyPage() {
     list(sessionLinks(current), 'history-sessions', key(historyFilter === 'all' ? 'emptyHistory' : historyFilter === 'active' ? 'emptyHistoryActive' : 'emptyHistoryCompleted')));
 }
 
-function peoplePage() {
+function peoplePage(view) {
   const others = model.people.filter(person => person.id !== model.preferences.selfPersonId);
   const newName = textInput('', { maxlength: 160, required: true });
-  const create = node('form', { class: 'stack', onsubmit: event => {
+  const create = node('form', { id: 'create-contact', class: 'stack create-contact', hidden: !view?.contactOpen, onsubmit: event => {
     event.preventDefault();
     const name = newName.value.trim();
     if (name && change(doc => {
       const now = new Date().toISOString();
       doc.people.push({ id: createId(doc), name, archived: false, createdAt: now, updatedAt: now });
-    })) toast(key(storageStatus === 'ready' ? 'personAdded' : 'settingNotSaved'), storageStatus === 'ready' ? 'success' : 'error');
+    })) {
+      toast(key(storageStatus === 'ready' ? 'personAdded' : 'settingNotSaved'), storageStatus === 'ready' ? 'success' : 'error');
+      document.getElementById('toggle-contact')?.focus({ preventScroll: true });
+    }
   } }, field(key('newPerson'), newName), actions(node('button', { class: 'primary', type: 'submit' }, key('addPerson'))));
+  const toggleContact = button(labelled('plus', key('add')), () => {
+    create.hidden = !create.hidden;
+    toggleContact.setAttribute('aria-expanded', String(!create.hidden));
+    if (!create.hidden) newName.focus({ preventScroll: true });
+  }, { id: 'toggle-contact', class: 'button-quiet', 'aria-controls': create.id, 'aria-expanded': String(!create.hidden) });
+  ui.preserveView(() => ({ contactOpen: !create.hidden }));
   const people = others.map(person => node('div', { class: 'people-row' }, node('span', { class: 'row' }, personChip(person.id),
     person.archived ? ` · ${key('archived')}` : ''),
   actions(button(icon('pencil'), () => rename(person, 'person'), {
@@ -2514,10 +2644,10 @@ function peoplePage() {
     actions(node('button', { type: 'submit' }, key('saveGroup'))));
   return node('div', { class: 'stack' }, node('header', { class: 'page-heading' }, heading(labelled('user-round', key('people'))),
     node('p', { class: 'muted' }, key('peopleHint'))),
-    panel(heading(key('savedPeople'), 2),
+    panel(node('div', { class: 'section-heading' }, heading(key('savedPeople'), 2), toggleContact), create,
       node('div', { class: 'row between' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), node('small', {}, key('self'))),
         button(labelled('pencil', key('edit')), editProfile, { class: 'button-quiet' })),
-      list(people, 'contacts', key('emptyPeople')), create),
+      list(people, 'contacts', key('emptyPeople'))),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('groups')), icon('chevron-down')),
       createGroup, list(groups, 'groups', key('noGroups'))));
 }
@@ -2828,11 +2958,8 @@ function sessionPage(session, settlement = false) {
   if (settlement) {
     return node('div', { class: 'stack settlement-view' },
       node('div', { class: 'page-heading' }, heading(key('settlement')),
-        node('p', { class: 'muted context-subtitle' }, sessionName(session)),
-        node('p', { class: 'muted' }, `${key('totalSpent')} `, money(ledger.totalMinor, session.currency))),
-      quickActions(session),
-      settlementSection(session, ledger, transfers),
-      node('div', { class: 'stack' }, actions(
+        node('p', { class: 'muted context-subtitle' }, sessionName(session))),
+      settlementSection(session, ledger, transfers, node('div', { class: 'stack' }, actions(
         session.kind === 'quick' ? link(key('viewExpenseDetails'), `session/${encoded(session.id)}`, 'button') : null,
         open && session.kind === 'quick' && !session.expenses.length ? addExpense() : null,
         open ? button(labelled('check', key('complete')), () => setComplete(session, true),
@@ -2840,7 +2967,7 @@ function sessionPage(session, settlement = false) {
       open && !canComplete ? node('div', { class: 'muted compact-note' },
         !session.expenses.length ? node('p', {}, key('completeNeedsExpense')) : null,
         transfers.length ? node('p', {}, key('completeNeedsSettlement')) : null,
-        draft ? node('p', {}, key('completeNeedsDraft')) : null) : null));
+        draft ? node('p', {}, key('completeNeedsDraft')) : null) : null)));
   }
   const roster = session.memberIds.filter(id => !session.inactiveIds.includes(id));
   return node('div', { class: 'stack session-view' }, heading(sessionName(session)), panel(
@@ -2851,7 +2978,6 @@ function sessionPage(session, settlement = false) {
     ], 'session-actions')),
     node('div', { class: 'session-total' }, node('span', { class: 'muted' }, key('totalSpent')), money(ledger.totalMinor, session.currency),
       node('small', {}, sessionMeta(session))),
-    quickActions(session),
     node('div', { class: 'actions session-actions' }, open ? (session.kind !== 'quick' || !session.expenses.length ? addExpense() : null) : reopen(),
       link(labelled('arrow-right', key('settle')), `settle/${encoded(session.id)}`, 'button'),
       draft && open ? link(key('resume'), `expense/${encoded(session.id)}`, 'button') : null)),
@@ -2862,12 +2988,11 @@ function sessionPage(session, settlement = false) {
       icon('chevron-down')), renderRoster(ui, session.id))));
 }
 
-function transferLine(fromId, toId, amountMinor, currency, forCopy = false) {
-  const formatted = forCopy ? formatMinor(amountMinor, currency) : formatMoney(amountMinor, currency);
-  return `${personName(fromId)} → ${personName(toId)} · ${formatted}`;
+function transferLine(fromId, toId, amountMinor, currency) {
+  return `${personName(fromId)} → ${personName(toId)} · ${formatMoney(amountMinor, currency)}`;
 }
 
-function settlementSection(session, ledger, transfers) {
+function settlementSection(session, ledger, transfers, completion) {
   const open = session.status === 'open';
   const outstanding = transfers.reduce((sum, entry) => sum + entry.amountMinor, 0);
   const balances = ledger.people.map(person => node('div', { class: 'balance-row' }, personChip(person.id),
@@ -2884,27 +3009,37 @@ function settlementSection(session, ledger, transfers) {
       ' ', node('strong', {}, personName(entry.toId))),
       money(entry.amountMinor, session.currency)),
     open ? actions(button(labelled('check', key('recordSuggested')), () => confirmSuggestedPayment(session, entry), {
-      id: `transfer-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'button-quiet',
+      id: `transfer-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'primary',
     }), button(key('recordPartial'), () => paymentDialog(session, entry), {
-      id: `partial-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'button-quiet',
+      id: `partial-${encoded(entry.fromId)}-${encoded(entry.toId)}`,
     })) : null));
   const paymentRows = session.payments.map(entry => node('div', { class: 'row between payment-row' },
     node('div', {}, transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency),
       node('div', { class: 'muted' }, dateText(entry.paymentDate))),
     open ? button(icon('undo-2'), () => confirmPaymentUndo(session, entry),
       { class: 'button-quiet icon-button', 'aria-label': key('undoPayment'), title: key('undoPayment') }) : null));
-  return node('div', { class: 'stack' },
-    node('section', { class: 'stack transfer-section' }, heading(key('transfers'), 2),
-      node('div', { class: 'section-heading settlement-total', dataset: { testid: 'outstanding-total' } },
-        node('span', {}, key('outstandingTotal')), money(outstanding, session.currency)),
-      list(transferRows, 'transfers', key(session.expenses.length ? 'allSettled' : 'noTransfers')),
-      actions(open && session.memberIds.length > 1 ? button(labelled('plus', key('recordPayment')), () => paymentDialog(session),
-        { id: 'manual-repayment', class: 'button-quiet', dataset: { testid: 'manual-repayment' } }) : null)),
-    panel(heading(key('ledger'), 2), list(balances, 'balances'),
+  const lastPayment = session.payments.at(-1);
+  const manual = open && session.memberIds.length > 1 ? button(labelled('plus', key('recordPayment')), () => paymentDialog(session),
+    { id: 'manual-repayment', dataset: { testid: 'manual-repayment' } }) : null;
+  const more = node('details', { class: 'disclosure settlement-more', open: settlementOptionsOpen },
+    node('summary', {}, icon('sliders-horizontal'), node('span', {}, key('moreOptions')), icon('chevron-down')),
+  node('div', { class: 'stack' },
+    node('section', { class: 'stack' }, heading(key('ledger'), 2), list(balances, 'balances'),
       node('details', { class: 'disclosure inner-disclosure' }, node('summary', {}, labelled('sliders-horizontal', key('balanceDetails')),
         icon('chevron-down')), list(details, 'balance-details'))),
-    panel(heading(key('repayments'), 2), list(paymentRows, 'payments', key('noRepayments'))),
-    actions(button(labelled('copy', key('shareSummary')), () => shareSummary(session, ledger, transfers))));
+    node('section', { class: 'stack' }, heading(key('repayments'), 2), list(paymentRows, 'payments', key('noRepayments'))),
+    manual ? actions(manual) : null, quickActions(session)));
+  return node('div', { class: 'stack' },
+    node('div', { class: 'settlement-totals' },
+      node('div', { class: 'settlement-total', dataset: { testid: 'outstanding-total' } },
+        node('span', {}, key('outstandingTotal')), money(outstanding, session.currency)),
+      node('div', { class: 'settlement-total' }, node('span', {}, key('totalSpent')), money(ledger.totalMinor, session.currency))),
+    node('section', { class: 'stack transfer-section' },
+      node('div', { class: 'section-heading' }, heading(key('transfers'), 2),
+        button(labelled('arrow-up-right', key('shareSummary')), () => shareSummary(session, ledger, transfers, outstanding))),
+      list(transferRows, 'transfers', key(session.expenses.length ? 'allSettled' : 'noTransfers')),
+      open && lastPayment ? actions(button(labelled('undo-2', key('undoLastPayment')), () => confirmPaymentUndo(session, lastPayment),
+        { class: 'button-quiet' })) : null), completion, more);
 }
 
 function confirmSuggestedPayment(session, suggested) {
@@ -2950,6 +3085,8 @@ function paymentDialog(session, suggested) {
   };
   const preview = () => {
     verified = null;
+    amount.removeAttribute('aria-invalid');
+    amount.removeAttribute('aria-errormessage');
     warning.textContent = '';
     if (outstanding) outstanding.textContent = '';
     try {
@@ -2969,7 +3106,12 @@ function paymentDialog(session, suggested) {
     submit: problem => {
       let amountMinor;
       try { amountMinor = parseMinor(amount.value, { maxMinor: Number.MAX_SAFE_INTEGER }); }
-      catch { problem.textContent = key('invalidAmount'); return false; }
+      catch {
+        amount.setAttribute('aria-invalid', 'true');
+        amount.setAttribute('aria-errormessage', problem.id);
+        problem.textContent = key('invalidAmount');
+        return false;
+      }
       const limit = paymentLimit();
       const stamp = JSON.stringify([from.value, to.value, amountMinor, limit, raw]);
       if (amountMinor > limit && verified !== stamp) {
@@ -3005,27 +3147,71 @@ function confirmPaymentUndo(session, payment) {
   });
 }
 
-function shareSummary(session, ledger, transfers) {
-  const amount = minor => formatMinor(minor, session.currency);
-  const transfer = entry => transferLine(entry.fromId, entry.toId, entry.amountMinor, session.currency, true);
-  const headingLine = `${sessionName(session)} (${key('total')} ${amount(ledger.totalMinor)})`;
-  const remaining = ['', key('transfers'), ...(transfers.length ? transfers.map(transfer) : [key('noTransfers')])];
-  const simple = [headingLine, ...remaining].join('\n');
-  const detailed = [headingLine, dateText(session.eventDate), '', key('expenses'),
-    ...session.expenses.map(expense => `${expenseName(expense)} · ${key('payer')} ${personName(expense.payerId)} · ${amount(expense.totalMinor)}`),
-    '', key('effectiveShares'), ...ledger.people.map(person => {
-      const share = `${personName(person.id)} · ${amount(person.nominalShareMinor - person.roundingCreditMinor)}`;
-      return person.roundingCreditMinor ? `${share} (${key('credit')} ${amount(person.roundingCreditMinor)})` : share;
-    }), '', key('repayments'), ...(session.payments.length ? session.payments.map(payment =>
-      `${dateText(payment.paymentDate)} · ${transfer(payment)}`) : [key('noRepayments')]), ...remaining].join('\n');
-  const preview = node('textarea', { class: 'summary', readOnly: true, value: simple });
-  const format = select('simple', [['simple', key('summarySimple')], ['detailed', key('summaryDetailed')]]);
+function shareSummary(session, ledger, transfers, outstanding) {
+  const { currency } = session;
+  const format = select('simple', [['simple', key('summarySimple')], ['detailed', key('summaryDetailed')], ['visual', key('summaryVisual')]]);
+  const theme = select(model.preferences.theme, [['light', key('light')], ['dark', key('dark')]]);
+  const language = select(model.preferences.language, [['en', 'English'], ['th', 'ไทย']]);
+  const shareKey = (name, values) => t(language.value, name, values);
+  const shareName = id => displayPersonName(id, language.value);
+  const shareDate = date => formatDate(date, language.value);
+  const title = () => session.name || shareKey(session.kind === 'quick' ? 'quick' : 'newSession');
+  const amount = minor => formatMinor(minor, currency);
+  const transfer = entry => `${shareName(entry.fromId)} → ${shareName(entry.toId)} · ${amount(entry.amountMinor)}`;
+  const preview = node('textarea', { class: 'summary', readOnly: true });
+  const previewField = field(key('summaryPreview'), preview);
   const hint = node('p', { class: 'notice', role: 'status' });
-  format.addEventListener('change', () => {
-    preview.value = format.value === 'detailed' ? detailed : simple;
-    preview.scrollTop = 0;
+  const visual = node('div', { class: 'stack', hidden: true });
+
+  function textSummary(detailed) {
+    const headingLine = `${title()} (${shareKey('total')} ${amount(ledger.totalMinor)})`;
+    const remaining = ['', shareKey('transfers'), ...(transfers.length ? transfers.map(transfer) : [shareKey('noTransfers')])];
+    if (!detailed) return [headingLine, ...remaining].join('\n');
+    return [headingLine, shareDate(session.eventDate), '', shareKey('expenses'),
+      ...session.expenses.map(expense => `${expense.description || shareKey('expense')} · ${shareKey('payer')} ${shareName(expense.payerId)} · ${amount(expense.totalMinor)}`),
+      '', shareKey('effectiveShares'), ...ledger.people.map(person => {
+        const share = `${shareName(person.id)} · ${amount(person.nominalShareMinor - person.roundingCreditMinor)}`;
+        return person.roundingCreditMinor ? `${share} (${shareKey('credit')} ${amount(person.roundingCreditMinor)})` : share;
+      }), '', shareKey('repayments'), ...(session.payments.length ? session.payments.map(payment =>
+        `${shareDate(payment.paymentDate)} · ${transfer(payment)}`) : [shareKey('noRepayments')]), ...remaining].join('\n');
+  }
+
+  function visualCard() {
+    const count = ledger.people.length;
+    const rows = transfers.map(entry => node('div', { class: 'visual-transfer' },
+      node('span', { class: 'visual-transfer-names' }, node('strong', {}, shareName(entry.fromId)),
+        node('span', { 'aria-hidden': 'true' }, ' → '), node('span', { class: 'sr-only' }, ` ${shareKey('to')} `),
+        node('strong', {}, shareName(entry.toId))), money(entry.amountMinor, currency)));
+    return node('article', { class: 'visual-share-card stack', lang: language.value,
+      dataset: { testid: 'visual-share-card', shareTheme: theme.value } },
+    node('div', { class: 'share-brand' }, node('img', { src: './assets/logo.svg', alt: '', width: '24', height: '24' }), 'Neptally'),
+    heading(title(), 3),
+    node('p', { class: 'share-caption' }, node('time', { datetime: session.eventDate }, shareDate(session.eventDate)), ' · ',
+      shareKey(count === 1 ? 'onePerson' : 'peopleCount', { count }), ' · ', currency),
+    node('div', { class: 'visual-share-totals' },
+      node('div', {}, node('small', {}, shareKey('shareTotalExpenses')), money(ledger.totalMinor, currency)),
+      node('div', {}, node('small', {}, shareKey('outstandingTotal')), money(outstanding, currency))),
+    heading(shareKey('transfers'), 3), list(rows, 'visual-transfers', shareKey(session.expenses.length ? 'allSettled' : 'noTransfers')));
+  }
+
+  function updateShare() {
+    const showVisual = format.value === 'visual';
+    const copyButton = modal.querySelector('button[type="submit"]');
+    copyButton.hidden = showVisual;
+    copyButton.disabled = showVisual;
+    copyButton.parentElement.classList.toggle('dialog-pair', !showVisual);
+    previewField.hidden = showVisual;
+    visual.hidden = !showVisual;
     hint.textContent = '';
-  });
+    if (showVisual) {
+      visual.replaceChildren(node('p', { class: 'muted compact-note', lang: language.value }, shareKey('screenshotHint')), visualCard());
+    } else {
+      visual.replaceChildren();
+      preview.value = textSummary(format.value === 'detailed');
+      preview.lang = language.value;
+      preview.scrollTop = 0;
+    }
+  }
   let copying = false;
   async function copy() {
     if (copying) return;
@@ -3044,16 +3230,22 @@ function shareSummary(session, ledger, transfers) {
     }
   }
   dialog({ title: key('shareSummary'), confirmLabel: key('copy'), hideCancel: true,
-    content: [field(key('summaryFormat'), format), field(key('summaryPreview'), preview), hint],
-    submit: () => { void copy(); return false; } });
+    content: [node('div', { class: 'share-controls' }, field(key('summaryFormat'), format), field(key('shareTheme'), theme),
+      field(key('shareLanguage'), language)), previewField, visual, hint],
+    submit: () => { if (format.value !== 'visual') void copy(); return false; } });
+  for (const control of [format, theme, language]) control.addEventListener('change', updateShare);
+  updateShare();
 }
 
-function render(focus = false) {
+function render(focus = false, view = null) {
   if (!model) return;
+  dismissSuggestions();
+  readViewState = null;
   openMenu?.close();
   const rawRoute = location.hash.slice(1) || 'home';
   if (repeatedEntry?.route !== rawRoute) repeatedEntry = null;
   const [route, value] = rawRoute.split('/');
+  settlementOptionsOpen = renderRoute === rawRoute && Boolean(main.querySelector('.settlement-more[open]'));
   if (renderRoute && renderRoute !== rawRoute && rawRoute !== 'main') expenseUndo = null;
   renderRoute = rawRoute;
   let page = null;
@@ -3065,15 +3257,15 @@ function render(focus = false) {
     try {
       const id = decodeURIComponent(value || '');
       const session = sessionOf(id);
-      if (route === 'people') page = peoplePage();
+      if (route === 'people') page = peoplePage(view);
       else if (route === 'history') page = historyPage();
       else if (route === 'settings') page = settingsPage();
       else if (route === 'setup') {
-        page = renderSetup(ui, id === 'quick' ? 'quick' : 'session');
+        page = renderSetup(ui, id === 'quick' ? 'quick' : 'session', view);
         contextual = true;
       } else if (session && ['session', 'settle', 'expense'].includes(route)) {
         page = route === 'expense' && session.status === 'open'
-          ? renderExpense(ui, id, repeatedEntry?.expenseDefaults) : sessionPage(session, route === 'settle');
+          ? renderExpense(ui, id, repeatedEntry?.expenseDefaults, view) : sessionPage(session, route === 'settle');
         contextual = true;
         const origin = history.state?.neptallyOrigin;
         destination = mainTabs.includes(origin) ? origin : 'home';
@@ -3099,7 +3291,7 @@ function render(focus = false) {
     contextHeader = node('div', { class: 'context-header' },
       button(icon('arrow-left'), () => navigate(destination, true), {
         class: 'button-quiet icon-button', 'aria-label': backLabel, title: backLabel,
-      }), node('div', { class: 'context-title' }, title, subtitle));
+      }), node('div', { class: 'context-title' }, title, subtitle), headerShortcuts());
     if (titleGroup.classList.contains('page-heading') && !titleGroup.childElementCount) titleGroup.remove();
   }
   main.replaceChildren(node('div', { class: 'stack' },

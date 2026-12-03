@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import {
   action, appPath, backToSession, chooseExpenseAction, createSession, dialog, enterExpense, field, onlySession,
-  openSettlement, quickSplit, storedDocument, storedRaw, submitManualRepayment, test, testRow,
+  openMoreOptions, openSettlement, quickSplit, storedDocument, storedRaw, submitManualRepayment, test, testRow,
 } from './support.js'
 
 test.beforeEach(async ({ page }) => {
@@ -126,6 +126,7 @@ test('C04 item rows derive the bill total and allocate according to each row', a
   await expect(page.getByTestId('allocation-preview')).toContainText('¥220.00')
   await action(main, 'Save & view settlement').click()
   await openSettlement(main)
+  await openMoreOptions(main)
   const balance = testRow(page.getByTestId('balances'), 'Aster')
   await expect(balance).toContainText(/To receive\s*¥156\.00/)
   const detail = testRow(page.getByTestId('balance-details'), 'Aster')
@@ -202,6 +203,7 @@ test('C07 preserves repayments through corrections and records only confirmed ov
   expect(afterUndo.payments).toEqual(afterOverpayment.payments)
 
   await openSettlement(main)
+  await openMoreOptions(main)
   const overpaymentRow = testRow(page.getByTestId('payments'), /7\.00/)
   await action(overpaymentRow, 'Undo repayment').click()
   await action(dialog(page), /^(undo|confirm)/i).click()

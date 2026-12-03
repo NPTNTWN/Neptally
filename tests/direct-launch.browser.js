@@ -228,6 +228,7 @@ test('Quick Split custom and itemized modes, discard, and conversion in Chrome',
     assert.equal(custom.expenses[0].payerId, 'owner');
     assert.equal(Object.hasOwn(custom.expenses[0].allocation.nominalShares, 'owner'), false);
 
+    await page.getByText('More options', { exact: true }).click();
     await button('Convert to session').click();
     await button('Cancel', dialog).click();
     await expect(page.getByTestId('outstanding-total')).toContainText('¥12.50');

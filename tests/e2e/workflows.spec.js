@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import {
   action, appPath, backToSession, chooseExpenseAction, createSession, dialog, enterExpense, field, navigate, onlySession, openSettlement,
-  quickSplit, startSetup, storedDocument, test, testRow,
+  openMoreOptions, quickSplit, startSetup, storedDocument, test, testRow,
 } from './support.js'
 
 test.beforeEach(async ({ page }) => {
@@ -118,6 +118,7 @@ for (const scenario of [
     await expect(action(main, 'Back')).toBeVisible()
     await action(main, 'Mark as paid').click()
     await action(dialog(page), 'Confirm').click()
+    await openMoreOptions(main)
     await action(main, 'Convert to session').click()
     const modal = dialog(page)
     await expect(modal).toContainText(/convert/i)

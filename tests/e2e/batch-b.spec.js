@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { allocateEqual } from '../../calculations.js'
 import { createEmptyDocument, validateDocument } from '../../storage.js'
-import { action, appPath, chooseExpenseAction, createSession, dialog, enterExpense, field, navigate, quickSplit, storedDocument, test, testRow } from './support.js'
+import { action, appPath, chooseExpenseAction, createSession, dialog, enterExpense, field, navigate, openMoreOptions, quickSplit, storedDocument, test, testRow } from './support.js'
 
 const stamp = '2026-11-30T09:30:00.000Z'
 const date = '2026-11-30'
@@ -99,11 +99,13 @@ test('moves one original expense with its ID and money in one storage revision',
   await action(main, 'Save & view settlement').click()
   const before = await storedDocument(page)
   const [destination, source] = before.sessions
+  await openMoreOptions(main)
   await action(main, 'Move to existing session').click()
   await field(dialog(page), 'Destination session').selectOption(destination.id)
   await expect(dialog(page)).toContainText('¥37.01')
   await action(dialog(page), 'Cancel').click()
   expect(await storedDocument(page)).toEqual(before)
+  await openMoreOptions(main)
   await action(main, 'Move to existing session').click()
   await field(dialog(page), 'Destination session').selectOption(destination.id)
   await page.evaluate(() => {
@@ -141,6 +143,7 @@ test('incompatible moves and a failed storage write leave both sessions intact',
     const doc = fixture()
     makeIncompatible(doc)
     const main = await loadFixture(page, doc, 'settle/quick')
+    await openMoreOptions(main)
     await action(main, 'Move to existing session').click()
     await expect(dialog(page)).toContainText('No compatible move.')
     await expect(action(dialog(page), 'Move expense')).toHaveCount(0)
@@ -149,6 +152,7 @@ test('incompatible moves and a failed storage write leave both sessions intact',
   }
   const opened = fixture()
   const stale = await loadFixture(page, opened, 'settle/quick')
+  await openMoreOptions(stale)
   await action(stale, 'Move to existing session').click()
   await field(dialog(page), 'Destination session').selectOption('trip')
   const newer = structuredClone(opened)
@@ -162,6 +166,7 @@ test('incompatible moves and a failed storage write leave both sessions intact',
 
   const doc = fixture()
   const main = await loadFixture(page, doc, 'settle/quick')
+  await openMoreOptions(main)
   await action(main, 'Move to existing session').click()
   await field(dialog(page), 'Destination session').selectOption('trip')
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Synthetic storage error', 'QuotaExceededError') } })
@@ -199,12 +204,14 @@ test('duplicate review preserves a draft and moving a duplicate requires explici
   await action(dialog(page), 'Save as a separate expense').click()
   const before = await storedDocument(page)
   expect(before.sessions).toHaveLength(2)
+  await openMoreOptions(main)
   await action(main, 'Move to existing session').click()
   await field(dialog(page), 'Destination session').selectOption('trip')
   await action(dialog(page), 'Move expense').click()
   await expect(dialog(page)).toHaveAccessibleName('Possible duplicate expense')
   await action(dialog(page), 'Cancel').click()
   expect(await storedDocument(page)).toEqual(before)
+  await openMoreOptions(main)
   await action(main, 'Move to existing session').click()
   await field(dialog(page), 'Destination session').selectOption('trip')
   await action(dialog(page), 'Move expense').click()
@@ -235,7 +242,7 @@ test('partial payment preselects the transfer, confirms overpayment and supports
   await action(modal, 'Confirm').click()
   await expect(page.getByTestId('outstanding-total')).toContainText('¥2.75')
   expect((await storedDocument(page)).sessions[1].payments[0]).toMatchObject({ fromId: 'aster', toId: 'owner', amountMinor: 225 })
-  await action(main, 'Undo repayment').click()
+  await action(main, 'Undo last repayment').click()
   await action(modal, 'Confirm').click()
   await expect(page.getByTestId('outstanding-total')).toContainText('¥5.00')
   expect((await storedDocument(page)).sessions[1].payments).toHaveLength(0)

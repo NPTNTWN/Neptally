@@ -51,6 +51,17 @@ function fixture({ theme, language, empty }, route) {
     currency: 'THB', memberIds: ['self', 'space'],
     expenses: [expense('coffee', 'Coffee', 8500, 'self', ['self'])], payments: [],
   });
+  if (route === 'settle/large-group') {
+    const memberIds = ['self'];
+    for (let number = 1; number <= 12; number++) {
+      const id = `test-person-${number}`;
+      memberIds.push(id);
+      doc.people.push({ id, name: number % 2 ? `Synthetic Family Group Participant ${number}`
+        : `ผู้เข้าร่วมตัวอย่างชื่อยาวสำหรับกลุ่มทดสอบ${number}`, archived: false, createdAt: now, updatedAt: now });
+    }
+    doc.sessions.push({ ...shared, id: 'large-group', kind: 'session', name: 'Synthetic group trip', status: 'open',
+      completedAt: null, currency: 'THB', memberIds, expenses: [expense('group-bill', 'Group meal', 13000, 'self', memberIds)], payments: [] });
+  }
   if (route === 'setup/quick') doc.drafts.setup = {
     mode: 'setup', kind: 'quick', name: 'Dinner', eventDate: date, currency: 'CNY',
     memberIds: ['self', 'space', 'ploy'],
@@ -67,13 +78,16 @@ const screens = {
   expense: 'expense/dinner', itemized: 'expense/dinner', settlement: 'settle/dinner', summary: 'settle/dinner',
   people: 'people', history: 'history', settings: 'settings', menu: 'session/dinner',
 };
+const shareScreens = { 'people-expanded': 'people', 'settlement-expanded': 'settle/dinner',
+  'visual-share': 'settle/dinner', 'visual-large': 'settle/large-group' };
 const cases = [
-  { width: 320, height: 568, theme: 'dark', language: 'th', screens: Object.keys(screens) },
-  { width: 375, height: 667, theme: 'light', language: 'en', screens: ['home', 'quick', 'setup', 'expense', 'settings'] },
-  { width: 390, height: 844, theme: 'dark', language: 'en', screens: ['home', 'session', 'expense', 'itemized', 'settlement', 'summary', 'menu'] },
+  { width: 320, height: 568, theme: 'dark', language: 'th', screens: [...Object.keys(screens), 'visual-share'] },
+  { width: 375, height: 667, theme: 'light', language: 'en', screens: ['home', 'quick', 'setup', 'expense', 'settings', 'people', 'people-expanded'] },
+  { width: 390, height: 844, theme: 'dark', language: 'en', screens: ['home', 'session', 'expense', 'itemized', 'settlement', 'summary', 'menu', 'settlement-expanded', 'visual-share', 'visual-large'] },
   { width: 430, height: 932, theme: 'light', language: 'th', empty: true, screens: ['home', 'people', 'history', 'settings'] },
+  { width: 430, height: 932, theme: 'light', language: 'th', screens: ['visual-share'] },
   { width: 768, height: 1024, theme: 'dark', language: 'th', screens: ['home', 'quick', 'setup', 'people', 'history', 'settings'] },
-  { width: 1440, height: 900, theme: 'light', language: 'en', screens: Object.keys(screens) },
+  { width: 1440, height: 900, theme: 'light', language: 'en', screens: [...Object.keys(screens), 'visual-share'] },
 ];
 
 async function waitForServer() {
@@ -99,7 +113,7 @@ try {
       const context = await browser.newContext({ viewport: { width, height }, hasTouch: width <= 768, locale: language, colorScheme: theme });
       try {
         for (const screen of profile.screens) {
-          const route = screens[screen];
+          const route = screens[screen] ?? shareScreens[screen];
           const page = await context.newPage();
           const errors = [];
           page.on('pageerror', error => errors.push(error.message));
@@ -114,7 +128,21 @@ try {
             await page.getByRole('radio', { name: t(language, 'itemized'), exact: true }).check();
             await page.getByLabel(t(language, 'itemName'), { exact: true }).fill('Synthetic item');
           }
-          if (screen === 'summary') await page.getByRole('button', { name: t(language, 'shareSummary'), exact: true }).click();
+          if (screen === 'people-expanded') await page.getByRole('button', { name: t(language, 'add'), exact: true }).click();
+          if (screen === 'settlement-expanded') {
+            await page.getByText(t(language, 'moreOptions'), { exact: true }).click();
+            await page.getByTestId('balances').scrollIntoViewIfNeeded();
+          }
+          const isVisual = screen.startsWith('visual-');
+          if (screen === 'summary' || isVisual) await page.getByRole('button', { name: t(language, 'shareSummary'), exact: true }).click();
+          const card = page.getByTestId('visual-share-card');
+          if (isVisual) {
+            await page.getByLabel(t(language, 'summaryFormat'), { exact: true }).selectOption('visual');
+            const expectedRows = screen === 'visual-large' ? 12 : await page.getByTestId('transfers').locator('.transfer-card').count();
+            if (await card.locator('.visual-transfer').count() !== expectedRows || await card.evaluate(element => element.scrollWidth > element.clientWidth + 1)) {
+              throw new Error(`${screen} ${width} does not fit or omits transfers`);
+            }
+          }
           if (screen === 'menu') await page.getByTestId('session-actions').getByRole('button').first().click();
           const editing = ['quick', 'expense', 'itemized'].includes(screen) && width <= 768;
           const actual = await page.evaluate(() => ({
@@ -135,6 +163,15 @@ try {
             if (!buttons.length || buttons.includes(false)) throw new Error(`${screen} ${width} has a clipped Save action`);
           }
           await page.screenshot({ path: `${output}${width}-${language}-${theme}-${screen}.png`, animations: 'disabled' });
+          if (screen === 'visual-large') {
+            // Capture the same rendered card in full for review outside the scrollable dialog.
+            await card.evaluate(element => {
+              element.style.width = `${element.getBoundingClientRect().width}px`;
+              document.body.replaceChildren(element);
+            });
+            await card.screenshot({ path: `${output}${width}-${language}-${theme}-${screen}-card.png`, animations: 'disabled' });
+            count += 1;
+          }
           if (errors.length) throw new Error(`${screen} ${width} ${theme}: ${errors.join(', ')}`);
           count += 1;
           await page.close();

@@ -1,7 +1,7 @@
 # Neptally — Development package
 Shared expenses, simplified. A project by NPTNTWN.
 
-**Status** — Development build 0.4.7. Release requires real-device acceptance and separate owner approval.
+**Status** — Development build 0.4.8. Release requires real-device acceptance and separate owner approval.
 
 ## Start here
 1. Read docs/SPEC.md — approved V1 scope and product decisions.
@@ -21,7 +21,7 @@ AGENTS.md — ongoing AI rules; docs/MAINTENANCE.md — file map and reusable ch
 
 Keep the project files together and double-click `index.html`. Open it with Chrome if another browser is your default. The folder includes everything needed to launch.
 
-Chrome may keep file-based saves tied to the file location and browser profile. Export a JSON backup from Settings before moving the folder or changing profiles. To bring existing records from localhost or a hosted copy, export there and restore the JSON in the file-based copy. In Settlement, Share summary lets you preview Simple or Detailed text. If automatic clipboard access is denied, select and copy the preview manually.
+Chrome may keep file-based saves tied to the file location and browser profile. Export a JSON backup from Settings before moving the folder or changing profiles. To bring existing records from localhost or a hosted copy, export there and restore the JSON in the file-based copy. Settlement keeps amounts and transfers visible, with advanced controls under More options. Share summary offers Simple and Detailed text or a Visual card for screenshots. Its theme and language settings apply only to the preview. If automatic clipboard access is denied, select and copy the text preview manually.
 
 ## Test locally
 
