@@ -38,4 +38,4 @@ Approve one task or level at a time. Keep a separate backup of the working folde
 - Translation issue: specify EN/TH label and screen; keep user-entered names unchanged.
 
 ## Interface consistency
-Align repeated controls consistently. Use rounded inset segmented selections and keep selection distinct from keyboard focus. Navigation rows fill their available width and end with a chevron; disclosure icons remain consistent. Structure dialogs with a clear title, summary and actions. Reuse existing theme variables and components.
+Future changes must align repeated controls and icons consistently. Give equivalent controls equal dimensions, rows a consistent minimum height, and content containers room to grow. Keep typography and spacing hierarchical and allow English and Thai text to wrap at narrow widths. Use rounded inset segmented selections and keep selection distinct from keyboard focus. Navigation rows fill their available width and end with a chevron; disclosure icons remain consistent. Structure dialogs with a clear title, summary and actions. Reuse existing theme variables and components.

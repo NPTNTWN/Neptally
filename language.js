@@ -181,6 +181,8 @@ export function formatDate(date, language) {
 // Task-based help content; all examples use whole baht amounts.
 export const help = {
   en: {
+    descriptions: ['Split one bill', 'Track bills together', 'Choose how to share', 'Review and record payments', 'Send a clear summary', 'Keep your data safe'],
+    visuals: [['Dinner · ฿600', 'A paid ฿600', 'B → A ฿200 · C → A ฿200'], ['Trip', 'Lunch · ฿300', 'Taxi · ฿200', 'Total · ฿500'], null, ['B → A · ฿200', 'Pay separately, then record'], ['Trip · ฿600', 'B → A · ฿200', 'C → A · ฿200'], ['Settings → Download JSON', 'Safe storage → Restore']],
     title: 'Help Center', intro: 'New to Neptally?', faq: 'Frequently asked questions', details: 'More details',
     topics: [
       { title: 'Quick Split', icon: 'zap', steps: ['Enter the amount and description.', 'Select the people sharing and who paid.', 'Save and view Settlement.'], action: 'Start splitting', detail: 'Drafts stay out of totals until saved. From Settlement you can convert a bill to a session. Moving requires an open session with matching currency and active people, no drafts on either record, and no repayments on the bill.' },
@@ -199,6 +201,8 @@ export const help = {
     ],
   },
   th: {
+    descriptions: ['หารค่าใช้จ่ายหนึ่งบิล', 'เก็บหลายบิลไว้ด้วยกัน', 'เลือกวิธีแบ่งค่าใช้จ่าย', 'ตรวจสอบและบันทึกยอดคืน', 'ส่งสรุปยอดให้เพื่อน', 'เก็บข้อมูลให้ปลอดภัย'],
+    visuals: [['มื้อเย็น · ฿600', 'A จ่าย ฿600', 'B → A ฿200 · C → A ฿200'], ['ทริป', 'อาหาร · ฿300', 'แท็กซี่ · ฿200', 'รวม · ฿500'], null, ['B → A · ฿200', 'โอนแยก แล้วบันทึกยอด'], ['ทริป · ฿600', 'B → A · ฿200', 'C → A · ฿200'], ['ตั้งค่า → ดาวน์โหลด JSON', 'เก็บให้ปลอดภัย → กู้คืน']],
     title: 'ศูนย์ช่วยเหลือ', intro: 'เพิ่งเริ่มใช้ Neptally?', faq: 'คำถามที่พบบ่อย', details: 'รายละเอียดเพิ่มเติม',
     topics: [
       { title: 'หารบิล', icon: 'zap', steps: ['ระบุยอดเงินและรายละเอียด', 'เลือกคนที่ร่วมหารและผู้จ่าย', 'บันทึกแล้วดูสรุปยอด'], action: 'เริ่มหารบิล', detail: 'แบบร่างจะไม่รวมในยอดจนกว่าจะบันทึก เปลี่ยนบิลเป็นกลุ่มได้จากหน้าสรุปยอด หากย้ายบิล กลุ่มปลายทางต้องเปิดอยู่ ใช้สกุลเงินและรายชื่อที่ยังอยู่ตรงกัน ทั้งสองรายการต้องไม่มีแบบร่าง และบิลต้องไม่มีรายการชำระ' },

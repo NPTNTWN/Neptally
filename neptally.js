@@ -224,6 +224,8 @@ function formatDate(date, language) {
 // Task-based help content; all examples use whole baht amounts.
 const help = {
   en: {
+    descriptions: ['Split one bill', 'Track bills together', 'Choose how to share', 'Review and record payments', 'Send a clear summary', 'Keep your data safe'],
+    visuals: [['Dinner · ฿600', 'A paid ฿600', 'B → A ฿200 · C → A ฿200'], ['Trip', 'Lunch · ฿300', 'Taxi · ฿200', 'Total · ฿500'], null, ['B → A · ฿200', 'Pay separately, then record'], ['Trip · ฿600', 'B → A · ฿200', 'C → A · ฿200'], ['Settings → Download JSON', 'Safe storage → Restore']],
     title: 'Help Center', intro: 'New to Neptally?', faq: 'Frequently asked questions', details: 'More details',
     topics: [
       { title: 'Quick Split', icon: 'zap', steps: ['Enter the amount and description.', 'Select the people sharing and who paid.', 'Save and view Settlement.'], action: 'Start splitting', detail: 'Drafts stay out of totals until saved. From Settlement you can convert a bill to a session. Moving requires an open session with matching currency and active people, no drafts on either record, and no repayments on the bill.' },
@@ -242,6 +244,8 @@ const help = {
     ],
   },
   th: {
+    descriptions: ['หารค่าใช้จ่ายหนึ่งบิล', 'เก็บหลายบิลไว้ด้วยกัน', 'เลือกวิธีแบ่งค่าใช้จ่าย', 'ตรวจสอบและบันทึกยอดคืน', 'ส่งสรุปยอดให้เพื่อน', 'เก็บข้อมูลให้ปลอดภัย'],
+    visuals: [['มื้อเย็น · ฿600', 'A จ่าย ฿600', 'B → A ฿200 · C → A ฿200'], ['ทริป', 'อาหาร · ฿300', 'แท็กซี่ · ฿200', 'รวม · ฿500'], null, ['B → A · ฿200', 'โอนแยก แล้วบันทึกยอด'], ['ทริป · ฿600', 'B → A · ฿200', 'C → A · ฿200'], ['ตั้งค่า → ดาวน์โหลด JSON', 'เก็บให้ปลอดภัย → กู้คืน']],
     title: 'ศูนย์ช่วยเหลือ', intro: 'เพิ่งเริ่มใช้ Neptally?', faq: 'คำถามที่พบบ่อย', details: 'รายละเอียดเพิ่มเติม',
     topics: [
       { title: 'หารบิล', icon: 'zap', steps: ['ระบุยอดเงินและรายละเอียด', 'เลือกคนที่ร่วมหารและผู้จ่าย', 'บันทึกแล้วดูสรุปยอด'], action: 'เริ่มหารบิล', detail: 'แบบร่างจะไม่รวมในยอดจนกว่าจะบันทึก เปลี่ยนบิลเป็นกลุ่มได้จากหน้าสรุปยอด หากย้ายบิล กลุ่มปลายทางต้องเปิดอยู่ ใช้สกุลเงินและรายชื่อที่ยังอยู่ตรงกัน ทั้งสองรายการต้องไม่มีแบบร่าง และบิลต้องไม่มีรายการชำระ' },
@@ -2159,7 +2163,7 @@ const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exp
 const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
   findDuplicateExpense, confirmDuplicate, dismissSuggestions } = modules.expenses;
 
-const VERSION = '0.4.11';
+const VERSION = '0.4.12';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -2214,8 +2218,15 @@ const actions = (...children) => node('div', { class: 'actions' }, children);
 const icon = name => node('span', { class: 'icon', 'aria-hidden': 'true',
   style: `--icon: var(--neptally-icon-${name}, url("./assets/icons/${name}.svg"))` });
 const labelled = (name, label) => [icon(name), label];
+let touchActivation = false;
+document.addEventListener('pointerdown', event => { touchActivation = event.pointerType === 'touch'; }, true);
+document.addEventListener('keydown', () => {
+  touchActivation = false;
+  document.querySelectorAll('button[data-touch-focus]').forEach(control => delete control.dataset.touchFocus);
+}, true);
 const button = (label, onClick, options = {}) => node('button', { type: 'button', ...options, onclick: event => {
-  // A touch activation in WebKit can leave focus on the previous element.
+  // WebKit needs the activated control focused for menu and dialog focus restoration.
+  if (touchActivation) event.currentTarget.dataset.touchFocus = 'true';
   event.currentTarget.focus({ preventScroll: true });
   onClick(event);
 } }, label);
@@ -2300,7 +2311,9 @@ function overflow(id, items, testid) {
     if (content.getBoundingClientRect().bottom > window.innerHeight - nav.offsetHeight) {
       content.classList.add('above');
     }
-    content.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+    const firstItem = content.querySelector('button:not(:disabled)');
+    if (firstItem && touchActivation) firstItem.dataset.touchFocus = 'true';
+    firstItem?.focus({ preventScroll: true });
   }
   element.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !content.hidden) {
@@ -2509,7 +2522,9 @@ function switchLanguage() {
     if (state.value !== undefined) control.value = state.value;
     if (state.selectedContact) control.dataset.selectedContact = state.selectedContact;
   });
-  document.getElementById('language-toggle')?.focus({ preventScroll: true });
+  const languageToggle = document.getElementById('language-toggle');
+  if (languageToggle && touchActivation) languageToggle.dataset.touchFocus = 'true';
+  languageToggle?.focus({ preventScroll: true });
   window.scrollTo(x, y);
 }
 
@@ -2728,7 +2743,9 @@ function settingsPage() {
     const controls = options.map(([value, text]) => button(text, () => {
       if (value === model.preferences[property]) return;
       if (!saveSetting(doc => { doc.preferences[property] = value; }, success)) return;
-      document.querySelector('[data-preference="' + property + '"] button[data-value="' + value + '"]')?.focus();
+      const selected = document.querySelector('[data-preference="' + property + '"] button[data-value="' + value + '"]');
+      if (selected && touchActivation) selected.dataset.touchFocus = 'true';
+      selected?.focus();
     }, { 'aria-pressed': String(prefs[property] === value), dataset: { value } }));
     group.append(...controls);
     group.addEventListener('keydown', event => {
@@ -2800,18 +2817,27 @@ function helpPage(index) {
   const topic = Number.isInteger(index) ? content.topics[index] : null;
   if (!topic) return node('div', { class: 'stack' },
     heading(content.title),
-    node('div', { class: 'help-topics' }, content.topics.map((item, i) =>
-      link([icon(item.icon), node('span', {}, item.title), icon('chevron-right')], 'help/' + i, 'help-topic'))),
-    node('section', { class: 'stack help-faq' }, heading(content.faq, 2), content.faqs.map(([question, answer]) =>
-      node('details', {}, node('summary', {}, question), node('p', {}, answer)))));
+    node('div', { class: 'help-topics' }, content.topics.map((item, i) => {
+      const card = link([node('span', { class: 'help-topic-icons' }, icon(item.icon), icon('chevron-right')),
+        node('strong', {}, item.title), node('span', { class: 'help-topic-description', id: 'help-description-' + i }, content.descriptions[i])], 'help/' + i, 'help-topic');
+      card.setAttribute('aria-label', item.title);
+      card.setAttribute('aria-describedby', 'help-description-' + i);
+      return card;
+    })),
+    node('section', { class: 'stack help-faq' }, heading(content.faq, 2),
+      node('div', { class: 'help-faq-panel' }, content.faqs.map(([question, answer]) =>
+        node('details', {}, node('summary', {}, node('span', {}, question), icon('chevron-down')), node('p', {}, answer))))));
+  const examples = topic.examples || content.visuals[index];
   return node('div', { class: 'stack' }, heading(topic.title),
-    node('ol', { class: 'help-steps' }, topic.steps.map(step => node('li', {}, step))),
-    topic.examples ? node('div', { class: 'help-example' }, topic.examples.map(example => node('p', {}, example))) : null,
-    node('details', { class: 'help-detail' }, node('summary', {}, content.details), node('p', {}, topic.detail)),
+    node('ol', { class: 'help-steps' }, topic.steps.map((step, i) => node('li', {},
+      node('span', { class: 'help-step-number', 'aria-hidden': 'true' }, String(i + 1)), node('span', {}, step)))),
+    examples ? node('div', { class: 'help-example' }, examples.map((example, i) =>
+      node('p', { class: i === 0 ? 'help-example-title' : '' }, i === 0 ? icon(['receipt', 'folder', 'users', 'arrow-right', 'copy', 'download'][index]) : null, example))) : null,
+    node('details', { class: 'help-detail' }, node('summary', {}, node('span', {}, content.details), icon('chevron-down')), node('p', {}, topic.detail)),
     topic.action ? button(topic.action, () => {
       if (index === 5) navigate('settings');
       else openSetup(ui, index === 0 ? 'quick' : 'session');
-    }, { class: 'button' }) : null);
+    }, { class: 'primary' }) : null);
 }
 
 function startExpense(session) {

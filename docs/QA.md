@@ -82,3 +82,11 @@ Firefox is unverified: Playwright failed to create a page before the application
 ## Local evidence for 0.4.11
 
 Targeted checks used synthetic records. The financial and storage unit suite passed 38 tests; Chromium passed 12 component and regression checks, four final contact checks and a Thai deletion check. WebKit passed eight targeted checks. Firefox and physical-device testing remain unverified. The generated bundle consistency and `git diff --check` passed. These checks do not constitute full release qualification.
+
+
+## UI component checks
+For future UI changes, verify the component standards in [SPEC.md](SPEC.md#ui-component-standards), including equivalent control dimensions, growing rows and content, English/Thai wrapping, keyboard focus and touch states. Check navigation, disclosures, dialog warnings and financial values at relevant narrow and wide sizes without clipping.
+
+## Local evidence for 0.4.12
+
+Targeted checks used synthetic records. The financial and storage unit suite passed 38 tests. Fourteen final Chromium and WebKit Help checks passed; an earlier combined run passed 20 Help and component checks across both engines. Firefox and physical-device testing remain unverified. WebKit emulation does not establish behavior on a physical iPhone. Generated-bundle consistency and `git diff --check` passed. These checks do not constitute full release qualification.

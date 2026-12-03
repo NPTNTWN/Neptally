@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.12 — Design consistency
+
+- Refined shared touch, keyboard, hover and responsive component states.
+- Updated the Help Center with task cards, compact FAQs and visual tutorials.
+
 ## 0.4.11 — Interface polish
 
 - Refined Settings preferences, Help navigation, deletion summaries and People actions.
