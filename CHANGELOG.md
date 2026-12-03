@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.11 — Interface polish
+
+- Refined Settings preferences, Help navigation, deletion summaries and People actions.
+
 ## 0.4.10 — Help and everyday usability
 
 - Added a bilingual task-based Help Center, optional empty-home introduction and guarded shortcuts.

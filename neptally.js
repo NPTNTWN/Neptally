@@ -5,6 +5,7 @@
 const modules = {};
 if (location.protocol === 'file:') {
   const icons = {
+  "archive": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHdpZHRoPSIyMCIgaGVpZ2h0PSI1IiB4PSIyIiB5PSIzIiByeD0iMSIvPjxwYXRoIGQ9Ik00IDh2MTFhMiAyIDAgMCAwIDIgMmgxMmEyIDIgMCAwIDAgMi0yVjhNMTAgMTJoNCIvPjwvc3ZnPg0K",
   "arrow-left": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM1OTk3Y2EiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtMTIgMTktNy03IDctNyIvPjxwYXRoIGQ9Ik0xOSAxMkg1Ii8+PC9zdmc+Cg==",
   "arrow-right": "data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNNSAxMmgxNCIgLz4KICA8cGF0aCBkPSJtMTIgNSA3IDctNyA3IiAvPgo8L3N2Zz4K",
   "arrow-up-right": "data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNNyA3aDEwdjEwIiAvPgogIDxwYXRoIGQ9Ik03IDE3IDE3IDciIC8+Cjwvc3ZnPgo=",
@@ -102,6 +103,9 @@ const strings = {
   cancel: ['Cancel', 'ยกเลิก'], confirm: ['Confirm', 'ยืนยัน'], undo: ['Undo', 'เลิกทำ'], close: ['Close', 'ปิด'],
   removeExpense: ['Delete expense?', "ลบค่าใช้จ่ายนี้ไหม?"], deletedExpense: ['Expense deleted.', 'ลบค่าใช้จ่ายแล้ว'],
   deleteEditDraft: ['This also discards the edit draft for this expense.', "แบบร่างที่แก้ไขค่าใช้จ่ายนี้ไว้จะถูกลบด้วย"],
+  affectedPayments: ['Repayments: {count}', 'บันทึกการจ่ายคืน: {count}'], affectedDrafts: ['Drafts: {count}', 'แบบร่าง: {count}'],
+  deleteConsequences: ['Related expenses, repayment history and drafts will be deleted. Saved contacts and other records remain.', 'ค่าใช้จ่าย ประวัติการจ่ายคืน และแบบร่างที่เกี่ยวข้องจะถูกลบ รายชื่อและรายการอื่นยังคงอยู่'],
+  deleteIrreversible: ['Deletion cannot be undone.', 'ลบแล้วจะย้อนกลับไม่ได้'], deleteOutstanding: ['Outstanding payments are not considered paid.', 'ยอดที่ยังค้างไม่ได้ถือว่าจ่ายแล้ว'],
   editBill: ['Edit bill', 'แก้ไขบิล'], deleteBill: ['Delete bill', 'ลบบิล'], editGroup: ['Edit group', 'แก้ไขกลุ่ม'], deleteGroup: ['Delete group', 'ลบกลุ่ม'],
   deleteBillQuestion: ['Delete this bill?', 'ลบบิลนี้ไหม?'], deleteGroupQuestion: ['Delete this group?', 'ลบกลุ่มนี้ไหม?'],
   deleteRecordDetails: ['Expenses: {expenses} · Repayments: {payments} · Drafts: {drafts}. These will be removed.', 'ค่าใช้จ่าย: {expenses} · บันทึกการจ่ายคืน: {payments} · แบบร่าง: {drafts} รายการเหล่านี้จะถูกลบ'],
@@ -2155,7 +2159,7 @@ const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exp
 const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
   findDuplicateExpense, confirmDuplicate, dismissSuggestions } = modules.expenses;
 
-const VERSION = '0.4.10';
+const VERSION = '0.4.11';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -2646,14 +2650,14 @@ function peoplePage(view) {
   ui.preserveView(() => ({ contactOpen: !create.hidden }));
   const people = others.map(person => node('div', { class: 'people-row' }, node('span', { class: 'row' }, personChip(person.id),
     person.archived ? ` · ${key('archived')}` : ''),
-  actions(button(icon('pencil'), () => rename(person, 'person'), {
-    id: `rename-person-${encoded(person.id)}`, class: 'button-quiet icon-button', 'aria-label': key('rename'), title: key('rename'),
-  }), button(icon(person.archived ? 'undo-2' : 'folder'), () => change(doc => {
+  actions(button(icon(person.archived ? 'undo-2' : 'archive'), () => change(doc => {
       const current = doc.people.find(entry => entry.id === person.id);
       current.archived = !current.archived;
       current.updatedAt = new Date().toISOString();
     }), { class: 'button-quiet icon-button', 'aria-label': key(person.archived ? 'restorePerson' : 'archive'),
-      title: key(person.archived ? 'restorePerson' : 'archive') }))));
+      title: key(person.archived ? 'restorePerson' : 'archive') }), button(icon('pencil'), () => rename(person, 'person'), {
+    id: `rename-person-${encoded(person.id)}`, class: 'button-quiet icon-button', 'aria-label': key('edit'), title: key('edit'),
+  }))));
   const groupName = textInput('', { maxlength: 160, required: true });
   const choices = model.people.filter(person => !person.archived).map(person => {
     const check = node('input', { type: 'checkbox', value: person.id });
@@ -2678,8 +2682,8 @@ function peoplePage(view) {
   return node('div', { class: 'stack' }, node('header', { class: 'page-heading' }, heading(labelled('user-round', key('people'))),
     node('p', { class: 'muted' }, key('peopleHint'))),
     panel(node('div', { class: 'section-heading' }, heading(key('savedPeople'), 2), toggleContact), create,
-      node('div', { class: 'row between' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), node('small', {}, key('self'))),
-        button(labelled('pencil', key('edit')), editProfile, { class: 'button-quiet' })),
+      node('div', { class: 'people-row self-row' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), node('small', {}, key('self'))),
+        button(icon('pencil'), editProfile, { class: 'button-quiet icon-button', 'aria-label': key('edit'), title: key('edit') })),
       list(people, 'contacts', key('emptyPeople'))),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('groups')), icon('chevron-down')),
       createGroup, list(groups, 'groups', key('noGroups'))));
@@ -2787,7 +2791,7 @@ function settingsPage() {
       catch { toast(key('exportFailed'), true); }
     }, { class: 'button-quiet settings-row' }), restoreAction,
     disclosure('privacyStorage', 'info', node('p', {}, key('privacy')))),
-    group(key('support'), link(labelled('info', help[prefs.language].title), 'help', 'settings-row'),
+    group(key('support'), link([node('span', {}, labelled('info', help[prefs.language].title)), icon('chevron-right')], 'help', 'settings-row settings-nav'),
     node('div', { class: 'settings-row' }, node('span', {}, labelled('info', key('version'))), node('span', { class: 'muted' }, VERSION))));
 }
 
@@ -2840,12 +2844,16 @@ function deleteSession(session) {
   const ledger = deriveLedger(session);
   const outstanding = suggestTransfers(ledger).reduce((sum, transfer) => sum + transfer.amountMinor, 0);
   const drafts = Object.hasOwn(model.drafts.bySessionId, session.id) ? 1 : 0;
-  dialog({ title: key(session.kind === 'quick' ? 'deleteBillQuestion' : 'deleteGroupQuestion'),
-    content: [node('p', {}, node('strong', {}, sessionName(session))),
-      node('p', {}, key('totalSpent') + ': ', money(ledger.totalMinor, session.currency)),
-      outstanding ? node('p', {}, key('outstandingTotal') + ': ', money(outstanding, session.currency)) : null,
-      node('p', {}, key('deleteRecordDetails', { expenses: session.expenses.length, payments: session.payments.length, drafts })),
-      node('p', {}, key('deleteRecordConsequence'))], confirmLabel: key(session.kind === 'quick' ? 'deleteBill' : 'deleteGroup'), danger: true,
+  dialog({ title: labelled('trash', key(session.kind === 'quick' ? 'deleteBillQuestion' : 'deleteGroupQuestion')),
+    content: [node('div', { class: 'delete-summary stack' },
+      node('strong', {}, sessionName(session)), node('small', { class: 'muted' }, sessionMeta(session)),
+      node('div', { class: 'delete-money' }, node('span', {}, key('totalSpent')), money(ledger.totalMinor, session.currency)),
+      outstanding ? node('div', { class: 'delete-money delete-outstanding' }, node('span', {}, key('outstandingTotal')), money(outstanding, session.currency)) : null,
+      session.payments.length || drafts ? node('small', { class: 'muted' }, [session.payments.length ? key('affectedPayments', { count: session.payments.length }) : '', drafts ? key('affectedDrafts', { count: drafts }) : ''].filter(Boolean).join(' · ')) : null),
+      node('p', { class: 'muted compact-note' }, key('deleteConsequences')),
+      node('p', { class: 'muted compact-note' }, key('deleteIrreversible')),
+      outstanding ? node('p', { class: 'delete-outstanding compact-note' }, key('deleteOutstanding')) : null],
+    confirmLabel: key(session.kind === 'quick' ? 'deleteBill' : 'deleteGroup'), danger: true,
     submit: () => {
       const deleted = change(doc => {
         if (doc.sessions.find(item => item.id === session.id)?.status !== 'open') return false;

@@ -4,7 +4,7 @@ import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, ex
 import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
   findDuplicateExpense, confirmDuplicate, dismissSuggestions } from './expenses.js';
 
-export const VERSION = '0.4.10';
+export const VERSION = '0.4.11';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -495,14 +495,14 @@ function peoplePage(view) {
   ui.preserveView(() => ({ contactOpen: !create.hidden }));
   const people = others.map(person => node('div', { class: 'people-row' }, node('span', { class: 'row' }, personChip(person.id),
     person.archived ? ` · ${key('archived')}` : ''),
-  actions(button(icon('pencil'), () => rename(person, 'person'), {
-    id: `rename-person-${encoded(person.id)}`, class: 'button-quiet icon-button', 'aria-label': key('rename'), title: key('rename'),
-  }), button(icon(person.archived ? 'undo-2' : 'folder'), () => change(doc => {
+  actions(button(icon(person.archived ? 'undo-2' : 'archive'), () => change(doc => {
       const current = doc.people.find(entry => entry.id === person.id);
       current.archived = !current.archived;
       current.updatedAt = new Date().toISOString();
     }), { class: 'button-quiet icon-button', 'aria-label': key(person.archived ? 'restorePerson' : 'archive'),
-      title: key(person.archived ? 'restorePerson' : 'archive') }))));
+      title: key(person.archived ? 'restorePerson' : 'archive') }), button(icon('pencil'), () => rename(person, 'person'), {
+    id: `rename-person-${encoded(person.id)}`, class: 'button-quiet icon-button', 'aria-label': key('edit'), title: key('edit'),
+  }))));
   const groupName = textInput('', { maxlength: 160, required: true });
   const choices = model.people.filter(person => !person.archived).map(person => {
     const check = node('input', { type: 'checkbox', value: person.id });
@@ -527,8 +527,8 @@ function peoplePage(view) {
   return node('div', { class: 'stack' }, node('header', { class: 'page-heading' }, heading(labelled('user-round', key('people'))),
     node('p', { class: 'muted' }, key('peopleHint'))),
     panel(node('div', { class: 'section-heading' }, heading(key('savedPeople'), 2), toggleContact), create,
-      node('div', { class: 'row between' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), node('small', {}, key('self'))),
-        button(labelled('pencil', key('edit')), editProfile, { class: 'button-quiet' })),
+      node('div', { class: 'people-row self-row' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), node('small', {}, key('self'))),
+        button(icon('pencil'), editProfile, { class: 'button-quiet icon-button', 'aria-label': key('edit'), title: key('edit') })),
       list(people, 'contacts', key('emptyPeople'))),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('groups')), icon('chevron-down')),
       createGroup, list(groups, 'groups', key('noGroups'))));
@@ -636,7 +636,7 @@ function settingsPage() {
       catch { toast(key('exportFailed'), true); }
     }, { class: 'button-quiet settings-row' }), restoreAction,
     disclosure('privacyStorage', 'info', node('p', {}, key('privacy')))),
-    group(key('support'), link(labelled('info', help[prefs.language].title), 'help', 'settings-row'),
+    group(key('support'), link([node('span', {}, labelled('info', help[prefs.language].title)), icon('chevron-right')], 'help', 'settings-row settings-nav'),
     node('div', { class: 'settings-row' }, node('span', {}, labelled('info', key('version'))), node('span', { class: 'muted' }, VERSION))));
 }
 
@@ -689,12 +689,16 @@ function deleteSession(session) {
   const ledger = deriveLedger(session);
   const outstanding = suggestTransfers(ledger).reduce((sum, transfer) => sum + transfer.amountMinor, 0);
   const drafts = Object.hasOwn(model.drafts.bySessionId, session.id) ? 1 : 0;
-  dialog({ title: key(session.kind === 'quick' ? 'deleteBillQuestion' : 'deleteGroupQuestion'),
-    content: [node('p', {}, node('strong', {}, sessionName(session))),
-      node('p', {}, key('totalSpent') + ': ', money(ledger.totalMinor, session.currency)),
-      outstanding ? node('p', {}, key('outstandingTotal') + ': ', money(outstanding, session.currency)) : null,
-      node('p', {}, key('deleteRecordDetails', { expenses: session.expenses.length, payments: session.payments.length, drafts })),
-      node('p', {}, key('deleteRecordConsequence'))], confirmLabel: key(session.kind === 'quick' ? 'deleteBill' : 'deleteGroup'), danger: true,
+  dialog({ title: labelled('trash', key(session.kind === 'quick' ? 'deleteBillQuestion' : 'deleteGroupQuestion')),
+    content: [node('div', { class: 'delete-summary stack' },
+      node('strong', {}, sessionName(session)), node('small', { class: 'muted' }, sessionMeta(session)),
+      node('div', { class: 'delete-money' }, node('span', {}, key('totalSpent')), money(ledger.totalMinor, session.currency)),
+      outstanding ? node('div', { class: 'delete-money delete-outstanding' }, node('span', {}, key('outstandingTotal')), money(outstanding, session.currency)) : null,
+      session.payments.length || drafts ? node('small', { class: 'muted' }, [session.payments.length ? key('affectedPayments', { count: session.payments.length }) : '', drafts ? key('affectedDrafts', { count: drafts }) : ''].filter(Boolean).join(' · ')) : null),
+      node('p', { class: 'muted compact-note' }, key('deleteConsequences')),
+      node('p', { class: 'muted compact-note' }, key('deleteIrreversible')),
+      outstanding ? node('p', { class: 'delete-outstanding compact-note' }, key('deleteOutstanding')) : null],
+    confirmLabel: key(session.kind === 'quick' ? 'deleteBill' : 'deleteGroup'), danger: true,
     submit: () => {
       const deleted = change(doc => {
         if (doc.sessions.find(item => item.id === session.id)?.status !== 'open') return false;

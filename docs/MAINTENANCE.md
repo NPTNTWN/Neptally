@@ -36,3 +36,6 @@ Approve one task or level at a time. Keep a separate backup of the working folde
 - Old UI after release: verify deployed commit and displayed app version, check browser cache; do not tell users to clear site data.
 - Phone layout issue: note device, browser, orientation, screen size, keyboard state and screenshots; reproduce before editing CSS.
 - Translation issue: specify EN/TH label and screen; keep user-entered names unchanged.
+
+## Interface consistency
+Align repeated controls consistently. Use rounded inset segmented selections and keep selection distinct from keyboard focus. Navigation rows fill their available width and end with a chevron; disclosure icons remain consistent. Structure dialogs with a clear title, summary and actions. Reuse existing theme variables and components.

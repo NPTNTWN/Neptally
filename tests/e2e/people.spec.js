@@ -45,7 +45,7 @@ test('C08 archiving, renaming, and deactivating a contact preserve financial ref
 
   await navigate(page, 'People')
   const contacts = page.getByTestId('contacts')
-  await action(testRow(contacts, 'Beryl'), 'Rename').click()
+  await action(testRow(contacts, 'Beryl'), 'Edit').click()
   await modal.getByRole('textbox').fill('Beryl corrected')
   await action(modal, /^(rename|save|confirm)/i).click()
   await action(testRow(contacts, 'Beryl corrected'), 'Archive').click()

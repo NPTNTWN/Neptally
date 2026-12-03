@@ -78,3 +78,7 @@ The targeted hosted browser runner was stopped after it produced no results. The
 Batch A and B checks used synthetic records. The financial and storage unit suite passed 38 tests. Targeted Chromium runs passed 10 Help, History, Settings and currency checks and 15 Help, History, Settings and recovery checks. Eight targeted WebKit checks passed, followed by two checks of the final deletion and edit changes. The generated bundle consistency check and `git diff --check` passed. These results do not constitute full release qualification.
 
 Firefox is unverified: Playwright failed to create a page before the application loaded. Physical-device acceptance remains pending. The optional Home help link may reappear after all retained activity is deleted; the owner accepted this limitation. A bounded run using an existing local server exited normally after managed-server runs did not exit promptly; the underlying cleanup issue remains unconfirmed.
+
+## Local evidence for 0.4.11
+
+Targeted checks used synthetic records. The financial and storage unit suite passed 38 tests; Chromium passed 12 component and regression checks, four final contact checks and a Thai deletion check. WebKit passed eight targeted checks. Firefox and physical-device testing remain unverified. The generated bundle consistency and `git diff --check` passed. These checks do not constitute full release qualification.
