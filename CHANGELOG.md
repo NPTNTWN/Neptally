@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.9 — Natural Thai & microcopy
+
+- Refined Thai interface wording and context-specific labels while preserving English and both guides.
+- Clarified repayment and rounding warnings in Thai.
+
 ## 0.4.8 — Clarity and mobile polish
 
 - Fixed autocomplete tap-through, added viewport-aware floating suggestions and kept theme and language shortcuts on subpages.

@@ -4,7 +4,7 @@ import { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, ex
 import { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
   findDuplicateExpense, confirmDuplicate, dismissSuggestions } from './expenses.js';
 
-export const VERSION = '0.4.8';
+export const VERSION = '0.4.9';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -490,8 +490,8 @@ function peoplePage(view) {
       const current = doc.people.find(entry => entry.id === person.id);
       current.archived = !current.archived;
       current.updatedAt = new Date().toISOString();
-    }), { class: 'button-quiet icon-button', 'aria-label': key(person.archived ? 'restore' : 'archive'),
-      title: key(person.archived ? 'restore' : 'archive') }))));
+    }), { class: 'button-quiet icon-button', 'aria-label': key(person.archived ? 'restorePerson' : 'archive'),
+      title: key(person.archived ? 'restorePerson' : 'archive') }))));
   const groupName = textInput('', { maxlength: 160, required: true });
   const choices = model.people.filter(person => !person.archived).map(person => {
     const check = node('input', { type: 'checkbox', value: person.id });
@@ -510,7 +510,7 @@ function peoplePage(view) {
     const memberIds = choices.filter(([input]) => input.checked).map(([input]) => input.value);
     if (!groupName.value.trim() || !memberIds.length) return announce(key('invalid'));
     change(doc => { doc.groups.push({ id: createId(doc), name: groupName.value.trim(), memberIds }); });
-  } }, field(key('groupName'), groupName), node('fieldset', {}, node('legend', {}, key('participants')),
+  } }, field(key('groupName'), groupName), node('fieldset', {}, node('legend', {}, key('rosterParticipants')),
     node('div', { class: 'choose-grid' }, choices.map(([, label]) => label))),
     actions(node('button', { type: 'submit' }, key('saveGroup'))));
   return node('div', { class: 'stack' }, node('header', { class: 'page-heading' }, heading(labelled('user-round', key('people'))),
@@ -854,7 +854,7 @@ function sessionPage(session, settlement = false) {
       draft && open ? link(key('resume'), `expense/${encoded(session.id)}`, 'button') : null)),
   expensesSection(session),
   node('section', { class: 'stack roster-overview' },
-    heading(key('participants'), 2), node('div', { class: 'avatar-grid' }, roster.map(personChip)),
+    heading(key('rosterParticipants'), 2), node('div', { class: 'avatar-grid' }, roster.map(personChip)),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('manageParticipants')),
       icon('chevron-down')), renderRoster(ui, session.id))));
 }
@@ -914,7 +914,7 @@ function settlementSection(session, ledger, transfers, completion) {
 }
 
 function confirmSuggestedPayment(session, suggested) {
-  dialog({ title: key('recordSuggested'),
+  dialog({ title: key('recordSuggestedTitle'),
     content: node('p', {}, transferLine(suggested.fromId, suggested.toId, suggested.amountMinor, session.currency)),
     submit: problem => {
       const saved = change(doc => {
@@ -1039,7 +1039,7 @@ function shareSummary(session, ledger, transfers, outstanding) {
     const remaining = ['', shareKey('transfers'), ...(transfers.length ? transfers.map(transfer) : [shareKey('noTransfers')])];
     if (!detailed) return [headingLine, ...remaining].join('\n');
     return [headingLine, shareDate(session.eventDate), '', shareKey('expenses'),
-      ...session.expenses.map(expense => `${expense.description || shareKey('expense')} · ${shareKey('payer')} ${shareName(expense.payerId)} · ${amount(expense.totalMinor)}`),
+      ...session.expenses.map(expense => `${expense.description || shareKey('expense')} · ${shareKey('paidByLabel')} ${shareName(expense.payerId)} · ${amount(expense.totalMinor)}`),
       '', shareKey('effectiveShares'), ...ledger.people.map(person => {
         const share = `${shareName(person.id)} · ${amount(person.nominalShareMinor - person.roundingCreditMinor)}`;
         return person.roundingCreditMinor ? `${share} (${shareKey('credit')} ${amount(person.roundingCreditMinor)})` : share;

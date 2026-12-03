@@ -501,7 +501,7 @@ export function renderRoster(ui, sessionId) {
     }, { notify: true })) problem.textContent = ui.t('invalid');
   } }, contactAutocomplete(ui, addName, isNew),
   ui.actions(ui.node('button', { type: 'submit' }, ui.t('addPerson'))));
-  return ui.panel(ui.heading(ui.t('participants'), 2), ui.list(rows, 'roster'),
+  return ui.panel(ui.heading(ui.t('rosterParticipants'), 2), ui.list(rows, 'roster'),
     editable ? ui.node('div', { class: 'stack' },
       people.length ? ui.node('div', { class: 'stack' }, ui.field(ui.t('savedPeople'), choose),
         ui.actions(ui.button(ui.t('addSavedPerson'), () => { if (choose.value) selectPerson(choose.value, true); }))) : null,
