@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.13 — Sharing and editing
+
+- Simplified Detailed summaries and added local Visual PNG saving and copying.
+- Added copy confirmation and direct expense-management actions on Settlement.
+
 ## 0.4.12 — Design consistency
 
 - Refined shared touch, keyboard, hover and responsive component states.

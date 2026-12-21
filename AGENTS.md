@@ -13,3 +13,9 @@ Preserve existing behavior, financial accuracy, UI identity, and user data compa
 Run targeted tests for the affected behavior on small changes. Reserve independent agents and comprehensive QA for high-risk changes or major releases. For schema or financial changes, verify migration or calculation regressions as applicable. Follow `docs/QA.md` for release checks and the three-loop limit. Report actual test results only.
 
 Finish with a concise summary of changes, modified files, test results, and remaining issues. Stop so the owner can manually test and approve the result. Wait for explicit approval before beginning the next level or publishing to GitHub.
+
+## Token-Efficient Development
+
+Implement approved specifications directly. Inspect only relevant files, reuse existing components, and avoid unrelated audits, refactoring, or scope expansion. Preserve financial accuracy, data integrity, and privacy safeguards.
+
+Run only essential targeted tests and retest affected checks after fixes. When visual verification is needed, limit it to two representative captures. Make one reasonable recovery attempt if testing tools fail. Stop once acceptance criteria are met, and report changes, results, limitations, and elapsed time concisely. Never publish without owner approval.

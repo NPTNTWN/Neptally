@@ -443,3 +443,5 @@ button[data-touch-focus]:focus-visible { outline-color: transparent; }
 @media (max-width: 280px) { .help-topics { grid-template-columns: minmax(0, 1fr); } }
 .help-example-title { display: flex; align-items: center; gap: var(--space-2); }
 .help-example-title .icon { color: var(--accent); flex: 0 0 1rem; }
+.settlement-shortcuts, .share-image-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.settlement-shortcuts > *, .share-image-actions > * { min-width: 0; width: 100%; }

@@ -90,3 +90,7 @@ For future UI changes, verify the component standards in [SPEC.md](SPEC.md#ui-co
 ## Local evidence for 0.4.12
 
 Targeted checks used synthetic records. The financial and storage unit suite passed 38 tests. Fourteen final Chromium and WebKit Help checks passed; an earlier combined run passed 20 Help and component checks across both engines. Firefox and physical-device testing remain unverified. WebKit emulation does not establish behavior on a physical iPhone. Generated-bundle consistency and `git diff --check` passed. These checks do not constitute full release qualification.
+
+
+## Sharing image checks
+Use synthetic sessions to verify Detailed text, full-length Visual PNG exports, image clipboard rejection with download fallback, and edit-after-repayment balances. Check share language and theme separately from site settings.

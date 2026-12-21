@@ -91,7 +91,7 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     await expect(fallback).toHaveValue(/18\.51 CNY/);
     await button('Copy summary', dialog).click();
     const manual = dialog.getByRole('status');
-    await expect(manual.or(page.getByRole('status').filter({ hasText: /copied/i })).first()).toBeVisible();
+    await expect(manual.filter({ hasText: 'Select and copy this summary.' }).or(button('Copied!', dialog))).toBeVisible();
     if (await dialog.isVisible()) {
       t.diagnostic('Clipboard unavailable in this run. Selectable summary verified.');
       await expect(fallback).toHaveValue(/18\.51 CNY/);
@@ -120,16 +120,15 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     await dialog.getByLabel('Format').selectOption('detailed');
     const detail = await fallback.inputValue();
     assert.match(detail, /File launch fixture · Paid by You · 37\.01 CNY/);
-    assert.match(detail, /You · 18\.50 CNY \(Rounding credit 0\.01 CNY\)/i);
-    assert.match(detail, /Example friend · 18\.51 CNY/);
-    assert.match(detail, /Recorded payments[\s\S]*Example friend → You · 5\.00 CNY[\s\S]*13\.51 CNY/);
+    assert.doesNotMatch(detail, /Rounding credit|Recorded payments|Individual shares/);
+    assert.match(detail, /Example friend → You · 13\.51 CNY/);
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async value => { window.syntheticClipboard = value; } },
     }));
     await button('Copy summary', dialog).click();
-    await expect(dialog).toBeHidden();
-    await expect(page.getByText('Summary copied.', { exact: true })).toBeVisible();
+    await expect(button('Copied!', dialog)).toBeVisible();
     assert.equal(await page.evaluate(() => window.syntheticClipboard), detail);
+    await button('Close', dialog).click();
     await page.getByRole('navigation').getByRole('link', { name: 'Settings', exact: true }).click();
     const download = page.waitForEvent('download');
     await button('Export backup', main).click();
@@ -145,22 +144,22 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     const readState = () => page.evaluate(() => JSON.parse(localStorage.getItem('neptally:data')));
     const before = await readState();
     assert.equal(before.drafts.setup.currency, 'CNY');
-    await page.getByLabel('Default currency').selectOption('THB');
+    await page.getByRole('group', { name: 'Default currency' }).getByRole('button', { name: '฿ THB' }).click();
     await expect(page.getByText('Default currency saved.')).toBeVisible();
     const updated = await readState();
     assert.equal(updated.preferences.defaultCurrency, 'THB');
     assert.deepEqual(updated.sessions, before.sessions);
     assert.deepEqual(updated.drafts, before.drafts);
-    await page.getByLabel('Appearance', { exact: true }).selectOption('dark');
+    await page.getByRole('group', { name: 'Appearance' }).getByRole('button', { name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await button('Theme', page.getByRole('banner')).click();
-    await expect(page.getByLabel('Appearance', { exact: true })).toHaveValue('light');
-    await page.getByRole('main').getByLabel('Language', { exact: true }).selectOption('th');
+    await expect(page.getByRole('group', { name: 'Appearance' }).getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'ไทย' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'th');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'th');
     await button('ภาษา', page.getByRole('banner')).click();
-    await expect(main.getByLabel('Language', { exact: true })).toHaveValue('en');
+    await expect(main.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true');
     await button('Edit', main).click();
     await dialog.getByRole('textbox').fill('Sample Name');
     await button('Save', dialog).click();
@@ -288,7 +287,7 @@ test('Quick Split custom and itemized modes, discard, and conversion in Chrome',
     await page.getByRole('navigation').getByRole('link', { name: 'Settings', exact: true }).click();
     await button('Language', page.getByRole('banner')).click();
     await page.goBack();
-    await button('แชร์สรุป').click();
+    await button('แชร์ยอด').click();
     await expect(dialog.getByRole('textbox')).toHaveValue(/ยอดรวม 8\.01 THB/);
     await button('ปิด', dialog).click();
     await page.getByRole('navigation').getByRole('link', { name: 'ตั้งค่า', exact: true }).click();

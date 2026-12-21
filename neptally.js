@@ -148,6 +148,8 @@ const strings = {
   recordSuggested: ['Mark as paid', "จ่ายคืนแล้ว"], recordSuggestedTitle: ['Mark as paid', 'บันทึกว่าจ่ายคืนแล้ว'],
   overpayment: ['Overpayment. This amount exceeds the balance for this transfer. Confirm only if the transfer happened.', "ยอดนี้มากกว่ายอดที่ต้องจ่ายคืน ยืนยันเฉพาะเมื่อจ่ายเงินจริงแล้วเท่านั้น"],
   overpaymentConfirm: ['Press Confirm again to record this overpayment.', "กดยืนยันอีกครั้งเพื่อบันทึกยอดจ่ายคืนที่เกิน"],
+  manageExpenses: ['Manage expenses', 'จัดการค่าใช้จ่าย'], saveImage: ['Save image', 'บันทึกภาพ'], copyImage: ['Copy image', 'คัดลอกภาพ'], copySuccess: ['Copied!', 'คัดลอกแล้ว'],
+  imageCopyFailed: ['Could not copy the image. Use Save image instead.', 'คัดลอกภาพไม่ได้ โปรดใช้บันทึกภาพแทน'], imageSaveFailed: ['Could not create the image. Try a screenshot instead.', 'สร้างภาพไม่ได้ โปรดลองจับภาพหน้าจอแทน'],
   copy: ['Copy summary', "คัดลอกสรุปยอด"], copied: ['Summary copied.', "คัดลอกแล้ว"], selectSummary: ['Select and copy this summary.', "เลือกข้อความสรุปยอดแล้วคัดลอกได้เลย"],
   shareSummary: ['Share summary', "แชร์ยอด"], summaryFormat: ['Format', 'รูปแบบ'], summaryPreview: ['Preview', 'ตัวอย่าง'],
   summarySimple: ['Simple', 'แบบย่อ'], summaryDetailed: ['Detailed', 'แบบละเอียด'],
@@ -176,8 +178,8 @@ const strings = {
   recentSessions: ['Recent session names', "ชื่อกลุ่มที่เคยใช้"], recentContacts: ['Recent contacts', "รายชื่อที่เคยใช้"],
   summaryVisual: ['Visual', "แบบภาพ"], shareTheme: ['Share theme', "ธีมสำหรับแชร์"], shareLanguage: ['Share language', "ภาษาสำหรับแชร์"],
   shareTotalExpenses: ['Total expenses', "ค่าใช้จ่ายทั้งหมด"],
-  screenshotHint: ['Take a screenshot of the card to share it. For a long summary, scroll and take more than one screenshot.',
-    "แคปหน้าจอสรุปยอดเพื่อส่งให้เพื่อนได้เลย ถ้าสรุปยาว ให้เลื่อนแล้วแคปเพิ่ม"],
+  screenshotHint: ['Save or copy the full image, or take a screenshot of the card.',
+    "บันทึกหรือคัดลอกภาพสรุปทั้งหมด หรือแคปหน้าจอเพื่อแชร์"],
   chooseGroup: ['Choose a saved group', "เลือกกลุ่มรายชื่อที่บันทึกไว้"],
   choosePerson: ['Choose a person', 'เลือกรายชื่อ'],
   addSavedPerson: ['Add saved person', "เพิ่มจากรายชื่อที่บันทึกไว้"],
@@ -232,7 +234,7 @@ const help = {
       { title: 'New Session', icon: 'folder-plus', steps: ['Name the group and select people.', 'Add expenses as they occur.', 'View Settlement when needed.'], action: 'Create a group', detail: 'Resume drafts from Home. Use the expense menu to edit, duplicate or delete. Adding or removing participants affects future selections; historical shares remain intact.' },
       { title: 'Split methods', icon: 'users', steps: ['Equally: divide among selected people.', 'By amount: enter each exact share.', 'By item: select who shares each item.'], examples: ['Equally · ฿600: A = 200, B = 200, C = 200', 'By amount · ฿600: A = 100, B = 200, C = 300', 'By item · ฿600: Pizza 300 (A, B, C); Steak 200 (A); Drinks 100 (B, C).', 'A = 300, B = 150, C = 150'], detail: 'Equal shares round upward to 0.01; the payer receives the difference. If reimbursements exceed the bill, review the warning or use exact amounts.' },
       { title: 'Settlement', icon: 'receipt', steps: ['Review who owes whom.', 'Make the actual payment separately.', 'Record a full or partial repayment.', 'Undo payments recorded incorrectly.'], detail: 'Neptally does not transfer money. An overpayment requires confirmation and may reverse a balance. Reopen a completed session before changing financial records.' },
-      { title: 'Share summary', icon: 'arrow-up-right', steps: ['Open Share summary.', 'Choose Simple, Detailed or Visual.', 'Choose the share theme and language.', 'Copy text or take a screenshot.'], detail: 'If copying fails, select and copy the preview manually. Share preferences apply only to the preview.' },
+      { title: 'Share summary', icon: 'arrow-up-right', steps: ['Open Share summary.', 'Choose Simple, Detailed or Visual.', 'Choose the share theme and language.', 'Copy text, save or copy an image, or take a screenshot.'], detail: 'If copying fails, select and copy the preview manually. Share preferences apply only to the preview.' },
       { title: 'Data & Backup', icon: 'download', steps: ['Download a JSON backup from Settings.', 'Store the file safely.', 'Restore it when changing devices.'], action: 'Open Settings', detail: 'Data stays in this browser and does not sync automatically. Backups contain private data; restoration replaces existing data after confirmation. Clearing browser data can erase records. The loaded app works offline, but opening it offline is not guaranteed. If storage fails, export temporary work before closing or reloading.' },
     ],
     faqs: [
@@ -252,7 +254,7 @@ const help = {
       { title: 'สร้างกลุ่ม', icon: 'folder-plus', steps: ['ตั้งชื่อกลุ่มและเลือกผู้ร่วมรายการ', 'เพิ่มค่าใช้จ่ายเมื่อมีรายการใหม่', 'ดูสรุปยอดเมื่อต้องการ'], action: 'สร้างกลุ่ม', detail: 'กลับมาทำแบบร่างต่อได้จากหน้าหลัก ใช้เมนูค่าใช้จ่ายเพื่อแก้ไข ทำสำเนา หรือลบ การเพิ่มหรือนำคนออกมีผลต่อรายการใหม่ ส่วนแบ่งเดิมยังคงอยู่' },
       { title: 'วิธีหาร', icon: 'users', steps: ['แบ่งเท่ากันระหว่างคนที่เลือก', 'กำหนดยอดของแต่ละคนเอง', 'แยกตามรายการและเลือกคนที่ร่วมหาร'], examples: ['แบ่งเท่ากัน · ฿600: A = 200, B = 200, C = 200', 'กำหนดยอดเอง · ฿600: A = 100, B = 200, C = 300', 'แยกตามรายการ · ฿600: พิซซ่า 300 (A, B, C); สเต๊ก 200 (A); เครื่องดื่ม 100 (B, C)', 'A = 300, B = 150, C = 150'], detail: 'ส่วนแบ่งเท่ากันปัดขึ้นถึง 0.01 และให้ส่วนต่างแก่ผู้จ่าย หากยอดรับคืนเกินค่าบิล ให้ตรวจสอบคำเตือนหรือกำหนดยอดเอง' },
       { title: 'สรุปยอด', icon: 'receipt', steps: ['ตรวจสอบว่าใครต้องจ่ายให้ใคร', 'โอนเงินจริงแยกต่างหาก', 'บันทึกการจ่ายคืนเต็มจำนวนหรือบางส่วน', 'เลิกทำรายการชำระที่บันทึกผิด'], detail: 'Neptally ไม่ได้โอนเงินให้ การชำระเกินต้องยืนยันและอาจทำให้ยอดกลับด้าน เปิดกลุ่มที่ปิดแล้วอีกครั้งก่อนแก้ไขข้อมูลการเงิน' },
-      { title: 'แชร์ยอด', icon: 'arrow-up-right', steps: ['เปิดแชร์สรุป', 'เลือกแบบย่อ แบบละเอียด หรือแบบภาพ', 'เลือกธีมและภาษาสำหรับแชร์', 'คัดลอกข้อความหรือจับภาพหน้าจอ'], detail: 'หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความแล้วคัดลอกเอง ธีมและภาษานี้มีผลเฉพาะตัวอย่าง' },
+      { title: 'แชร์ยอด', icon: 'arrow-up-right', steps: ['เปิดแชร์สรุป', 'เลือกแบบย่อ แบบละเอียด หรือแบบภาพ', 'เลือกธีมและภาษาสำหรับแชร์', 'คัดลอกข้อความ บันทึกหรือคัดลอกภาพ หรือจับภาพหน้าจอ'], detail: 'หากคัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความแล้วคัดลอกเอง ธีมและภาษานี้มีผลเฉพาะตัวอย่าง' },
       { title: 'สำรองข้อมูล', icon: 'download', steps: ['ดาวน์โหลดไฟล์สำรอง JSON จากตั้งค่า', 'เก็บไฟล์ไว้ในที่ปลอดภัย', 'กู้คืนไฟล์เมื่อเปลี่ยนเครื่อง'], action: 'ไปที่ตั้งค่า', detail: 'ข้อมูลอยู่ในเบราว์เซอร์นี้และไม่ซิงก์อัตโนมัติ ไฟล์สำรองมีข้อมูลส่วนตัว การกู้คืนจะแทนที่ข้อมูลปัจจุบันหลังยืนยัน การล้างข้อมูลเบราว์เซอร์อาจลบข้อมูล เมื่อเปิดเว็บแล้วใช้งานออฟไลน์ได้ แต่ไม่รับประกันว่าจะเปิดใหม่ออฟไลน์ได้ หากพื้นที่จัดเก็บมีปัญหา ให้ส่งออกงานชั่วคราวก่อนปิดหรือโหลดใหม่' },
     ],
     faqs: [
@@ -2163,7 +2165,7 @@ const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exp
 const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
   findDuplicateExpense, confirmDuplicate, dismissSuggestions } = modules.expenses;
 
-const VERSION = '0.4.12';
+const VERSION = '0.4.13';
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -3135,9 +3137,12 @@ function settlementSection(session, ledger, transfers, completion) {
       node('div', { class: 'settlement-total', dataset: { testid: 'outstanding-total' } },
         node('span', {}, key('outstandingTotal')), money(outstanding, session.currency)),
       node('div', { class: 'settlement-total' }, node('span', {}, key('totalSpent')), money(ledger.totalMinor, session.currency))),
+    node('div', { class: 'settlement-shortcuts' },
+      session.kind === 'quick' ? button(labelled('pencil', key('editBill')), () => openExpense(ui, session.id, 'edit', session.expenses[0].id),
+        { disabled: !open || !session.expenses.length }) : link(labelled('receipt', key('manageExpenses')), `session/${encoded(session.id)}`, 'button'),
+      button(labelled('arrow-up-right', key('shareSummary')), () => shareSummary(session, ledger, transfers, outstanding))),
     node('section', { class: 'stack transfer-section' },
-      node('div', { class: 'section-heading' }, heading(key('transfers'), 2),
-        button(labelled('arrow-up-right', key('shareSummary')), () => shareSummary(session, ledger, transfers, outstanding))),
+      heading(key('transfers'), 2),
       list(transferRows, 'transfers', key(session.expenses.length ? 'allSettled' : 'noTransfers')),
       open && lastPayment ? actions(button(labelled('undo-2', key('undoLastPayment')), () => confirmPaymentUndo(session, lastPayment),
         { class: 'button-quiet' })) : null), completion, more);
@@ -3263,6 +3268,10 @@ function shareSummary(session, ledger, transfers, outstanding) {
   const previewField = field(key('summaryPreview'), preview);
   const hint = node('p', { class: 'notice', role: 'status' });
   const visual = node('div', { class: 'stack', hidden: true });
+  const imageActions = node('div', { class: 'share-image-actions' });
+  const saveImageButton = button(key('saveImage'), () => void saveImage());
+  const copyImageButton = button(key('copyImage'), () => void copyImage());
+  imageActions.append(saveImageButton, copyImageButton);
 
   function textSummary(detailed) {
     const headingLine = `${title()} (${shareKey('total')} ${amount(ledger.totalMinor)})`;
@@ -3270,11 +3279,7 @@ function shareSummary(session, ledger, transfers, outstanding) {
     if (!detailed) return [headingLine, ...remaining].join('\n');
     return [headingLine, shareDate(session.eventDate), '', shareKey('expenses'),
       ...session.expenses.map(expense => `${expense.description || shareKey('expense')} · ${shareKey('paidByLabel')} ${shareName(expense.payerId)} · ${amount(expense.totalMinor)}`),
-      '', shareKey('effectiveShares'), ...ledger.people.map(person => {
-        const share = `${shareName(person.id)} · ${amount(person.nominalShareMinor - person.roundingCreditMinor)}`;
-        return person.roundingCreditMinor ? `${share} (${shareKey('credit')} ${amount(person.roundingCreditMinor)})` : share;
-      }), '', shareKey('repayments'), ...(session.payments.length ? session.payments.map(payment =>
-        `${shareDate(payment.paymentDate)} · ${transfer(payment)}`) : [shareKey('noRepayments')]), ...remaining].join('\n');
+      ...remaining].join('\n');
   }
 
   function visualCard() {
@@ -3305,7 +3310,7 @@ function shareSummary(session, ledger, transfers, outstanding) {
     visual.hidden = !showVisual;
     hint.textContent = '';
     if (showVisual) {
-      visual.replaceChildren(node('p', { class: 'muted compact-note', lang: language.value }, shareKey('screenshotHint')), visualCard());
+      visual.replaceChildren(node('p', { class: 'muted compact-note', lang: language.value }, shareKey('screenshotHint')), imageActions, visualCard());
     } else {
       visual.replaceChildren();
       preview.value = textSummary(format.value === 'detailed');
@@ -3313,22 +3318,130 @@ function shareSummary(session, ledger, transfers, outstanding) {
       preview.scrollTop = 0;
     }
   }
+  // Keep the confirmation within the original button and announce only completed copies.
+  function showCopied(control) {
+    if (!control.originalCopyContent) {
+      control.originalCopyContent = [...control.childNodes];
+      control.originalCopyMinWidth = control.style.minWidth;
+      control.originalCopyMinHeight = control.style.minHeight;
+      const bounds = control.getBoundingClientRect();
+      control.style.minWidth = bounds.width + 'px';
+      control.style.minHeight = bounds.height + 'px';
+    }
+    control.replaceChildren(...labelled('check', key('copySuccess')));
+    clearTimeout(control.copyTimer);
+    control.copyTimer = setTimeout(() => {
+      control.replaceChildren(...control.originalCopyContent);
+      control.style.minWidth = control.originalCopyMinWidth;
+      control.style.minHeight = control.originalCopyMinHeight;
+      control.originalCopyContent = null;
+    }, 2000);
+  }
+
   let copying = false;
   async function copy() {
     if (copying) return;
     copying = true;
+    const control = modal.querySelector('button[type="submit"]');
     try {
       await navigator.clipboard.writeText(preview.value);
-      if (preview.isConnected && modal.open) modal.close();
-      toast(key('copied'));
+      if (preview.isConnected && modal.open) { hint.textContent = ''; showCopied(control); }
     } catch {
       if (!preview.isConnected || !modal.open) return;
       hint.textContent = key('selectSummary');
       preview.focus();
       preview.select();
-    } finally {
-      copying = false;
+    } finally { copying = false; }
+  }
+
+  // Render from the same ledger and transfers as the Visual card, never from viewport pixels.
+  async function imageBlob() {
+    if (document.fonts?.ready) await document.fonts.ready;
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas unavailable');
+    const width = 600, padding = 30, lineHeight = 26;
+    const locale = language.value;
+    const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(locale, { granularity: 'grapheme' }) : null;
+    const wrap = (value, maxWidth, font) => {
+      context.font = font;
+      const units = segmenter ? [...segmenter.segment(String(value))].map(part => part.segment) : Array.from(String(value));
+      const lines = []; let line = '';
+      for (const unit of units) {
+        if (line && context.measureText(line + unit).width > maxWidth) { lines.push(line); line = ''; }
+        line += unit;
+      }
+      if (line || !lines.length) lines.push(line);
+      return lines;
+    };
+    const titleLines = wrap(title(), width - padding * 2, '700 25px system-ui, sans-serif');
+    const meta = shareDate(session.eventDate) + ' · ' + shareKey(ledger.people.length === 1 ? 'onePerson' : 'peopleCount', { count: ledger.people.length }) + ' · ' + currency;
+    const metaLines = wrap(meta, width - padding * 2, '16px system-ui, sans-serif');
+    const rows = transfers.length ? transfers.map(entry => shareName(entry.fromId) + ' → ' + shareName(entry.toId) + ' · ' + formatMoney(entry.amountMinor, currency)) : [shareKey(session.expenses.length ? 'allSettled' : 'noTransfers')];
+    const rowLines = rows.map(row => wrap(row, width - padding * 2 - 20, '16px system-ui, sans-serif'));
+    const labels = [shareKey('shareTotalExpenses'), shareKey('outstandingTotal')].map(label => wrap(label, 235, '15px system-ui, sans-serif'));
+    const totalsHeight = 56 + Math.max(...labels.map(lines => lines.length)) * 20;
+    const headerHeight = 153 + titleLines.length * 34 + metaLines.length * 24 + totalsHeight;
+    const height = headerHeight + rowLines.reduce((sum, lines) => sum + 36 + lines.length * lineHeight + Math.max(0, 44 - (lines.length * lineHeight + 18)), 0) + padding;
+    if (height > 16000) throw new Error('Summary too large');
+    canvas.width = width * 2; canvas.height = height * 2;
+    context.scale(2, 2);
+    const dark = theme.value === 'dark';
+    const colors = dark ? { bg: '#151f2e', wash: '#223a55', border: '#40536b', text: '#e5edf5', muted: '#b3c3d2' }
+      : { bg: '#f6f8fb', wash: '#e9f2fc', border: '#c8d4e2', text: '#18283b', muted: '#52647a' };
+    context.fillStyle = colors.bg; context.fillRect(0, 0, width, height);
+    const text = (value, x, y, font, color) => { context.font = font; context.fillStyle = color; context.fillText(value, x, y); };
+    let y = 42;
+    context.fillStyle = '#83b8e6'; context.beginPath(); context.arc(padding + 11, y - 6, 10, 0, Math.PI * 2); context.fill();
+    context.strokeStyle = '#d3eaff'; context.lineWidth = 1.2; context.beginPath(); context.ellipse(padding + 11, y - 6, 15, 4, -.5, 0, Math.PI * 2); context.stroke();
+    text('Neptally', padding + 30, y, '700 18px system-ui, sans-serif', colors.muted); y += 42;
+    for (const line of titleLines) { text(line, padding, y, '700 25px system-ui, sans-serif', colors.text); y += 34; }
+    for (const line of metaLines) { text(line, padding, y, '16px system-ui, sans-serif', colors.muted); y += 24; }
+    y += 8; context.fillStyle = colors.wash; context.fillRect(padding, y, width - padding * 2, totalsHeight);
+    const totalsY = y;
+    for (let i = 0; i < 2; i++) {
+      const x = padding + 14 + i * 260;
+      labels[i].forEach((line, index) => text(line, x, totalsY + 25 + index * 20, '15px system-ui, sans-serif', colors.muted));
+      const amountText = formatMoney(i ? outstanding : ledger.totalMinor, currency);
+      context.font = '700 21px system-ui, sans-serif';
+      const fontSize = Math.max(12, Math.min(21, 21 * 235 / context.measureText(amountText).width));
+      text(amountText, x, totalsY + totalsHeight - 18, '700 ' + fontSize + 'px system-ui, sans-serif', colors.text);
     }
+    y += totalsHeight + 43;
+    text(shareKey('transfers'), padding, y, '700 19px system-ui, sans-serif', colors.text); y += 18;
+    for (const lines of rowLines) {
+      context.strokeStyle = colors.border; context.beginPath(); context.moveTo(padding, y); context.lineTo(width - padding, y); context.stroke();
+      y += 25;
+      for (const line of lines) { text(line, padding + 10, y, '16px system-ui, sans-serif', colors.text); y += lineHeight; }
+      y += Math.max(0, 44 - (lines.length * lineHeight + 18)) + 11;
+    }
+    return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png'));
+  }
+
+  async function saveImage() {
+    try {
+      const blob = await imageBlob();
+      const url = URL.createObjectURL(blob);
+      const anchor = node('a', { href: url, download: 'neptally-summary.png' });
+      document.body.append(anchor); anchor.click(); anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      hint.textContent = '';
+    } catch { hint.textContent = key('imageSaveFailed'); }
+  }
+
+  async function copyImage() {
+    if (copying) return;
+    copying = true;
+    try {
+      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error('Clipboard unavailable');
+      // Promise-valued data preserves the user gesture for browsers requiring it.
+      const png = imageBlob();
+      // Some clipboard implementations reject before consuming the promised image.
+      png.catch(() => {});
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      if (copyImageButton.isConnected && modal.open) { hint.textContent = ''; showCopied(copyImageButton); }
+    } catch { if (modal.open) hint.textContent = key('imageCopyFailed'); }
+    finally { copying = false; }
   }
   dialog({ title: key('shareSummary'), confirmLabel: key('copy'), hideCancel: true,
     content: [node('div', { class: 'share-controls' }, field(key('summaryFormat'), format), field(key('shareTheme'), theme),

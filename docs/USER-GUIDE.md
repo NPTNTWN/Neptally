@@ -6,7 +6,7 @@ The task-based Help Center is available from Settings in English and Thai. New u
 - **New Session / สร้างกลุ่ม:** Name the group, select people, add expenses and view Settlement. Resume drafts from Home. Edit or delete from the expense menu; participant changes do not alter historical shares.
 - **Split methods / วิธีหาร:** For ฿600, equal shares are 200/200/200; custom shares can be 100/200/300. Pizza 300 shared by A, B and C, steak 200 for A, and drinks 100 shared by B and C gives 300/150/150. Equal shares round upward to 0.01 and the payer receives the difference. Review the warning if reimbursement exceeds the bill.
 - **Settlement / สรุปยอด:** Review who owes whom, pay separately, and record full or partial repayments. Undo mistakes. Overpayments require confirmation. Neptally does not transfer money.
-- **Share summary / แชร์ยอด:** Choose Simple, Detailed or Visual, select theme and language, then copy text or take a screenshot.
+- **Share summary / แชร์ยอด:** Choose Simple, Detailed or Visual, select theme and language, then copy text, save or copy a PNG, or take a screenshot.
 - **Data & Backup / สำรองข้อมูล:** Download a JSON backup in Settings, keep it safe, and restore it on the new device. Data is local and does not sync automatically. Backups contain private data; restoring replaces existing data after confirmation. Clearing browser data may erase records. The loaded app can work offline, but opening offline is not guaranteed. Export temporary work before closing or reloading if storage fails.
 
 The Help Center also includes five short FAQs in both languages and links to the existing guarded Quick Split and New Session flows.
@@ -17,7 +17,7 @@ The Help Center also includes five short FAQs in both languages and links to the
 - **สร้างกลุ่ม:** ตั้งชื่อ เลือกผู้ร่วมรายการ เพิ่มค่าใช้จ่าย และดูสรุปยอด กลับมาทำแบบร่างต่อได้ และแก้ไขหรือลบผ่านเมนูค่าใช้จ่าย การเปลี่ยนรายชื่อไม่เปลี่ยนส่วนแบ่งเดิม
 - **วิธีหาร:** ยอด ฿600 แบ่งเท่ากันได้ 200/200/200 หรือกำหนดเองเป็น 100/200/300 ตัวอย่างพิซซ่า 300 หารสามคน สเต๊ก 200 ของ A และเครื่องดื่ม 100 หาร B กับ C ได้ 300/150/150 ส่วนแบ่งเท่ากันปัดขึ้นถึง 0.01 และให้ส่วนต่างแก่ผู้จ่าย
 - **สรุปยอด:** ตรวจสอบยอด โอนเงินจริงแยกต่างหาก แล้วบันทึกการจ่ายคืนเต็มจำนวนหรือบางส่วน เลิกทำรายการที่ผิดได้ การจ่ายเกินต้องยืนยัน Neptally ไม่ได้โอนเงินให้
-- **แชร์ยอด:** เลือกแบบย่อ แบบละเอียด หรือแบบภาพ เลือกธีมและภาษา แล้วคัดลอกข้อความหรือจับภาพหน้าจอ
+- **แชร์ยอด:** เลือกแบบย่อ แบบละเอียด หรือแบบภาพ เลือกธีมและภาษา แล้วคัดลอกข้อความ บันทึกหรือคัดลอกภาพ PNG หรือจับภาพหน้าจอ
 - **สำรองข้อมูล:** ดาวน์โหลดไฟล์ JSON จากตั้งค่า เก็บให้ปลอดภัย แล้วกู้คืนเมื่อเปลี่ยนเครื่อง ข้อมูลไม่ซิงก์อัตโนมัติ ไฟล์มีข้อมูลส่วนตัว การกู้คืนจะแทนที่ข้อมูลปัจจุบันหลังยืนยัน การล้างข้อมูลเบราว์เซอร์อาจลบข้อมูล เมื่อเปิดเว็บแล้วใช้ออฟไลน์ได้ แต่ไม่รับประกันการเปิดใหม่ออฟไลน์ หากจัดเก็บไม่ได้ให้ส่งออกงานชั่วคราวก่อนปิดหรือโหลดใหม่
 
 History includes a menu on each bill or group for editing and deletion. A deletion summary shows affected records and balances; completed records must be reopened before financial changes or deletion. Settings saves appearance, language and default-currency choices immediately; an existing record keeps its currency.
