@@ -50,6 +50,10 @@ export async function onlySession(page) {
 export async function addPerson(scope, name) {
   const addDisclosure = action(scope, 'Add')
   if (await addDisclosure.isVisible() && !(await field(scope, 'New person').isVisible())) await addDisclosure.click()
+  if (!(await field(scope, 'New person').isVisible())) {
+    const disclosure = scope.getByText('Add new person', { exact: true });
+    if (await disclosure.isVisible()) await disclosure.click();
+  }
   await field(scope, 'New person').fill(name)
   await action(scope, 'Add person').click()
 }
@@ -139,7 +143,7 @@ export async function downloadBackup(page, scope = page) {
 }
 
 export async function uploadBackup(page, json) {
-  await field(page, 'Restore backup').setInputFiles({
+  await field(page.getByRole('main'), 'Import backup').setInputFiles({
     name: 'synthetic-neptally.json',
     mimeType: 'application/json',
     buffer: Buffer.from(json, 'utf8'),

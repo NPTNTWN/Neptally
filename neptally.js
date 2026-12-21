@@ -85,6 +85,8 @@ const strings = {
   optionalSessionName: ['Session name (optional)', "ชื่อกลุ่ม (ไม่ใส่ก็ได้)"],
   expenses: ['Expenses', 'ค่าใช้จ่าย'], amount: ['Amount', "ยอดเงิน"], payer: ['Paid by', 'ใครจ่ายก่อน?'], paidByLabel: ['Paid by', 'จ่ายโดย'],
   participants: ['Participants', 'คนที่ร่วมหาร'], rosterParticipants: ['Participants', 'คนในกลุ่ม'], addPerson: ['Add person', 'เพิ่มรายชื่อ'], newPerson: ['New person', 'ชื่อใหม่'],
+  addNewPerson: ['Add new person', 'เพิ่มคนใหม่'],
+  viewAll: ['View all', 'ดูทั้งหมด'], manageBill: ['Manage bill', 'จัดการบิล'],
   joining: ['Who’s joining?', "มีใครบ้าง?"], selectedCount: ['Selected: {count}', 'เลือกแล้ว {count} คน'],
   setupDetails: ['Session details', "รายละเอียดกลุ่ม"],
   expenseDetails: ['Expense details', 'รายละเอียดค่าใช้จ่าย'],
@@ -136,19 +138,28 @@ const strings = {
   surplusBody: ['Rounding would reimburse the payer more than the original expense. Review the credit or use exact amounts.', "การปัดเศษจะทำให้คนที่จ่ายก่อนได้เงินคืนมากกว่ายอดที่จ่ายจริง ตรวจสอบส่วนต่างหรือใส่ยอดเองให้ตรงกับยอดบิล"],
   exact: ['Use exact amounts', "ใส่ยอดเองให้ตรง"], credit: ['Rounding credit', 'ส่วนต่างจากการปัดเศษ'],
   settle: ['Settle', "สรุปยอด"], settlement: ['Settlement', "สรุปยอด"],
-  transfers: ['Who pays whom?', "ใครต้องจ่ายให้ใคร?"], repayments: ['Recorded payments', "ประวัติการจ่ายคืน"],
+  transfers: ['Who pays whom?', "ใครต้องโอนให้ใคร?"], repayments: ['Recorded payments', "ประวัติการจ่ายคืน"],
   backToSession: ['Back to session', "กลับไปที่กลุ่ม"], balanceDetails: ['Balance details', "รายละเอียดการหาร"],
-  toReceive: ['To receive', "รอรับเงินคืน"], toPay: ['To pay', "ต้องจ่ายคืน"], totalSpent: ['Total spent', "ค่าใช้จ่ายทั้งหมด"],
+  toReceive: ['To receive', "รอรับเงิน"], toPay: ['To pay', "ต้องโอน"], totalSpent: ['Total spent', "ค่าใช้จ่ายทั้งหมด"],
+  spendingSummary: ['Spending summary', 'สรุปค่าใช้จ่าย'], paidUpfront: ['Paid upfront', 'ออกเงินไป'], ownCost: ['Own cost', 'ส่วนของตัวเอง'],
+  roundingIncluded: ['Rounding credit included in own cost', 'รวมส่วนต่างจากการปัดเศษในส่วนของตัวเองแล้ว'],
+  includeSpending: ['Include spending breakdown', 'แสดงค่าใช้จ่ายของแต่ละคน'],
   noTransfers: ['No outstanding transfers.', "ไม่มียอดที่ต้องจ่ายคืน"], noRepayments: ['No repayments recorded.', "ยังไม่มีบันทึกการจ่ายคืน"],
-  allSettled: ['All settled. No payments are outstanding.', "จ่ายครบทุกคนแล้ว ไม่มียอดค้าง"],
-  outstandingTotal: ['Outstanding total', "ยอดค้างจ่ายรวม"],
+  allSettled: ['All settled', "จ่ายครบแล้ว"],
+  outstandingTotal: ['Outstanding total', "ยอดที่ยังต้องโอน"],
   ledger: ['Individual balances', 'ยอดของแต่ละคน'], paid: ['Paid', "จ่ายไปก่อน"], share: ['Own share', "ส่วนของตัวเอง"], net: ['Balance', "ยอดสุทธิ"],
   sent: ['Payments made', "จ่ายคืนไปแล้ว"], received: ['Payments received', "ได้รับเงินคืนแล้ว"],
   recordPayment: ['Record repayment', "บันทึกยอดจ่ายคืน"], from: ['From', "คนจ่ายคืน"], to: ['To', "คนรับเงินคืน"], undoPayment: ['Undo repayment', "ยกเลิกบันทึกการจ่ายคืน"],
   recordSuggested: ['Mark as paid', "จ่ายคืนแล้ว"], recordSuggestedTitle: ['Mark as paid', 'บันทึกว่าจ่ายคืนแล้ว'],
   overpayment: ['Overpayment. This amount exceeds the balance for this transfer. Confirm only if the transfer happened.', "ยอดนี้มากกว่ายอดที่ต้องจ่ายคืน ยืนยันเฉพาะเมื่อจ่ายเงินจริงแล้วเท่านั้น"],
   overpaymentConfirm: ['Press Confirm again to record this overpayment.', "กดยืนยันอีกครั้งเพื่อบันทึกยอดจ่ายคืนที่เกิน"],
-  manageExpenses: ['Manage expenses', 'จัดการค่าใช้จ่าย'], saveImage: ['Save image', 'บันทึกภาพ'], copyImage: ['Copy image', 'คัดลอกภาพ'], copySuccess: ['Copied!', 'คัดลอกแล้ว'],
+  manageExpenses: ['Manage expenses', 'จัดการค่าใช้จ่าย'], saveImage: ['Save image', 'บันทึกรูป'], copyImage: ['Copy image', 'คัดลอกรูป'], copySuccess: ['Copied!', 'คัดลอกแล้ว!'],
+  settlementSummary: ['Settlement summary', 'สรุปยอดโอน'], both: ['Both', 'ทั้งสองแบบ'], visualContent: ['Image content', 'เนื้อหาในรูป'],
+  visualSettlement: ['Settlement', 'ยอดโอน'], visualSpending: ['Spending', 'ค่าใช้จ่าย'],
+  simpleDescription: ['Share the total and remaining transfers.', 'แชร์ยอดรวมและยอดที่ยังต้องโอน'],
+  detailedDescription: ['Add expense details and optional personal spending.', 'เพิ่มรายละเอียดรายการและค่าใช้จ่ายของแต่ละคนได้'],
+  visualDescription: ['Share a summary as an image.', 'แชร์สรุปยอดเป็นรูปภาพ'],
+  expenseCount: ['{count} expenses', '{count} รายการ'],
   imageCopyFailed: ['Could not copy the image. Use Save image instead.', 'คัดลอกภาพไม่ได้ โปรดใช้บันทึกภาพแทน'], imageSaveFailed: ['Could not create the image. Try a screenshot instead.', 'สร้างภาพไม่ได้ โปรดลองจับภาพหน้าจอแทน'],
   copy: ['Copy summary', "คัดลอกสรุปยอด"], copied: ['Summary copied.', "คัดลอกแล้ว"], selectSummary: ['Select and copy this summary.', "เลือกข้อความสรุปยอดแล้วคัดลอกได้เลย"],
   shareSummary: ['Share summary', "แชร์ยอด"], summaryFormat: ['Format', 'รูปแบบ'], summaryPreview: ['Preview', 'ตัวอย่าง'],
@@ -163,6 +174,24 @@ const strings = {
   invalid: ['Check the amounts and required fields. Use up to two decimal places and select participants.', "ตรวจสอบยอดเงิน ช่องที่ต้องกรอก และคนที่เลือก ยอดเงินใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง"],
   requiredName: ['Enter a name.', "ใส่ชื่อก่อน"], noGroups: ['No saved groups yet.', 'ยังไม่มีกลุ่มรายชื่อ'],
   export: ['Export JSON', "ดาวน์โหลด JSON"], restoreBackup: ['Restore backup', 'กู้คืนข้อมูลสำรอง'], restoreTitle: ['Replace current data?', "ใช้ข้อมูลจากไฟล์นี้แทนข้อมูลปัจจุบันไหม?"],
+  importBackup: ['Import backup', 'นำเข้าไฟล์สำรอง'], importMode: ['Import mode', 'วิธีนำเข้า'],
+  mergeRecommended: ['Merge data (recommended)', 'รวมข้อมูล (แนะนำ)'], replaceAll: ['Replace all data', 'แทนที่ข้อมูลทั้งหมด'],
+  replaceWarning: ['Confirm that this backup will replace all current data.', 'ยืนยันว่าไฟล์สำรองนี้จะแทนที่ข้อมูลปัจจุบันทั้งหมด'],
+  mergeOldBackup: ['Older backups may contain records you previously deleted.', 'ไฟล์สำรองเก่าอาจมีรายการที่คุณเคยลบไปแล้ว'],
+  mergePreserves: ['Merge keeps your current preferences, profile and drafts. Imported drafts are excluded. Current contacts and groups win any conflicts.', 'การรวมจะเก็บการตั้งค่า โปรไฟล์ และแบบร่างปัจจุบันไว้ ไม่นำเข้าแบบร่าง และใช้รายชื่อกับกลุ่มปัจจุบันเมื่อข้อมูลขัดกัน'],
+  mergeProfile: ['These profiles have different IDs. Confirm that both profiles belong to you.', 'โปรไฟล์มีรหัสต่างกัน ยืนยันว่าทั้งสองโปรไฟล์เป็นของคุณ'],
+  mergeProfileNames: ['Current profile: {current} · Imported profile: {imported}', 'โปรไฟล์ปัจจุบัน: {current} · โปรไฟล์ที่นำเข้า: {imported}'],
+  mergeAmbiguous: ['The profile IDs overlap with other records. This backup cannot be merged safely.', 'รหัสโปรไฟล์ซ้ำกับรายการอื่น จึงรวมไฟล์สำรองนี้อย่างปลอดภัยไม่ได้'],
+  mergeCounts: ['Contacts and groups: {additions} new, {duplicates} identical, {kept} conflicts kept current.', 'รายชื่อและกลุ่ม: ใหม่ {additions} เหมือนเดิม {duplicates} ขัดกันและใช้ข้อมูลปัจจุบัน {kept}'],
+  includeSession: ['Include {name}', 'นำเข้า {name}'], mergeNew: ['New session', 'กลุ่มใหม่'],
+  mergeDuplicate: ['Identical session', 'กลุ่มเหมือนเดิม'], mergeConflict: ['Conflicting session', 'ข้อมูลกลุ่มขัดกัน'],
+  keepCurrent: ['Keep current', 'ใช้ข้อมูลปัจจุบัน'], useImported: ['Use imported', 'ใช้ข้อมูลที่นำเข้า'],
+  mergeDecision: ['Session conflict choice', 'เลือกวิธีจัดการข้อมูลกลุ่มที่ขัดกัน'],
+  mergeVersion: ['{total} · {expenses} expense(s) · {payments} repayment(s)', '{total} · ค่าใช้จ่าย {expenses} รายการ · จ่ายคืน {payments} รายการ'],
+  mergeProtected: ['Cannot replace this session because its currency or local draft is incompatible.', 'แทนที่กลุ่มนี้ไม่ได้เพราะสกุลเงินหรือแบบร่างปัจจุบันไม่เข้ากัน'],
+  mergeInvalid: ['These records cannot be imported together safely. Check conflicts or exclude a session.', 'นำเข้ารายการเหล่านี้พร้อมกันอย่างปลอดภัยไม่ได้ ตรวจสอบข้อมูลที่ขัดกันหรือไม่นำเข้าบางกลุ่ม'],
+  importWriteFailed: ['Could not save the import. Your current data is unchanged.', 'บันทึกข้อมูลที่นำเข้าไม่ได้ ข้อมูลปัจจุบันยังอยู่ครบ'],
+  mergeSaved: ['Data merged.', 'รวมข้อมูลแล้ว'], mergeUnchanged: ['No changes to import.', 'ไม่มีข้อมูลใหม่ให้นำเข้า'],
   restoreBody: ['This backup includes {people} people, {groups} groups, {sessions} sessions, {expenses} expenses, {payments} repayments, and {drafts} drafts.', "ไฟล์นี้มีรายชื่อ {people} คน กลุ่มรายชื่อ {groups} กลุ่ม กลุ่มค่าใช้จ่าย {sessions} กลุ่ม ค่าใช้จ่าย {expenses} รายการ บันทึกการจ่ายคืน {payments} รายการ และแบบร่าง {drafts} รายการ"],
   invalidBackup: ['This backup could not be restored. Current data is unchanged.', "กู้คืนข้อมูลจากไฟล์นี้ไม่ได้ ข้อมูลเดิมยังอยู่ครบ"],
   temporary: ['Temporary mode. Changes are not saved in this browser. Export JSON before closing or reloading.', "ตอนนี้ใช้งานชั่วคราวได้ แต่ข้อมูลใหม่จะไม่ถูกบันทึกในเบราว์เซอร์ ดาวน์โหลดไฟล์ JSON ก่อนปิดหรือโหลดหน้าใหม่"],
@@ -176,7 +205,7 @@ const strings = {
   guide: ['How to use', "วิธีใช้งาน"],
   recentDescriptions: ['Recent descriptions', "ค่าใช้จ่ายที่เคยใส่"], recentItems: ['Recent items', "รายการที่เคยใส่"],
   recentSessions: ['Recent session names', "ชื่อกลุ่มที่เคยใช้"], recentContacts: ['Recent contacts', "รายชื่อที่เคยใช้"],
-  summaryVisual: ['Visual', "แบบภาพ"], shareTheme: ['Share theme', "ธีมสำหรับแชร์"], shareLanguage: ['Share language', "ภาษาสำหรับแชร์"],
+  summaryVisual: ['Visual', "รูปภาพ"], shareTheme: ['Share theme', "ธีมสำหรับแชร์"], shareLanguage: ['Share language', "ภาษาสำหรับแชร์"],
   shareTotalExpenses: ['Total expenses', "ค่าใช้จ่ายทั้งหมด"],
   screenshotHint: ['Save or copy the full image, or take a screenshot of the card.',
     "บันทึกหรือคัดลอกภาพสรุปทั้งหมด หรือแคปหน้าจอเพื่อแชร์"],
@@ -1010,7 +1039,106 @@ function migrateDocument(source, {
     throw new StorageError('migration', 'Document migration failed', { cause: error });
   }
 }
-return { STORAGE_KEY, SCHEMA_VERSION, StorageError, validateDocument, createId, createEmptyDocument, loadDocument, saveDocument, exportDocument, prepareRestore, applyRestore, migrateDocument };
+
+function remapSession(session, from, to) {
+  const id = value => value === from ? to : value;
+  const shares = values => Object.fromEntries(Object.entries(values).map(([person, amount]) => [id(person), amount]));
+  const remapAllocation = allocation => ({
+    ...allocation,
+    nominalShares: shares(allocation.nominalShares),
+    ...(allocation.beneficiaryIds ? { beneficiaryIds: allocation.beneficiaryIds.map(id) } : {}),
+    ...(allocation.customShares ? { customShares: shares(allocation.customShares) } : {}),
+    ...(allocation.items ? { items: allocation.items.map(remapAllocation) } : {}),
+  });
+  const mapped = {
+    ...session,
+    memberIds: session.memberIds.map(id),
+    inactiveIds: session.inactiveIds.map(id),
+    expenses: session.expenses.map(expense => {
+      const next = { ...expense, payerId: id(expense.payerId), allocation: remapAllocation(expense.allocation) };
+      next.acknowledgement = allocationAcknowledgement(next);
+      return next;
+    }),
+    payments: session.payments.map(payment => ({ ...payment, fromId: id(payment.fromId), toId: id(payment.toId) })),
+  };
+  const before = deriveLedger(session);
+  const expected = { ...before, people: before.people.map(person => ({ ...person, id: id(person.id) })) };
+  requireValue(matchesStored(deriveLedger(mapped), expected), 'Profile mapping changes balances');
+  return mapped;
+}
+
+function canReplaceSession(current, incoming, draft) {
+  if (current.currency !== incoming.currency) return false;
+  if (!draft) return true;
+  if (incoming.status !== 'open' || current.kind !== incoming.kind
+    || !matchesStored(incoming.memberIds, current.memberIds)
+    || !matchesStored(incoming.inactiveIds, current.inactiveIds)) return false;
+  return draft.mode !== 'edit' || matchesStored(
+    incoming.expenses.find(expense => expense.id === draft.expenseId),
+    current.expenses.find(expense => expense.id === draft.expenseId));
+}
+
+function prepareMerge(prepared, current, { mapProfile = false, exclude = [], useImported = [] } = {}) {
+  const incoming = prepared.document;
+  const from = incoming.preferences.selfPersonId;
+  const to = current.preferences.selfPersonId;
+  const needsMapping = from !== to;
+  const ambiguous = needsMapping && (incoming.people.some(person => person.id === to)
+    || current.people.some(person => person.id === from));
+  const map = needsMapping && mapProfile && !ambiguous;
+  const skipped = new Set(exclude);
+  const replacements = new Set(useImported);
+  const mapId = id => map && id === from ? to : id;
+  const result = { ...current };
+  const counts = { additions: 0, duplicates: 0, kept: 0 };
+  for (const type of ['people', 'groups']) {
+    const existing = new Map(current[type].map(item => [item.id, item]));
+    result[type] = [...current[type]];
+    for (const item of incoming[type]) {
+      if (map && type === 'people' && item.id === from) continue;
+      const mapped = map && type === 'groups' ? { ...item, memberIds: item.memberIds.map(mapId) } : item;
+      const previous = existing.get(item.id);
+      if (!previous) {
+        result[type].push(mapped);
+        counts.additions++;
+      } else if (matchesStored(mapped, previous)) counts.duplicates++;
+      else counts.kept++;
+    }
+  }
+  const byId = new Map(current.sessions.map(session => [session.id, session]));
+  const sessions = incoming.sessions.map(source => {
+    const imported = map ? remapSession(source, from, to) : source;
+    const currentSession = byId.get(imported.id);
+    const state = !currentSession ? 'new' : matchesStored(imported, currentSession) ? 'duplicate' : 'conflict';
+    const draft = Object.hasOwn(current.drafts.bySessionId, imported.id) ? current.drafts.bySessionId[imported.id] : null;
+    const canReplace = state === 'conflict' && canReplaceSession(currentSession, imported, draft);
+    if (!skipped.has(imported.id)) {
+      if (state === 'new' || (canReplace && replacements.has(imported.id))) byId.set(imported.id, imported);
+    }
+    return { imported, current: currentSession, state, canReplace };
+  });
+  result.sessions = [...byId.values()];
+  return { document: result, sessions, counts, needsMapping, ambiguous, map };
+}
+
+function applyMerge(driver, prepared, current, choices) {
+  if (exportDocument(current) !== prepared.backup) return { status: 'stale' };
+  const proposal = prepareMerge(prepared, current, choices);
+  requireValue(!proposal.ambiguous && (!proposal.needsMapping || proposal.map), 'Profile mapping needs confirmation');
+  const requested = new Set(choices?.useImported);
+  requireValue([...requested].every(id => proposal.sessions.some(row => row.imported.id === id && row.canReplace)),
+    'Unsafe session replacement');
+  validateDocument(proposal.document);
+  if (matchesStored(proposal.document, current)) {
+    try {
+      return { status: storageDriver(driver).getItem(STORAGE_KEY) === prepared.expectedRaw ? 'unchanged' : 'stale' };
+    } catch {
+      return { status: 'blocked' };
+    }
+  }
+  return applyRestore(driver, { document: proposal.document, expectedRaw: prepared.expectedRaw });
+}
+return { STORAGE_KEY, SCHEMA_VERSION, StorageError, validateDocument, createId, createEmptyDocument, loadDocument, saveDocument, exportDocument, prepareRestore, applyRestore, migrateDocument, prepareMerge, applyMerge };
 })();
 
 // expenses.js
@@ -1297,7 +1425,7 @@ function renderSetup(ui, kind, view) {
   const problem = notices(ui);
   const groupMessage = ui.node('p', { class: 'notice', role: 'status' });
   const choices = ui.node('div', { class: 'choose-grid' });
-  const selectedCount = ui.node('p', { class: 'muted compact-note', role: 'status' });
+  const selectedCount = ui.node('span', { class: 'muted compact-note', role: 'status' });
   const addName = ui.input('', { maxlength: 160 });
   const name = ui.input(draft.name, { maxlength: 160 });
   const date = ui.node('input', { type: 'date', value: draft.eventDate });
@@ -1379,16 +1507,15 @@ function renderSetup(ui, kind, view) {
     autocomplete(ui, name, ui.t(kind === 'quick' ? 'optionalSessionName' : 'sessionName'), () => ui.data.sessions
       .filter(session => session.name).map(session => ({ text: session.name, usedAt: session.updatedAt })), 'recentSessions'),
     ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency))),
-    ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', {}, ui.t('joining')),
+    ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', { class: 'participant-legend' }, ui.node('span', {}, ui.t('joining')), selectedCount),
     ui.data.groups.length ? ui.node('div', { class: 'stack' }, ui.field(ui.t('groups'), groups),
       ui.actions(ui.button(ui.t('apply'), applyGroup)), groupMessage) : null,
     choices,
-    ui.node('div', { class: 'inline-add' },
-      contactAutocomplete(ui, addName, id => !draft.memberIds.includes(id)),
-      ui.button(ui.icon('plus'), addPerson, { class: 'icon-button', 'aria-label': ui.t('addPerson'), title: ui.t('addPerson') })),
-    selectedCount), problem,
-    ui.actions(ui.node('button', { class: 'primary', type: 'submit' },
-      ui.labelled('arrow-right', ui.t(kind === 'quick' ? 'continue' : 'createSession'))), discard));
+    ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.icon('plus'), ui.node('span', {}, ui.t('addNewPerson')), ui.icon('chevron-down')),
+      ui.node('div', { class: 'inline-add' }, contactAutocomplete(ui, addName, id => !draft.memberIds.includes(id)),
+        ui.button(ui.icon('plus'), addPerson, { class: 'icon-button', 'aria-label': ui.t('addPerson'), title: ui.t('addPerson') })))), problem,
+    ui.actions(discard),
+    ui.node('button', { class: 'primary setup-submit', type: 'submit' }, ui.labelled('arrow-right', ui.t(kind === 'quick' ? 'continue' : 'createSession'))));
   addName.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.defaultPrevented && !event.isComposing) {
       event.preventDefault();
@@ -1820,11 +1947,12 @@ function renderExpense(ui, sessionId, repeated, view) {
 
   function quickParticipants() {
     const choices = ui.node('div', { class: 'choose-grid' });
-    const draw = () => choices.replaceChildren(...ui.data.people
+    const count = ui.node('span', { class: 'muted compact-note', role: 'status' });
+    const draw = () => { count.textContent = ui.t('selectedCount', { count: session.memberIds.length }); choices.replaceChildren(...ui.data.people
       .filter(person => !person.archived || session.memberIds.includes(person.id))
       .map(person => personCheck(ui, person.id, session.memberIds.includes(person.id),
-        checked => updateQuickMember(person.id, checked),
-        ui.node('span', { class: 'setup-person' }, ui.avatar(person.id), participantName(ui, personLabel(person.id))))));
+        checked => { updateQuickMember(person.id, checked); count.textContent = ui.t('selectedCount', { count: session.memberIds.length }); },
+        ui.node('span', { class: 'setup-person' }, ui.avatar(person.id), participantName(ui, personLabel(person.id)))))); };
     const name = ui.input('', { maxlength: 160 });
     const add = () => {
       if (!name.value.trim()) { name.focus(); return; }
@@ -1843,7 +1971,7 @@ function renderExpense(ui, sessionId, repeated, view) {
     draw();
     const groups = ui.select('', [['', ui.t('chooseGroup')], ...ui.data.groups.map(group => [group.id, group.name])]);
     const notice = ui.node('p', { class: 'notice', role: 'status' });
-    return ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('joining')), choices,
+    return ui.node('fieldset', { class: 'stack' }, ui.node('legend', { class: 'participant-legend' }, ui.node('span', {}, ui.t('joining')), count), choices,
       ui.data.groups.length ? ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.icon('users'),
         ui.node('span', {}, ui.t('groups')), ui.icon('chevron-down')), ui.node('div', { class: 'inline-add' }, ui.field(ui.t('groups'), groups),
         ui.button(ui.t('apply'), () => {
@@ -1854,8 +1982,9 @@ function renderExpense(ui, sessionId, repeated, view) {
           notice.textContent = ui.t('groupSkipped', { count: group.memberIds.length - available.length });
           draw();
         }), notice)) : null,
-      ui.node('div', { class: 'inline-add' }, contactAutocomplete(ui, name, id => !session.memberIds.includes(id)),
-      ui.button(ui.icon('plus'), add, { class: 'icon-button', 'aria-label': ui.t('addPerson') })));
+      ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.icon('plus'), ui.node('span', {}, ui.t('addNewPerson')), ui.icon('chevron-down')),
+        ui.node('div', { class: 'inline-add' }, contactAutocomplete(ui, name, id => !session.memberIds.includes(id)),
+          ui.button(ui.icon('plus'), add, { class: 'icon-button', 'aria-label': ui.t('addPerson') }))));
   }
 
   function changeField() {
@@ -2161,11 +2290,13 @@ return { dismissSuggestions, autocomplete, openSetup, renderSetup, renderRoster,
 modules.app = (() => {
 const { t, formatMinor, formatMoney, formatDate, localToday, help } = modules.language;
 const { parseMinor, deriveLedger, suggestTransfers } = modules.calculations;
-const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore } = modules.storage;
+const { STORAGE_KEY, createId, loadDocument, saveDocument, validateDocument, exportDocument, prepareRestore, applyRestore, prepareMerge, applyMerge } = modules.storage;
 const { renderSetup, renderExpense, renderRoster, openSetup, openExpense, convertQuick,
   findDuplicateExpense, confirmDuplicate, dismissSuggestions } = modules.expenses;
 
-const VERSION = '0.4.13';
+const VERSION = '0.4.16';
+const bundledLogo = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJvY2VhbiIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjYTVkM2ZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2I3OWI1Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMjMiIGZpbGw9InVybCgjb2NlYW4pIi8+CiAgPHBhdGggZD0iTTEwIDI5YzEyLTUgMjctNiA0MyAxTTE2IDQ3YzEwLTUgMjUtNSAzMi0zIiBmaWxsPSJub25lIiBzdHJva2U9IiNkM2VhZmYiIHN0cm9rZS1vcGFjaXR5PSIuNTciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGVsbGlwc2UgY3g9IjMyIiBjeT0iMzIiIHJ4PSIzMCIgcnk9IjkiIHRyYW5zZm9ybT0icm90YXRlKC0zMSAzMiAzMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UxZjBmZiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0iNjkgNjEiLz4KICA8Y2lyY2xlIGN4PSI1MyIgY3k9IjExIiByPSIyIiBmaWxsPSIjODNiOGU2Ii8+Cjwvc3ZnPgo=';
+const logoUrl = bundledLogo.startsWith('__') ? './assets/logo.svg' : bundledLogo;
 const header = document.getElementById('header');
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -2599,7 +2730,7 @@ function home() {
       node('div', { class: 'section-heading' }, heading(key('activeSessions'), 2), sessions.length ? node('span', { class: 'muted' }, sessions.length.toString()) : null),
       list(sessionLinks(sessions), 'active-sessions', key(model.sessions.length ? 'homeNoActive' : 'homeNoSessions'))),
     node('section', { class: 'stack' }, node('div', { class: 'section-heading' }, heading(key('savedPeople'), 2),
-      link(labelled('chevron-right', key('people')), 'people', 'button-quiet people-link')),
+      link([key('viewAll'), icon('chevron-right')], 'people', 'button-quiet people-link')),
     people.length ? node('div', { class: 'avatar-grid' }, people.slice(0, 8).map(person =>
       link(personChip(person.id), 'people', 'avatar-link'))) : node('p', { class: 'muted home-empty' }, key('homeNoPeople'))));
 }
@@ -2663,7 +2794,7 @@ function peoplePage(view) {
     create.hidden = !create.hidden;
     toggleContact.setAttribute('aria-expanded', String(!create.hidden));
     if (!create.hidden) newName.focus({ preventScroll: true });
-  }, { id: 'toggle-contact', class: 'button-quiet', 'aria-controls': create.id, 'aria-expanded': String(!create.hidden) });
+  }, { id: 'toggle-contact', class: 'primary', 'aria-controls': create.id, 'aria-expanded': String(!create.hidden) });
   ui.preserveView(() => ({ contactOpen: !create.hidden }));
   const people = others.map(person => node('div', { class: 'people-row' }, node('span', { class: 'row' }, personChip(person.id),
     person.archived ? ` · ${key('archived')}` : ''),
@@ -2699,7 +2830,7 @@ function peoplePage(view) {
   return node('div', { class: 'stack' }, node('header', { class: 'page-heading' }, heading(labelled('user-round', key('people'))),
     node('p', { class: 'muted' }, key('peopleHint'))),
     panel(node('div', { class: 'section-heading' }, heading(key('savedPeople'), 2), toggleContact), create,
-      node('div', { class: 'people-row self-row' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), node('small', {}, key('self'))),
+      node('div', { class: 'people-row self-row' }, node('span', { class: 'row' }, personChip(model.preferences.selfPersonId), model.people.find(person => person.id === model.preferences.selfPersonId)?.name.trim() ? node('small', {}, key('self')) : null),
         button(icon('pencil'), editProfile, { class: 'button-quiet icon-button', 'aria-label': key('edit'), title: key('edit') })),
       list(people, 'contacts', key('emptyPeople'))),
     node('details', { class: 'disclosure' }, node('summary', {}, labelled('users', key('groups')), icon('chevron-down')),
@@ -2767,35 +2898,10 @@ function settingsPage() {
     event.target.value = '';
     if (!file) return;
     try {
-      const prepared = prepareRestore(await file.text(), model, raw);
-      dialog({
-        title: key('restoreTitle'), content: node('p', {}, key('restoreBody', prepared.counts)),
-        confirmLabel: key('restore'), extra: button(key('export'), () => download(prepared.backup)),
-        submit: problem => {
-          if (storageStatus === 'blocked') {
-            model = prepared.document;
-          } else if (storageStatus === 'stale') {
-            problem.textContent = key('stale');
-            return false;
-          } else {
-            const result = applyRestore(driver, prepared);
-            if (result.status !== 'saved') {
-              storageStatus = result.status;
-              paintBanner();
-              problem.textContent = key(result.status === 'stale' ? 'stale' : 'temporary');
-              return false;
-            }
-            acceptSave(result, false);
-            toast(key('backupRestored'));
-          }
-          expenseUndo = null;
-          navigate('home', true);
-          return true;
-        },
-      });
+      importBackup(prepareRestore(await file.text(), model, raw));
     } catch { toast(key('invalidBackup'), true); }
   } });
-  const restoreAction = field(labelled('upload', key('restoreBackup')), restore);
+  const restoreAction = field(labelled('upload', key('importBackup')), restore);
   restoreAction.className = 'button file-action settings-row';
   return node('div', { class: 'stack settings-page' }, node('div', { class: 'page-heading' }, heading(labelled('settings', key('settings')))),
     group(key('profileSection'), node('div', { class: 'settings-row' },
@@ -2812,6 +2918,111 @@ function settingsPage() {
     disclosure('privacyStorage', 'info', node('p', {}, key('privacy')))),
     group(key('support'), link([node('span', {}, labelled('info', help[prefs.language].title)), icon('chevron-right')], 'help', 'settings-row settings-nav'),
     node('div', { class: 'settings-row' }, node('span', {}, labelled('info', key('version'))), node('span', { class: 'muted' }, VERSION))));
+}
+
+function importBackup(prepared) {
+  const openingModel = model;
+  const mode = select('merge', [['merge', key('mergeRecommended')], ['replace', key('replaceAll')]]);
+  const preview = node('div', { class: 'stack' });
+  const confirmation = text => node('input', { type: 'checkbox', 'aria-label': text });
+  const replace = confirmation(key('restoreTitle'));
+  const profile = confirmation(key('mergeProfile'));
+  const choices = { exclude: new Set(), useImported: new Set() };
+  const version = session => {
+    const ledger = deriveLedger(session);
+    const paid = session.payments.map(payment => formatMoney(payment.amountMinor, session.currency));
+    return key('mergeVersion', { total: formatMoney(ledger.totalMinor, session.currency),
+      expenses: session.expenses.length, payments: paid.length }) + (paid.length ? ' · ' + paid.join(', ') : '');
+  };
+  const checkRow = (input, text) => node('label', { class: 'check' }, input, text);
+
+  function updatePreview() {
+    if (mode.value === 'replace') {
+      preview.replaceChildren(node('p', { class: 'notice' }, key('replaceWarning')), checkRow(replace, key('restoreTitle')));
+      return;
+    }
+    const plan = prepareMerge(prepared, openingModel, { mapProfile: profile.checked });
+    const entries = plan.sessions.map(row => {
+      const { imported, state } = row;
+      const options = select(choices.useImported.has(imported.id) && row.canReplace ? 'imported' : 'current',
+        [['current', key('keepCurrent')], ['imported', key('useImported')]]);
+      options.options[1].disabled = !row.canReplace;
+      const name = sessionName(imported);
+      const include = confirmation(key('includeSession', { name }));
+      include.checked = !choices.exclude.has(imported.id);
+      options.disabled = !include.checked;
+      include.addEventListener('change', () => {
+        if (include.checked) choices.exclude.delete(imported.id);
+        else choices.exclude.add(imported.id);
+        options.disabled = !include.checked;
+      });
+      options.addEventListener('change', () => {
+        if (options.value === 'imported') choices.useImported.add(imported.id);
+        else choices.useImported.delete(imported.id);
+      });
+      return node('div', { class: 'stack' }, checkRow(include, key('includeSession', { name })),
+        node('small', {}, key({ new: 'mergeNew', duplicate: 'mergeDuplicate', conflict: 'mergeConflict' }[state])),
+        node('p', {}, key('useImported') + ' · ' + version(imported)),
+        state === 'conflict' ? [
+          node('p', {}, key('keepCurrent') + ' · ' + version(row.current)),
+          field(key('mergeDecision'), options),
+          row.canReplace ? null : node('small', {}, key('mergeProtected')),
+        ] : null);
+    });
+    preview.replaceChildren(node('p', {}, key('mergePreserves')),
+      plan.ambiguous ? node('p', { class: 'notice' }, key('mergeAmbiguous')) :
+        plan.needsMapping ? [node('p', {}, key('mergeProfileNames', { current: personName(openingModel.preferences.selfPersonId), imported: prepared.document.people.find(person => person.id === prepared.document.preferences.selfPersonId).name || key('self') })), checkRow(profile, key('mergeProfile'))] : null,
+      node('p', {}, key('mergeCounts', plan.counts)), list(entries, 'merge-sessions'));
+  }
+
+  profile.addEventListener('change', () => { choices.useImported.clear(); updatePreview(); profile.focus(); });
+  mode.addEventListener('change', () => { replace.checked = false; updatePreview(); });
+  updatePreview();
+  dialog({
+    title: key('importBackup'), content: [node('p', {}, key('restoreBody', prepared.counts)),
+      node('p', {}, key('mergeOldBackup')), field(key('importMode'), mode), preview],
+    extra: button(key('export'), () => download(prepared.backup)),
+    confirmLabel: key('restore'),
+    submit: problem => {
+      if (storageStatus === 'stale' || model !== openingModel || raw !== prepared.expectedRaw) {
+        problem.textContent = key('stale');
+        return false;
+      }
+      const merging = mode.value === 'merge';
+      if (!merging && !replace.checked) {
+        problem.textContent = key('replaceWarning');
+        return false;
+      }
+      const plan = merging ? prepareMerge(prepared, model, { mapProfile: profile.checked }) : null;
+      if (plan?.ambiguous || (plan?.needsMapping && !profile.checked)) {
+        problem.textContent = key(plan.ambiguous ? 'mergeAmbiguous' : 'mergeProfile');
+        return false;
+      }
+      let result;
+      try {
+        result = merging ? applyMerge(driver, prepared, model, {
+          mapProfile: profile.checked, exclude: choices.exclude,
+          useImported: [...choices.useImported].filter(id => !choices.exclude.has(id)),
+        }) : applyRestore(driver, prepared);
+      } catch {
+        problem.textContent = key('mergeInvalid');
+        return false;
+      }
+      if (result.status === 'unchanged') {
+        toast(key('mergeUnchanged'));
+        return true;
+      }
+      if (result.status !== 'saved') {
+        problem.textContent = key(result.status === 'stale' ? 'stale' : 'importWriteFailed');
+        return false;
+      }
+      acceptSave(result, false);
+      toast(key(merging ? 'mergeSaved' : 'backupRestored'));
+      expenseUndo = null;
+      navigate('home', true);
+      return true;
+    },
+  });
 }
 
 function helpPage(index) {
@@ -2934,8 +3145,8 @@ function undoExpense() {
 
 function expensesSection(session) {
   const open = session.status === 'open';
-  const rows = session.expenses.map(expense => node('div', { class: 'expense-row', id: `expense-${encoded(expense.id)}`, tabindex: '-1' },
-    icon('receipt'), node('div', { class: 'row-copy' }, node('strong', {}, expenseName(expense)), node('div', { class: 'muted' },
+  const rows = session.expenses.map((expense, index) => node('div', { class: 'expense-row', id: `expense-${encoded(expense.id)}`, tabindex: '-1' },
+    icon('receipt'), node('div', { class: 'row-copy' }, node('strong', {}, `${index + 1}. ${expenseName(expense)}`), node('div', { class: 'muted' },
       `${dateText(expense.expenseDate)} · ${personName(expense.payerId)} · ${key(expense.method)}`)),
     money(expense.totalMinor, session.currency),
     open ? overflow(`expense-actions-${encoded(expense.id)}`, [
@@ -3046,8 +3257,9 @@ function moveQuickExpense(session) {
 
 function quickActions(session) {
   if (session.kind !== 'quick' || session.status !== 'open' || session.expenses.length !== 1) return null;
-  return actions(button(labelled('folder-plus', key('convertTitle')), () => convertQuick(ui, session.id, false)),
-    button(labelled('arrow-right', key('moveToSession')), () => moveQuickExpense(session)));
+  return node('section', { class: 'stack bill-management' }, heading(key('manageBill'), 2),
+    button([icon('folder-plus'), node('span', {}, key('convertTitle')), icon('chevron-right')], () => convertQuick(ui, session.id, false), { class: 'navigation-action' }),
+    button([icon('arrow-right'), node('span', {}, key('moveToSession')), icon('chevron-right')], () => moveQuickExpense(session), { class: 'navigation-action' }));
 }
 
 function sessionPage(session, settlement = false) {
@@ -3062,11 +3274,11 @@ function sessionPage(session, settlement = false) {
     return node('div', { class: 'stack settlement-view' },
       node('div', { class: 'page-heading' }, heading(key('settlement')),
         node('p', { class: 'muted context-subtitle' }, sessionName(session))),
-      settlementSection(session, ledger, transfers, node('div', { class: 'stack' }, actions(
-        session.kind === 'quick' ? link(key('viewExpenseDetails'), `session/${encoded(session.id)}`, 'button') : null,
+      settlementSection(session, ledger, transfers, node('div', { class: 'stack settlement-completion' },
+        session.kind === 'quick' ? link([icon('receipt'), node('span', {}, key('viewExpenseDetails')), icon('chevron-right')], `session/${encoded(session.id)}`, 'button settlement-navigation') : null,
         open && session.kind === 'quick' && !session.expenses.length ? addExpense() : null,
         open ? button(labelled('check', key('complete')), () => setComplete(session, true),
-          { class: 'primary', disabled: !canComplete }) : reopen()),
+          { class: canComplete ? 'primary' : '', disabled: !canComplete }) : reopen(),
       open && !canComplete ? node('div', { class: 'muted compact-note' },
         !session.expenses.length ? node('p', {}, key('completeNeedsExpense')) : null,
         transfers.length ? node('p', {}, key('completeNeedsSettlement')) : null,
@@ -3095,6 +3307,21 @@ function transferLine(fromId, toId, amountMinor, currency) {
   return `${personName(fromId)} → ${personName(toId)} · ${formatMoney(amountMinor, currency)}`;
 }
 
+function ownCost(person) {
+  return person.nominalShareMinor - person.roundingCreditMinor;
+}
+
+function spendingTable(ledger, currency) {
+  const row = (name, paid, cost, header = false) => node('tr', {},
+    node(header ? 'th' : 'td', header ? { scope: 'row' } : {}, name),
+    node('td', {}, money(paid, currency)), node('td', {}, money(cost, currency)));
+  return node('div', { class: 'spending-table-wrap' }, node('table', { class: 'spending-table' },
+    node('thead', {}, node('tr', {}, node('th', { scope: 'col' }, key('participants')),
+      node('th', { scope: 'col' }, key('paidUpfront')), node('th', { scope: 'col' }, key('ownCost')))),
+    node('tbody', {}, ...ledger.people.map(person => row(personChip(person.id), person.paidMinor, ownCost(person)))),
+    node('tfoot', {}, row(key('total'), ledger.totalMinor, ledger.totalMinor, true))));
+}
+
 function settlementSection(session, ledger, transfers, completion) {
   const open = session.status === 'open';
   const outstanding = transfers.reduce((sum, entry) => sum + entry.amountMinor, 0);
@@ -3102,17 +3329,24 @@ function settlementSection(session, ledger, transfers, completion) {
     node('span', { class: `balance-value ${person.netMinor > 0 ? 'credit-value' : person.netMinor < 0 ? 'debit-value' : 'muted'}` },
       node('small', {}, key(person.netMinor > 0 ? 'toReceive' : person.netMinor < 0 ? 'toPay' : 'settled')),
       ' ', money(Math.abs(person.netMinor), session.currency))));
-  const details = ledger.people.map(person => node('div', { class: 'stack' }, heading(personName(person.id), 3),
-    node('div', { class: 'detail-grid' }, [['paid', 'paidMinor'], ['share', 'nominalShareMinor'], ['credit', 'roundingCreditMinor'],
-      ['sent', 'paymentsSentMinor'], ['received', 'paymentsReceivedMinor'], ['net', 'netMinor']]
-      .map(([label, property]) => node('span', {}, node('small', { class: 'muted' }, key(label)), ' ', money(person[property], session.currency))))));
+  const details = ledger.people.map(person => node('div', { class: 'stack' },
+    node('div', { class: 'balance-row' }, personChip(person.id),
+      node('span', { class: `balance-value ${person.netMinor > 0 ? 'credit-value' : person.netMinor < 0 ? 'debit-value' : 'muted'}` },
+        node('small', {}, key(person.netMinor > 0 ? 'toReceive' : person.netMinor < 0 ? 'toPay' : 'settled')),
+        money(Math.abs(person.netMinor), session.currency))),
+    node('div', { class: 'detail-grid' },
+      ...[[key('paidUpfront'), person.paidMinor], [key('ownCost'), ownCost(person)],
+        ...(person.roundingCreditMinor ? [[key('roundingIncluded'), person.roundingCreditMinor]] : []),
+        ...(person.paymentsSentMinor ? [[key('sent'), person.paymentsSentMinor]] : []),
+        ...(person.paymentsReceivedMinor ? [[key('received'), person.paymentsReceivedMinor]] : [])]
+        .map(([label, value]) => node('span', {}, node('small', { class: 'muted' }, label), money(value, session.currency))))));
   const transferRows = transfers.map(entry => node('div', { class: 'transfer-card' },
     node('div', { class: 'transfer-summary' }, node('span', { class: 'transfer-people' },
       node('strong', {}, personName(entry.fromId)), ' ', icon('arrow-right'), node('span', { class: 'sr-only' }, key('to')),
       ' ', node('strong', {}, personName(entry.toId))),
       money(entry.amountMinor, session.currency)),
     open ? actions(button(labelled('check', key('recordSuggested')), () => confirmSuggestedPayment(session, entry), {
-      id: `transfer-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'primary',
+      id: `transfer-${encoded(entry.fromId)}-${encoded(entry.toId)}`, class: 'button-soft',
     }), button(key('recordPartial'), () => paymentDialog(session, entry), {
       id: `partial-${encoded(entry.fromId)}-${encoded(entry.toId)}`,
     })) : null));
@@ -3130,8 +3364,8 @@ function settlementSection(session, ledger, transfers, completion) {
     node('section', { class: 'stack' }, heading(key('ledger'), 2), list(balances, 'balances'),
       node('details', { class: 'disclosure inner-disclosure' }, node('summary', {}, labelled('sliders-horizontal', key('balanceDetails')),
         icon('chevron-down')), list(details, 'balance-details'))),
-    node('section', { class: 'stack' }, heading(key('repayments'), 2), list(paymentRows, 'payments', key('noRepayments'))),
-    manual ? actions(manual) : null, quickActions(session)));
+    node('section', { class: 'stack' }, node('div', { class: 'section-heading' }, heading(key('repayments'), 2), manual), list(paymentRows, 'payments', key('noRepayments'))),
+    quickActions(session)));
   return node('div', { class: 'stack' },
     node('div', { class: 'settlement-totals' },
       node('div', { class: 'settlement-total', dataset: { testid: 'outstanding-total' } },
@@ -3145,7 +3379,11 @@ function settlementSection(session, ledger, transfers, completion) {
       heading(key('transfers'), 2),
       list(transferRows, 'transfers', key(session.expenses.length ? 'allSettled' : 'noTransfers')),
       open && lastPayment ? actions(button(labelled('undo-2', key('undoLastPayment')), () => confirmPaymentUndo(session, lastPayment),
-        { class: 'button-quiet' })) : null), completion, more);
+        { class: 'button-quiet' })) : null),
+    node('section', { class: 'panel stack settlement-spending' },
+      node('div', { class: 'section-heading' }, heading(key('spendingSummary'), 2),
+        node('div', { class: 'spending-total' }, node('small', {}, key('totalSpent')), money(ledger.totalMinor, session.currency))),
+      spendingTable(ledger, session.currency)), completion, more);
 }
 
 function confirmSuggestedPayment(session, suggested) {
@@ -3255,9 +3493,30 @@ function confirmPaymentUndo(session, payment) {
 
 function shareSummary(session, ledger, transfers, outstanding) {
   const { currency } = session;
-  const format = select('simple', [['simple', key('summarySimple')], ['detailed', key('summaryDetailed')], ['visual', key('summaryVisual')]]);
-  const theme = select(model.preferences.theme, [['light', key('light')], ['dark', key('dark')]]);
-  const language = select(model.preferences.language, [['en', 'EN'], ['th', 'ไทย']]);
+  const format = { value: 'simple' };
+  const theme = { value: model.preferences.theme };
+  const language = { value: model.preferences.language };
+  function segments(label, state, choices) {
+    const controls = choices.map(([value, text]) => button(text, () => {
+      state.value = value;
+      updateShare();
+    }, { 'aria-pressed': String(state.value === value) }));
+    const group = node('div', { class: 'share-segment-control' }, node('span', { class: 'share-control-label' }, label),
+      node('div', { class: 'segments share-segments', role: 'group', 'aria-label': label }, controls));
+    group.update = () => controls.forEach((control, index) => control.setAttribute('aria-pressed', String(state.value === choices[index][0])));
+    return group;
+  }
+  const formatControl = segments(key('summaryFormat'), format, [['simple', key('summarySimple')], ['detailed', key('summaryDetailed')], ['visual', key('summaryVisual')]]);
+  const languageControl = segments(key('shareLanguage'), language, [['en', 'English'], ['th', 'ไทย']]);
+  const themeField = segments(key('shareTheme'), theme, [['light', key('light')], ['dark', key('dark')]]);
+  const formatDescription = node('p', { class: 'share-format-description muted' });
+  let visualMode = 'settlement';
+  const modeButtons = ['settlement', 'spending', 'both'].map(mode => button(key(mode === 'settlement' ? 'visualSettlement' : mode === 'spending' ? 'visualSpending' : 'both'), () => {
+    visualMode = mode;
+    updateShare();
+  }, { 'aria-pressed': mode === 'settlement' ? 'true' : 'false' }));
+  const modeControl = node('div', { class: 'visual-mode-control' }, node('span', {}, key('visualContent')),
+    node('div', { class: 'segments visual-mode-segments', role: 'group', 'aria-label': key('visualContent') }, modeButtons));
   const shareKey = (name, values) => t(language.value, name, values);
   const shareName = id => displayPersonName(id, language.value);
   const shareDate = date => formatDate(date, language.value);
@@ -3269,48 +3528,73 @@ function shareSummary(session, ledger, transfers, outstanding) {
   const hint = node('p', { class: 'notice', role: 'status' });
   const visual = node('div', { class: 'stack', hidden: true });
   const imageActions = node('div', { class: 'share-image-actions' });
+  const includeSpending = node('input', { type: 'checkbox' });
+  const spendingOption = node('label', { class: 'share-spending-option' }, includeSpending, ' ', key('includeSpending'));
   const saveImageButton = button(key('saveImage'), () => void saveImage());
-  const copyImageButton = button(key('copyImage'), () => void copyImage());
+  const copyImageButton = button(key('copyImage'), () => void copyImage(), { class: 'primary' });
   imageActions.append(saveImageButton, copyImageButton);
 
   function textSummary(detailed) {
     const headingLine = `${title()} (${shareKey('total')} ${amount(ledger.totalMinor)})`;
     const remaining = ['', shareKey('transfers'), ...(transfers.length ? transfers.map(transfer) : [shareKey('noTransfers')])];
     if (!detailed) return [headingLine, ...remaining].join('\n');
-    return [headingLine, shareDate(session.eventDate), '', shareKey('expenses'),
-      ...session.expenses.map(expense => `${expense.description || shareKey('expense')} · ${shareKey('paidByLabel')} ${shareName(expense.payerId)} · ${amount(expense.totalMinor)}`),
+    return [headingLine, shareDate(session.eventDate), '', `${shareKey('expenses')} (${session.expenses.length})`,
+      ...session.expenses.map((expense, index) => `${index + 1}. ${expense.description || shareKey('expense')} · ${shareKey('paidByLabel')} ${shareName(expense.payerId)} · ${amount(expense.totalMinor)}`),
+      ...(includeSpending.checked ? ['', shareKey('spendingSummary'),
+        ...ledger.people.map(person => `${shareName(person.id)} · ${shareKey('paidUpfront')}: ${amount(person.paidMinor)} · ${shareKey('ownCost')}: ${amount(ownCost(person))}`),
+        `${shareKey('total')} · ${shareKey('paidUpfront')}: ${amount(ledger.totalMinor)} · ${shareKey('ownCost')}: ${amount(ledger.totalMinor)}`] : []),
       ...remaining].join('\n');
   }
 
   function visualCard() {
     const count = ledger.people.length;
+    const showSettlement = visualMode !== 'spending';
+    const showSpending = visualMode !== 'settlement';
     const rows = transfers.map(entry => node('div', { class: 'visual-transfer' },
       node('span', { class: 'visual-transfer-names' }, node('strong', {}, shareName(entry.fromId)),
         node('span', { 'aria-hidden': 'true' }, ' → '), node('span', { class: 'sr-only' }, ` ${shareKey('to')} `),
         node('strong', {}, shareName(entry.toId))), money(entry.amountMinor, currency)));
     return node('article', { class: 'visual-share-card stack', lang: language.value,
-      dataset: { testid: 'visual-share-card', shareTheme: theme.value } },
-    node('div', { class: 'share-brand' }, node('img', { src: './assets/logo.svg', alt: '', width: '24', height: '24' }), 'Neptally'),
+      dataset: { testid: 'visual-share-card', shareTheme: theme.value, visualMode } },
+    node('div', { class: 'share-brand' }, node('img', { src: logoUrl, alt: '', width: '24', height: '24' }), 'Neptally'),
     heading(title(), 3),
     node('p', { class: 'share-caption' }, node('time', { datetime: session.eventDate }, shareDate(session.eventDate)), ' · ',
-      shareKey(count === 1 ? 'onePerson' : 'peopleCount', { count }), ' · ', currency),
+      shareKey(count === 1 ? 'onePerson' : 'peopleCount', { count }), ' · ',
+      shareKey('expenseCount', { count: session.expenses.length }), ' · ', currency),
     node('div', { class: 'visual-share-totals' },
-      node('div', {}, node('small', {}, shareKey('shareTotalExpenses')), money(ledger.totalMinor, currency)),
-      node('div', {}, node('small', {}, shareKey('outstandingTotal')), money(outstanding, currency))),
-    heading(shareKey('transfers'), 3), list(rows, 'visual-transfers', shareKey(session.expenses.length ? 'allSettled' : 'noTransfers')));
+      node('div', { class: 'visual-primary-total' }, node('small', {}, shareKey(showSettlement ? 'outstandingTotal' : 'totalSpent')),
+        money(showSettlement ? outstanding : ledger.totalMinor, currency)),
+      showSettlement ? node('div', { class: 'visual-secondary-total' }, node('small', {}, shareKey('totalSpent')), money(ledger.totalMinor, currency)) : null),
+    showSettlement ? node('section', { class: 'stack visual-settlement' }, heading(shareKey('transfers'), 3),
+      transfers.length ? list(rows, 'visual-transfers') : node('p', { class: 'visual-settled' }, shareKey(session.expenses.length ? 'allSettled' : 'noTransfers'))) : null,
+    showSpending ? node('section', { class: 'stack visual-spending' }, heading(shareKey('spendingSummary'), 3),
+      node('div', { class: 'spending-table-wrap' }, node('table', { class: 'spending-table' },
+        node('thead', {}, node('tr', {}, node('th', { scope: 'col' }, shareKey('participants')),
+          node('th', { scope: 'col' }, shareKey('paidUpfront')), node('th', { scope: 'col' }, shareKey('ownCost')))),
+        node('tbody', {}, ledger.people.map(person => node('tr', {}, node('td', {}, shareName(person.id)),
+          node('td', {}, money(person.paidMinor, currency)), node('td', {}, money(ownCost(person), currency))))),
+        node('tfoot', {}, node('tr', {}, node('th', { scope: 'row' }, shareKey('total')),
+          node('td', {}, money(ledger.totalMinor, currency)), node('td', {}, money(ledger.totalMinor, currency))))))) : null);
   }
 
   function updateShare() {
     const showVisual = format.value === 'visual';
+    formatControl.update(); languageControl.update(); themeField.update();
+    formatDescription.textContent = key(format.value === 'simple' ? 'simpleDescription' : format.value === 'detailed' ? 'detailedDescription' : 'visualDescription');
     const copyButton = modal.querySelector('button[type="submit"]');
     copyButton.hidden = showVisual;
     copyButton.disabled = showVisual;
     copyButton.parentElement.classList.toggle('dialog-pair', !showVisual);
     previewField.hidden = showVisual;
+    themeField.hidden = !showVisual;
+    modeControl.hidden = !showVisual;
+    modeButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(['settlement', 'spending', 'both'][index] === visualMode)));
+    spendingOption.hidden = format.value !== 'detailed';
     visual.hidden = !showVisual;
+    imageActions.hidden = !showVisual;
     hint.textContent = '';
     if (showVisual) {
-      visual.replaceChildren(node('p', { class: 'muted compact-note', lang: language.value }, shareKey('screenshotHint')), imageActions, visualCard());
+      visual.replaceChildren(visualCard());
     } else {
       visual.replaceChildren();
       preview.value = textSummary(format.value === 'detailed');
@@ -3357,6 +3641,12 @@ function shareSummary(session, ledger, transfers, outstanding) {
   // Render from the same ledger and transfers as the Visual card, never from viewport pixels.
   async function imageBlob() {
     if (document.fonts?.ready) await document.fonts.ready;
+    const logo = new Image();
+    await new Promise((resolve, reject) => {
+      logo.onload = resolve;
+      logo.onerror = () => reject(new Error('Logo unavailable'));
+      logo.src = logoUrl;
+    });
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas unavailable');
@@ -3374,47 +3664,83 @@ function shareSummary(session, ledger, transfers, outstanding) {
       if (line || !lines.length) lines.push(line);
       return lines;
     };
-    const titleLines = wrap(title(), width - padding * 2, '700 25px system-ui, sans-serif');
-    const meta = shareDate(session.eventDate) + ' · ' + shareKey(ledger.people.length === 1 ? 'onePerson' : 'peopleCount', { count: ledger.people.length }) + ' · ' + currency;
-    const metaLines = wrap(meta, width - padding * 2, '16px system-ui, sans-serif');
-    const rows = transfers.length ? transfers.map(entry => shareName(entry.fromId) + ' → ' + shareName(entry.toId) + ' · ' + formatMoney(entry.amountMinor, currency)) : [shareKey(session.expenses.length ? 'allSettled' : 'noTransfers')];
-    const rowLines = rows.map(row => wrap(row, width - padding * 2 - 20, '16px system-ui, sans-serif'));
-    const labels = [shareKey('shareTotalExpenses'), shareKey('outstandingTotal')].map(label => wrap(label, 235, '15px system-ui, sans-serif'));
-    const totalsHeight = 56 + Math.max(...labels.map(lines => lines.length)) * 20;
-    const headerHeight = 153 + titleLines.length * 34 + metaLines.length * 24 + totalsHeight;
-    const height = headerHeight + rowLines.reduce((sum, lines) => sum + 36 + lines.length * lineHeight + Math.max(0, 44 - (lines.length * lineHeight + 18)), 0) + padding;
-    if (height > 16000) throw new Error('Summary too large');
-    canvas.width = width * 2; canvas.height = height * 2;
-    context.scale(2, 2);
     const dark = theme.value === 'dark';
-    const colors = dark ? { bg: '#151f2e', wash: '#223a55', border: '#40536b', text: '#e5edf5', muted: '#b3c3d2' }
-      : { bg: '#f6f8fb', wash: '#e9f2fc', border: '#c8d4e2', text: '#18283b', muted: '#52647a' };
-    context.fillStyle = colors.bg; context.fillRect(0, 0, width, height);
-    const text = (value, x, y, font, color) => { context.font = font; context.fillStyle = color; context.fillText(value, x, y); };
-    let y = 42;
-    context.fillStyle = '#83b8e6'; context.beginPath(); context.arc(padding + 11, y - 6, 10, 0, Math.PI * 2); context.fill();
-    context.strokeStyle = '#d3eaff'; context.lineWidth = 1.2; context.beginPath(); context.ellipse(padding + 11, y - 6, 15, 4, -.5, 0, Math.PI * 2); context.stroke();
-    text('Neptally', padding + 30, y, '700 18px system-ui, sans-serif', colors.muted); y += 42;
-    for (const line of titleLines) { text(line, padding, y, '700 25px system-ui, sans-serif', colors.text); y += 34; }
-    for (const line of metaLines) { text(line, padding, y, '16px system-ui, sans-serif', colors.muted); y += 24; }
-    y += 8; context.fillStyle = colors.wash; context.fillRect(padding, y, width - padding * 2, totalsHeight);
-    const totalsY = y;
-    for (let i = 0; i < 2; i++) {
-      const x = padding + 14 + i * 260;
-      labels[i].forEach((line, index) => text(line, x, totalsY + 25 + index * 20, '15px system-ui, sans-serif', colors.muted));
-      const amountText = formatMoney(i ? outstanding : ledger.totalMinor, currency);
-      context.font = '700 21px system-ui, sans-serif';
-      const fontSize = Math.max(12, Math.min(21, 21 * 235 / context.measureText(amountText).width));
-      text(amountText, x, totalsY + totalsHeight - 18, '700 ' + fontSize + 'px system-ui, sans-serif', colors.text);
+    const colors = dark ? { bg: '#151f2e', wash: '#223a55', border: '#40536b', text: '#e5edf5', muted: '#b3c3d2', green: '#81d8a3' }
+      : { bg: '#f6f8fb', wash: '#e9f2fc', border: '#c8d4e2', text: '#18283b', muted: '#52647a', green: '#176a3a' };
+    const showSettlement = visualMode !== 'spending';
+    const showSpending = visualMode !== 'settlement';
+    const meta = shareDate(session.eventDate) + ' · ' + shareKey(ledger.people.length === 1 ? 'onePerson' : 'peopleCount', { count: ledger.people.length })
+      + ' · ' + shareKey('expenseCount', { count: session.expenses.length }) + ' · ' + currency;
+    // Measure the entire document first, then paint it at full height, independent of the preview viewport.
+    function draw(paint) {
+      let y = 42;
+      const text = (value, x, at, font, color, align = 'left', maxWidth) => {
+        context.font = font; context.fillStyle = color; context.textAlign = align;
+        if (paint) {
+          if (maxWidth == null) context.fillText(value, x, at);
+          else context.fillText(value, x, at, maxWidth);
+        }
+      };
+      const lines = (value, x, maxWidth, font, color, step = lineHeight) => {
+        for (const line of wrap(value, maxWidth, font)) { text(line, x, y, font, color); y += step; }
+      };
+      const divider = () => { if (paint) { context.strokeStyle = colors.border; context.beginPath(); context.moveTo(padding, y); context.lineTo(width - padding, y); context.stroke(); } };
+      if (paint) { context.fillStyle = colors.bg; context.fillRect(0, 0, width, canvas.height / 2); }
+      if (paint) context.drawImage(logo, padding, y - 20, 26, 26);
+      text('Neptally', padding + 34, y, '700 18px system-ui, sans-serif', colors.muted); y += 42;
+      lines(title(), padding, width - 2 * padding, '700 25px system-ui, sans-serif', colors.text, 34);
+      lines(meta, padding, width - 2 * padding, '16px system-ui, sans-serif', colors.muted, 24);
+      y += 12;
+      const boxHeight = showSettlement ? 132 : 86;
+      if (paint) {
+        context.fillStyle = colors.wash;
+        context.beginPath();
+        context.roundRect(padding, y, width - 2 * padding, boxHeight, 12);
+        context.fill();
+      }
+      text(shareKey(showSettlement ? 'outstandingTotal' : 'totalSpent'), padding + 14, y + 25, '15px system-ui, sans-serif', colors.muted);
+      text(formatMoney(showSettlement ? outstanding : ledger.totalMinor, currency), padding + 14, y + 57,
+        '700 26px system-ui, sans-serif', colors.text, 'left', width - 2 * padding - 28);
+      if (showSettlement) {
+        if (paint) { context.strokeStyle = colors.border; context.beginPath(); context.moveTo(padding + 14, y + 78); context.lineTo(width - padding - 14, y + 78); context.stroke(); }
+        text(shareKey('totalSpent'), padding + 14, y + 108, '16px system-ui, sans-serif', colors.muted);
+        text(formatMoney(ledger.totalMinor, currency), width - padding - 14, y + 108, '700 16px system-ui, sans-serif', colors.text, 'right', 240);
+      }
+      y += boxHeight + 30;
+      if (showSettlement) {
+        text(shareKey('transfers'), padding, y, '700 19px system-ui, sans-serif', colors.text); y += 14;
+        if (!transfers.length) { y += 28; lines(shareKey(session.expenses.length ? 'allSettled' : 'noTransfers'), padding, width - 2 * padding, '16px system-ui, sans-serif', colors.green); }
+        for (const entry of transfers) {
+          divider(); y += 23;
+          const start = y;
+          lines(shareName(entry.fromId) + ' → ' + shareName(entry.toId), padding, 365, '16px system-ui, sans-serif', colors.text);
+          text(formatMoney(entry.amountMinor, currency), width - padding, start, '700 16px system-ui, sans-serif', colors.text, 'right', 145);
+          y += 5;
+        }
+      }
+      if (showSpending) {
+        y += 30; text(shareKey('spendingSummary'), padding, y, '700 19px system-ui, sans-serif', colors.text); y += 30;
+        text(shareKey('participants'), padding, y, '14px system-ui, sans-serif', colors.muted, 'left', 220);
+        text(shareKey('paidUpfront'), 425, y, '14px system-ui, sans-serif', colors.muted, 'right', 130);
+        text(shareKey('ownCost'), width - padding, y, '14px system-ui, sans-serif', colors.muted, 'right', 130); y += 15;
+        const spendingRows = [...ledger.people.map(person => [shareName(person.id), person.paidMinor, ownCost(person)]),
+          [shareKey('total'), ledger.totalMinor, ledger.totalMinor]];
+        for (const [index, [name, paid, cost]] of spendingRows.entries()) {
+          divider(); y += 23; const start = y;
+          const total = index === spendingRows.length - 1;
+          lines(name, padding, 245, total ? '700 16px system-ui, sans-serif' : '16px system-ui, sans-serif', colors.text);
+          text(formatMoney(paid, currency), 425, start, total ? '700 16px system-ui, sans-serif' : '16px system-ui, sans-serif', colors.text, 'right', 135);
+          text(formatMoney(cost, currency), width - padding, start, '700 16px system-ui, sans-serif', colors.text, 'right', 135);
+          y += 5;
+        }
+      }
+      return y + padding;
     }
-    y += totalsHeight + 43;
-    text(shareKey('transfers'), padding, y, '700 19px system-ui, sans-serif', colors.text); y += 18;
-    for (const lines of rowLines) {
-      context.strokeStyle = colors.border; context.beginPath(); context.moveTo(padding, y); context.lineTo(width - padding, y); context.stroke();
-      y += 25;
-      for (const line of lines) { text(line, padding + 10, y, '16px system-ui, sans-serif', colors.text); y += lineHeight; }
-      y += Math.max(0, 44 - (lines.length * lineHeight + 18)) + 11;
-    }
+    const height = draw(false);
+    if (height > 16000) throw new Error('Summary too large');
+    canvas.width = width * 2; canvas.height = Math.ceil(height * 2);
+    context.scale(2, 2);
+    draw(true);
     return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png'));
   }
 
@@ -3444,10 +3770,19 @@ function shareSummary(session, ledger, transfers, outstanding) {
     finally { copying = false; }
   }
   dialog({ title: key('shareSummary'), confirmLabel: key('copy'), hideCancel: true,
-    content: [node('div', { class: 'share-controls' }, field(key('summaryFormat'), format), field(key('shareTheme'), theme),
-      field(key('shareLanguage'), language)), previewField, visual, hint],
+    content: [formatControl, formatDescription, node('div', { class: 'share-controls' }, languageControl, themeField),
+      modeControl, spendingOption, node('div', { class: 'share-preview' }, previewField, visual), hint],
     submit: () => { if (format.value !== 'visual') void copy(); return false; } });
-  for (const control of [format, theme, language]) control.addEventListener('change', updateShare);
+  const form = modal.querySelector('form');
+  form.classList.add('share-dialog-form');
+  const titleElement = form.querySelector('h2');
+  const bottomActions = form.lastElementChild;
+  const closeControl = bottomActions.querySelector('button[type="button"]');
+  const shareHeader = node('div', { class: 'share-dialog-header' });
+  titleElement.before(shareHeader);
+  shareHeader.append(titleElement, closeControl);
+  bottomActions.prepend(imageActions);
+  includeSpending.addEventListener('change', updateShare);
   updateShare();
 }
 

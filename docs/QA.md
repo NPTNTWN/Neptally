@@ -94,3 +94,6 @@ Targeted checks used synthetic records. The financial and storage unit suite pas
 
 ## Sharing image checks
 Use synthetic sessions to verify Detailed text, full-length Visual PNG exports, image clipboard rejection with download fallback, and edit-after-repayment balances. Check share language and theme separately from site settings.
+
+## Backup merging
+Use synthetic backups to check additive and repeat merge, session exclusions and conflict choices, explicit profile mapping, draft protection, cancellation, stale snapshots and failed writes. Verify that replacement still restores the complete backup after explicit confirmation.

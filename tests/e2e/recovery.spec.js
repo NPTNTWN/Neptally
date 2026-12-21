@@ -5,7 +5,8 @@ import {
   storageKey, storedDocument, storedRaw, test, uploadBackup,
 } from './support.js'
 
-test('C12 exports a full backup and validates a confirmed replacement', async ({ page }) => {
+test('C12 exports a full backup and validates a confirmed replacement', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(appPath)
   const main = await quickSplit(page, ['Aster'])
   await enterExpense(main, { description: 'Import-safe synthetic bill', amount: '44.20' })
@@ -50,8 +51,27 @@ test('C12 exports a full backup and validates a confirmed replacement', async ({
   await action(modal, 'Cancel').click()
   expect(await storedRaw(page)).toBe(current)
 
+  const incoming = structuredClone(backup)
+  incoming.sessions[0].name = 'Incoming conflict'
+  incoming.sessions.push({ ...original, id: 'synthetic-other', name: 'Other device bill',
+    expenses: original.expenses.map(expense => ({ ...expense, id: 'synthetic-other-expense' })) })
+  incoming.sessions.push({ ...original, id: 'synthetic-excluded', name: 'Excluded bill',
+    expenses: original.expenses.map(expense => ({ ...expense, id: 'synthetic-excluded-expense' })) })
+  await uploadBackup(page, JSON.stringify(incoming))
+  await expect(modal.getByTestId('merge-sessions')).toContainText('Conflicting session')
+  await expect(field(modal, 'Session conflict choice')).toHaveValue('current')
+  await modal.getByRole('checkbox', { name: 'Include Excluded bill' }).uncheck()
+  await page.screenshot({ path: info.outputPath('backup-merge.png') })
+  await action(modal, 'Restore').click()
+  await expect(modal).toBeHidden()
+  const merged = await storedDocument(page)
+  expect(merged.sessions.map(session => session.name)).toEqual([original.name, 'Other device bill'])
+  expect(merged.preferences.defaultCurrency).toBe('THB')
+  await navigate(page, 'Settings')
   await uploadBackup(page, JSON.stringify(backup))
-  await action(modal, /^(replace|restore|confirm)/i).click()
+  await field(modal, 'Import mode').selectOption('replace')
+  await modal.getByRole('checkbox', { name: 'Replace current data?' }).check()
+  await action(modal, 'Restore').click()
   await expect(modal).toBeHidden()
   const restored = await storedDocument(page)
   expect(restored.sessions).toEqual(backup.sessions)
@@ -167,6 +187,8 @@ test('C12 a restore preview cannot overwrite a tab that saves before confirmatio
   const laterMain = later.getByRole('main')
   await laterMain.getByRole('group', { name: 'Default currency' }).getByRole('button', { name: '¥ CNY' }).click()
   const latest = await storedRaw(later)
+  await field(modal, 'Import mode').selectOption('replace')
+  await modal.getByRole('checkbox', { name: 'Replace current data?' }).check()
   await action(modal, 'Restore').click()
   await expect(modal).toContainText(/another tab|stale|conflict|reload/i)
   expect(await storedRaw(later)).toBe(latest)

@@ -165,7 +165,9 @@ test('Chrome file launch calculates, reopens, exports and restores an expense', 
     await button('Save', dialog).click();
     await expect(main.getByText('Sample Name', { exact: true })).toBeVisible();
     await expect(page.getByText('Profile saved.')).toBeVisible();
-    await page.getByLabel('Restore backup').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: bytes });
+    await main.getByLabel('Import backup').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: bytes });
+    await dialog.getByLabel('Import mode').selectOption('replace');
+    await dialog.getByRole('checkbox').check();
     await button('Restore', dialog).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByText('Backup restored.')).toBeVisible();

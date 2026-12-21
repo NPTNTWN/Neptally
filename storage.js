@@ -468,3 +468,102 @@ export function migrateDocument(source, {
     throw new StorageError('migration', 'Document migration failed', { cause: error });
   }
 }
+
+function remapSession(session, from, to) {
+  const id = value => value === from ? to : value;
+  const shares = values => Object.fromEntries(Object.entries(values).map(([person, amount]) => [id(person), amount]));
+  const remapAllocation = allocation => ({
+    ...allocation,
+    nominalShares: shares(allocation.nominalShares),
+    ...(allocation.beneficiaryIds ? { beneficiaryIds: allocation.beneficiaryIds.map(id) } : {}),
+    ...(allocation.customShares ? { customShares: shares(allocation.customShares) } : {}),
+    ...(allocation.items ? { items: allocation.items.map(remapAllocation) } : {}),
+  });
+  const mapped = {
+    ...session,
+    memberIds: session.memberIds.map(id),
+    inactiveIds: session.inactiveIds.map(id),
+    expenses: session.expenses.map(expense => {
+      const next = { ...expense, payerId: id(expense.payerId), allocation: remapAllocation(expense.allocation) };
+      next.acknowledgement = allocationAcknowledgement(next);
+      return next;
+    }),
+    payments: session.payments.map(payment => ({ ...payment, fromId: id(payment.fromId), toId: id(payment.toId) })),
+  };
+  const before = deriveLedger(session);
+  const expected = { ...before, people: before.people.map(person => ({ ...person, id: id(person.id) })) };
+  requireValue(matchesStored(deriveLedger(mapped), expected), 'Profile mapping changes balances');
+  return mapped;
+}
+
+function canReplaceSession(current, incoming, draft) {
+  if (current.currency !== incoming.currency) return false;
+  if (!draft) return true;
+  if (incoming.status !== 'open' || current.kind !== incoming.kind
+    || !matchesStored(incoming.memberIds, current.memberIds)
+    || !matchesStored(incoming.inactiveIds, current.inactiveIds)) return false;
+  return draft.mode !== 'edit' || matchesStored(
+    incoming.expenses.find(expense => expense.id === draft.expenseId),
+    current.expenses.find(expense => expense.id === draft.expenseId));
+}
+
+export function prepareMerge(prepared, current, { mapProfile = false, exclude = [], useImported = [] } = {}) {
+  const incoming = prepared.document;
+  const from = incoming.preferences.selfPersonId;
+  const to = current.preferences.selfPersonId;
+  const needsMapping = from !== to;
+  const ambiguous = needsMapping && (incoming.people.some(person => person.id === to)
+    || current.people.some(person => person.id === from));
+  const map = needsMapping && mapProfile && !ambiguous;
+  const skipped = new Set(exclude);
+  const replacements = new Set(useImported);
+  const mapId = id => map && id === from ? to : id;
+  const result = { ...current };
+  const counts = { additions: 0, duplicates: 0, kept: 0 };
+  for (const type of ['people', 'groups']) {
+    const existing = new Map(current[type].map(item => [item.id, item]));
+    result[type] = [...current[type]];
+    for (const item of incoming[type]) {
+      if (map && type === 'people' && item.id === from) continue;
+      const mapped = map && type === 'groups' ? { ...item, memberIds: item.memberIds.map(mapId) } : item;
+      const previous = existing.get(item.id);
+      if (!previous) {
+        result[type].push(mapped);
+        counts.additions++;
+      } else if (matchesStored(mapped, previous)) counts.duplicates++;
+      else counts.kept++;
+    }
+  }
+  const byId = new Map(current.sessions.map(session => [session.id, session]));
+  const sessions = incoming.sessions.map(source => {
+    const imported = map ? remapSession(source, from, to) : source;
+    const currentSession = byId.get(imported.id);
+    const state = !currentSession ? 'new' : matchesStored(imported, currentSession) ? 'duplicate' : 'conflict';
+    const draft = Object.hasOwn(current.drafts.bySessionId, imported.id) ? current.drafts.bySessionId[imported.id] : null;
+    const canReplace = state === 'conflict' && canReplaceSession(currentSession, imported, draft);
+    if (!skipped.has(imported.id)) {
+      if (state === 'new' || (canReplace && replacements.has(imported.id))) byId.set(imported.id, imported);
+    }
+    return { imported, current: currentSession, state, canReplace };
+  });
+  result.sessions = [...byId.values()];
+  return { document: result, sessions, counts, needsMapping, ambiguous, map };
+}
+
+export function applyMerge(driver, prepared, current, choices) {
+  if (exportDocument(current) !== prepared.backup) return { status: 'stale' };
+  const proposal = prepareMerge(prepared, current, choices);
+  requireValue(!proposal.ambiguous && (!proposal.needsMapping || proposal.map), 'Profile mapping needs confirmation');
+  const requested = new Set(choices?.useImported);
+  requireValue([...requested].every(id => proposal.sessions.some(row => row.imported.id === id && row.canReplace)),
+    'Unsafe session replacement');
+  validateDocument(proposal.document);
+  if (matchesStored(proposal.document, current)) {
+    try {
+      return { status: storageDriver(driver).getItem(STORAGE_KEY) === prepared.expectedRaw ? 'unchanged' : 'stale' };
+    } catch {
+      return { status: 'blocked' };
+    }
+  }
+  return applyRestore(driver, { document: proposal.document, expectedRaw: prepared.expectedRaw });
+}

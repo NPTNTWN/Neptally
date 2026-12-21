@@ -1,7 +1,7 @@
 # Neptally — Development package
 Shared expenses, simplified. A project by NPTNTWN.
 
-**Status** — Development build 0.4.13. Release requires real-device acceptance and separate owner approval.
+**Status** — Release 0.4.16.
 
 ## Start here
 1. Read docs/SPEC.md — approved V1 scope and product decisions.

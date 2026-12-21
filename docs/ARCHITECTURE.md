@@ -24,7 +24,7 @@ Read and validate before use. A missing key starts an empty V2 document. If stor
 
 Schema V2 adds `drafts.quick`, which stores currency, selected participant IDs, and the unfinished expense without a session ID. Quick Split creates the session and its first expense and clears this draft in one validated write. The ordinary setup and per-session expense drafts retain their existing shapes. Writing a New Session draft moves any older Quick Split setup in that slot into the existing Quick Split draft field. A Quick Split expense move rechecks eligibility, transfers the original record and removes the source in the same successful root write. A blocked or stale write leaves both records intact.
 
-The V1-to-V2 migration validates V1 data, adds an empty Quick Split draft slot, and validates V2 before persisting anything. Loading keeps the original V1 bytes until the next successful save. Import accepts V1 or V2 and requires replacement confirmation. Future schemas are rejected. v0.4.5 accepts V1 only. Keep a pre-upgrade V1 backup for downgrade. The website version remains independent of the schema version.
+The V1-to-V2 migration validates V1 data, adds an empty Quick Split draft slot, and validates V2 before persisting anything. Loading keeps the original V1 bytes until the next successful save. Import accepts V1 or V2 and requires confirmation before merge or full replacement. Merge validates a complete proposal and checks the original storage snapshot before one write. Future schemas are rejected. v0.4.5 accepts V1 only. Keep a pre-upgrade V1 backup for downgrade. The website version remains independent of the schema version.
 
 ## Historical V1 implementation sequence
 

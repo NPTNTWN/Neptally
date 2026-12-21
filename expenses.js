@@ -280,7 +280,7 @@ export function renderSetup(ui, kind, view) {
   const problem = notices(ui);
   const groupMessage = ui.node('p', { class: 'notice', role: 'status' });
   const choices = ui.node('div', { class: 'choose-grid' });
-  const selectedCount = ui.node('p', { class: 'muted compact-note', role: 'status' });
+  const selectedCount = ui.node('span', { class: 'muted compact-note', role: 'status' });
   const addName = ui.input('', { maxlength: 160 });
   const name = ui.input(draft.name, { maxlength: 160 });
   const date = ui.node('input', { type: 'date', value: draft.eventDate });
@@ -362,16 +362,15 @@ export function renderSetup(ui, kind, view) {
     autocomplete(ui, name, ui.t(kind === 'quick' ? 'optionalSessionName' : 'sessionName'), () => ui.data.sessions
       .filter(session => session.name).map(session => ({ text: session.name, usedAt: session.updatedAt })), 'recentSessions'),
     ui.node('div', { class: 'grid paired' }, ui.field(ui.t('date'), date), ui.field(ui.t('currency'), currency))),
-    ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', {}, ui.t('joining')),
+    ui.node('fieldset', { class: 'stack setup-section' }, ui.node('legend', { class: 'participant-legend' }, ui.node('span', {}, ui.t('joining')), selectedCount),
     ui.data.groups.length ? ui.node('div', { class: 'stack' }, ui.field(ui.t('groups'), groups),
       ui.actions(ui.button(ui.t('apply'), applyGroup)), groupMessage) : null,
     choices,
-    ui.node('div', { class: 'inline-add' },
-      contactAutocomplete(ui, addName, id => !draft.memberIds.includes(id)),
-      ui.button(ui.icon('plus'), addPerson, { class: 'icon-button', 'aria-label': ui.t('addPerson'), title: ui.t('addPerson') })),
-    selectedCount), problem,
-    ui.actions(ui.node('button', { class: 'primary', type: 'submit' },
-      ui.labelled('arrow-right', ui.t(kind === 'quick' ? 'continue' : 'createSession'))), discard));
+    ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.icon('plus'), ui.node('span', {}, ui.t('addNewPerson')), ui.icon('chevron-down')),
+      ui.node('div', { class: 'inline-add' }, contactAutocomplete(ui, addName, id => !draft.memberIds.includes(id)),
+        ui.button(ui.icon('plus'), addPerson, { class: 'icon-button', 'aria-label': ui.t('addPerson'), title: ui.t('addPerson') })))), problem,
+    ui.actions(discard),
+    ui.node('button', { class: 'primary setup-submit', type: 'submit' }, ui.labelled('arrow-right', ui.t(kind === 'quick' ? 'continue' : 'createSession'))));
   addName.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.defaultPrevented && !event.isComposing) {
       event.preventDefault();
@@ -803,11 +802,12 @@ export function renderExpense(ui, sessionId, repeated, view) {
 
   function quickParticipants() {
     const choices = ui.node('div', { class: 'choose-grid' });
-    const draw = () => choices.replaceChildren(...ui.data.people
+    const count = ui.node('span', { class: 'muted compact-note', role: 'status' });
+    const draw = () => { count.textContent = ui.t('selectedCount', { count: session.memberIds.length }); choices.replaceChildren(...ui.data.people
       .filter(person => !person.archived || session.memberIds.includes(person.id))
       .map(person => personCheck(ui, person.id, session.memberIds.includes(person.id),
-        checked => updateQuickMember(person.id, checked),
-        ui.node('span', { class: 'setup-person' }, ui.avatar(person.id), participantName(ui, personLabel(person.id))))));
+        checked => { updateQuickMember(person.id, checked); count.textContent = ui.t('selectedCount', { count: session.memberIds.length }); },
+        ui.node('span', { class: 'setup-person' }, ui.avatar(person.id), participantName(ui, personLabel(person.id)))))); };
     const name = ui.input('', { maxlength: 160 });
     const add = () => {
       if (!name.value.trim()) { name.focus(); return; }
@@ -826,7 +826,7 @@ export function renderExpense(ui, sessionId, repeated, view) {
     draw();
     const groups = ui.select('', [['', ui.t('chooseGroup')], ...ui.data.groups.map(group => [group.id, group.name])]);
     const notice = ui.node('p', { class: 'notice', role: 'status' });
-    return ui.node('fieldset', { class: 'stack' }, ui.node('legend', {}, ui.t('joining')), choices,
+    return ui.node('fieldset', { class: 'stack' }, ui.node('legend', { class: 'participant-legend' }, ui.node('span', {}, ui.t('joining')), count), choices,
       ui.data.groups.length ? ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.icon('users'),
         ui.node('span', {}, ui.t('groups')), ui.icon('chevron-down')), ui.node('div', { class: 'inline-add' }, ui.field(ui.t('groups'), groups),
         ui.button(ui.t('apply'), () => {
@@ -837,8 +837,9 @@ export function renderExpense(ui, sessionId, repeated, view) {
           notice.textContent = ui.t('groupSkipped', { count: group.memberIds.length - available.length });
           draw();
         }), notice)) : null,
-      ui.node('div', { class: 'inline-add' }, contactAutocomplete(ui, name, id => !session.memberIds.includes(id)),
-      ui.button(ui.icon('plus'), add, { class: 'icon-button', 'aria-label': ui.t('addPerson') })));
+      ui.node('details', { class: 'disclosure' }, ui.node('summary', {}, ui.icon('plus'), ui.node('span', {}, ui.t('addNewPerson')), ui.icon('chevron-down')),
+        ui.node('div', { class: 'inline-add' }, contactAutocomplete(ui, name, id => !session.memberIds.includes(id)),
+          ui.button(ui.icon('plus'), add, { class: 'icon-button', 'aria-label': ui.t('addPerson') }))));
   }
 
   function changeField() {

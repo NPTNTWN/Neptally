@@ -15,6 +15,7 @@ test('share actions provide image export and editing from settlement', async ({ 
   await field(share, 'Format').selectOption('detailed')
   await expect(field(share, 'Preview')).not.toHaveValue(/Individual shares|Recorded payments/)
   await field(share, 'Format').selectOption('visual')
+  await expect(action(share, 'Settlement summary')).toHaveAttribute('aria-pressed', 'true')
   await expect(action(share, 'Save image')).toBeVisible()
   await expect(action(share, 'Copy image')).toBeVisible()
   await page.screenshot({ path: info.outputPath('visual-en-light.png') })
@@ -39,6 +40,7 @@ function longFixture() {
 }
 
 test('long PNG includes every transfer, supports copy and download, and falls back safely', async ({ page }, info) => {
+  test.setTimeout(60000)
   await page.setViewportSize({ width: 320, height: 640 })
   await page.addInitScript(() => {
     window.drawnText = []
@@ -70,6 +72,21 @@ test('long PNG includes every transfer, supports copy and download, and falls ba
   await expect.poll(() => page.evaluate(() => window.copiedText)).toContain('Synthetic dinner')
   await expect(action(share, 'Copy summary')).toBeVisible({ timeout: 4000 })
   await field(share, 'Format').selectOption('visual')
+  const card = share.getByTestId('visual-share-card')
+  await expect(card.locator('.visual-transfer')).toHaveCount(12)
+  await action(share, 'Spending summary').click()
+  await expect(card.locator('.visual-transfer')).toHaveCount(0)
+  await expect(card.locator('.visual-spending tbody tr')).toHaveCount(13)
+  await expect(card.locator('tfoot')).toContainText('฿120.00')
+  await page.evaluate(() => { window.drawnText = [] })
+  const spendingDownloadPromise = page.waitForEvent('download')
+  await action(share, 'Save image').click()
+  const spendingDownload = await spendingDownloadPromise
+  expect((await readFile(await spendingDownload.path())).readUInt32BE(20)).toBeGreaterThan(1200)
+  expect(await page.evaluate(() => window.drawnText.join(' '))).not.toContain('Who pays whom?')
+  await action(share, 'Both').click()
+  await expect(card.locator('.visual-transfer')).toHaveCount(12)
+  await expect(card.locator('.visual-spending tbody tr')).toHaveCount(13)
   const lightDownloadPromise = page.waitForEvent('download')
   await action(share, 'Save image').click()
   const lightDownload = await lightDownloadPromise
@@ -80,7 +97,6 @@ test('long PNG includes every transfer, supports copy and download, and falls ba
   await field(share, 'Share theme').selectOption('dark')
   await field(share, 'Share language').selectOption('th')
   await expect(share.getByTestId('visual-transfers').locator('li')).toHaveCount(12)
-  const card = share.getByTestId('visual-share-card')
   await expect(card).toHaveAttribute('data-share-theme', 'dark')
   await expect(card).toHaveAttribute('lang', 'th')
   await page.screenshot({ path: info.outputPath('share-th-dark.png') })
@@ -97,9 +113,10 @@ test('long PNG includes every transfer, supports copy and download, and falls ba
   expect(png.readUInt32BE(20)).toBeGreaterThan(2000)
   expect(png.subarray(-8, -4).toString()).toBe('IEND')
   expect(await page.evaluate(() => window.drawnText.join(' '))).toContain('Synthetic participant number 12')
-  expect(await page.evaluate(() => window.drawnText.join(' '))).toContain('ยอดค้างจ่ายรวม')
+  expect(await page.evaluate(() => window.drawnText.join(' '))).toContain('ยอดที่ยังต้องโอน')
+  expect(await page.evaluate(() => window.drawnText.join(' '))).toContain('ส่วนของตัวเอง')
   await action(share, 'Copy image').click()
-  await expect(action(share, 'Copied!')).toBeVisible()
+  await expect(action(share, 'Copied!')).toBeVisible({ timeout: 20000 })
   expect(await page.evaluate(() => window.imageBlob.type)).toBe('image/png')
   await expect(action(share, 'Copy image')).toBeVisible({ timeout: 4000 })
   await page.evaluate(() => { window.rejectImage = true })

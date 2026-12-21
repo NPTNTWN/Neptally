@@ -416,3 +416,83 @@ test('synthetic migrations execute in order on a copy and preserve IDs and alloc
   assert.deepEqual(source, baseline);
   assert.equal(driver.getItem(STORAGE_KEY), raw);
 });
+
+test('merge adds distinct IDs, skips repeats and keeps local profile, groups and drafts', () => {
+  const current = dataFixture();
+  const imported = dataFixture();
+  imported.people[1].name = 'Different contact version';
+  imported.groups[0].name = 'Different group version';
+  imported.preferences.theme = 'light';
+  imported.drafts.setup.name = 'Imported draft';
+  imported.sessions.push({ ...imported.sessions[0], id: 'separate', expenses: [], payments: [] });
+  const raw = exportDocument(current);
+  const driver = memoryStorage(raw);
+  const prepared = prepareRestore(exportDocument(imported), current, raw);
+  assert.equal(storage.prepareMerge(prepared, current).counts.kept, 2);
+  const merged = storage.applyMerge(driver, prepared, current);
+  assert.equal(merged.status, 'saved');
+  for (const field of ['preferences', 'people', 'groups', 'drafts']) assert.deepEqual(merged.document[field], current[field]);
+  assert.deepEqual(merged.document.sessions.map(session => session.id), ['session-1', 'separate']);
+  assert.equal(storage.applyMerge(driver, prepareRestore(exportDocument(imported), merged.document, merged.raw), merged.document).status, 'unchanged');
+  assert.equal(driver.getItem(STORAGE_KEY), merged.raw);
+});
+
+test('session conflicts default to current and protect an incompatible draft', () => {
+  const current = dataFixture();
+  const imported = dataFixture();
+  imported.sessions[0].expenses[0].description = 'Different expense';
+  const raw = exportDocument(current);
+  const driver = memoryStorage(raw);
+  const prepared = prepareRestore(exportDocument(imported), current, raw);
+  assert.equal(storage.prepareMerge(prepared, current).sessions[0].state, 'conflict');
+  assert.equal(storage.applyMerge(driver, prepared, current).status, 'unchanged');
+  const choice = { useImported: ['session-1'] };
+  assert.throws(() => storage.applyMerge(driver, prepared, current, choice), /Unsafe/);
+  delete current.drafts.bySessionId['session-1'];
+  const newRaw = exportDocument(current);
+  driver.setItem(STORAGE_KEY, newRaw);
+  const updated = prepareRestore(exportDocument(imported), current, newRaw);
+  assert.equal(storage.applyMerge(driver, updated, current, { exclude: ['session-1'] }).status, 'unchanged');
+  const result = storage.applyMerge(driver, updated, current, choice);
+  assert.deepEqual(result.document.sessions[0], imported.sessions[0]);
+  assert.deepEqual(result.document.drafts, current.drafts);
+});
+
+test('explicit profile mapping preserves shares and repayments and rejects overlapping identities', () => {
+  const imported = dataFixture();
+  const current = createEmptyDocument({ selfPersonId: 'local', now: stamp });
+  const driver = memoryStorage();
+  const prepared = prepareRestore(exportDocument(imported), current, null);
+  assert.throws(() => storage.applyMerge(driver, prepared, current), /confirmation/);
+  assert.equal(driver.getItem(STORAGE_KEY), null);
+  const result = storage.applyMerge(driver, prepared, current, { mapProfile: true });
+  const session = result.document.sessions[0];
+  assert.equal(session.expenses[0].payerId, 'local');
+  assert.deepEqual(session.expenses[0].allocation.nominalShares, { local: 150, 'friend-1': 150 });
+  assert.equal(session.expenses[0].allocation.roundingCreditMinor, 1);
+  assert.deepEqual(session.payments[0], { ...imported.sessions[0].payments[0], toId: 'local' });
+  assert.deepEqual(result.document.groups[0].memberIds, ['local', 'friend-1']);
+  assert.deepEqual(result.document.drafts, current.drafts);
+  current.people.push({ ...imported.people[0], name: 'An existing contact' });
+  assert.throws(() => storage.applyMerge(driver, prepareRestore(exportDocument(imported), current, result.raw), current, { mapProfile: true }), /confirmation/);
+});
+
+test('merge rejects duplicate global IDs, stale writes and quota failure without altering bytes', () => {
+  const current = dataFixture();
+  const imported = dataFixture();
+  imported.sessions[0].id = 'another-session';
+  imported.drafts.bySessionId = {};
+  const raw = exportDocument(current);
+  const driver = memoryStorage(raw);
+  let prepared = prepareRestore(exportDocument(imported), current, raw);
+  assert.throws(() => storage.applyMerge(driver, prepared, current), /Duplicate record ID/);
+  assert.equal(driver.getItem(STORAGE_KEY), raw);
+  imported.sessions[0].expenses[0].id = 'another-expense';
+  imported.sessions[0].payments[0].id = 'another-payment';
+  prepared = prepareRestore(exportDocument(imported), current, raw);
+  assert.equal(storage.applyMerge({ ...driver, setItem() { throw new Error('quota'); } }, prepared, current).status, 'blocked');
+  assert.equal(driver.getItem(STORAGE_KEY), raw);
+  driver.setItem(STORAGE_KEY, raw + ' ');
+  assert.equal(storage.applyMerge(driver, prepared, current).status, 'stale');
+  assert.equal(driver.getItem(STORAGE_KEY), raw + ' ');
+});

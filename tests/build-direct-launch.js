@@ -4,11 +4,13 @@ import { Script } from 'node:vm';
 // Package Neptally's existing named imports and exports for Chrome file URLs.
 // This is maintenance tooling. index.html ships with the resulting script.
 const sources = ['language', 'calculations', 'storage', 'expenses', 'app'];
+const logo = await readFile(new URL('../assets/logo.svg', import.meta.url));
+const logoDataUrl = 'data:image/svg+xml;base64,' + logo.toString('base64');
 const modules = [];
 for (const name of sources) {
   const source = await readFile(new URL(`../${name}.js`, import.meta.url), 'utf8');
   const exported = [];
-  const body = source.replace(/^import\s*\{([^}]+)\}\s*from '\.\/([a-z]+)\.js';/gm, (_, names, dependency) => {
+  const body = source.replace('__NEPTALLY_LOGO_DATA_URL__', logoDataUrl).replace(/^import\s*\{([^}]+)\}\s*from '\.\/([a-z]+)\.js';/gm, (_, names, dependency) => {
     if (sources.indexOf(dependency) < 0 || sources.indexOf(dependency) >= sources.indexOf(name)) {
       throw new Error(`Unexpected dependency: ${name} imports ${dependency}`);
     }

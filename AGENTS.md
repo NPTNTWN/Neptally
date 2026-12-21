@@ -19,3 +19,7 @@ Finish with a concise summary of changes, modified files, test results, and rema
 Implement approved specifications directly. Inspect only relevant files, reuse existing components, and avoid unrelated audits, refactoring, or scope expansion. Preserve financial accuracy, data integrity, and privacy safeguards.
 
 Run only essential targeted tests and retest affected checks after fixes. When visual verification is needed, limit it to two representative captures. Make one reasonable recovery attempt if testing tools fail. Stop once acceptance criteria are met, and report changes, results, limitations, and elapsed time concisely. Never publish without owner approval.
+
+## Development versions
+
+Use a local development version such as 0.4.16-dev.1, incrementing the dev number for each completed refinement batch. Keep app version metadata and cache identifiers consistent; do not change the storage schema version for an app version update.

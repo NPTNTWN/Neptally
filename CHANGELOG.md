@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.16 — Multi-device, UI and sharing improvements
+
+- Added backup merging with session selection, conflict review and profile mapping for moving data between devices.
+- Refined responsive layouts, participant controls, settlement details and English and Thai wording.
+- Added spending summaries and numbered expenses, plus Settlement, Spending and combined image sharing with independent language and theme choices.
+
+## 0.4.15 — Visual hierarchy and layout
+
+- Refined shared layout, action alignment and settlement hierarchy.
+
+## 0.4.14 — Data and multi-device
+
+- Added local backup merging with session selection, conflict review, and explicit profile mapping. Full replacement remains available.
+
 ## 0.4.13 — Sharing and editing
 
 - Simplified Detailed summaries and added local Visual PNG saving and copying.

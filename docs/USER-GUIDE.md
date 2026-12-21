@@ -23,3 +23,8 @@ The Help Center also includes five short FAQs in both languages and links to the
 History includes a menu on each bill or group for editing and deletion. A deletion summary shows affected records and balances; completed records must be reopened before financial changes or deletion. Settings saves appearance, language and default-currency choices immediately; an existing record keeps its currency.
 
 ในหน้าประวัติ เมนูของแต่ละบิลหรือกลุ่มใช้แก้ไขหรือลบได้ โดยจะแสดงยอดและรายการที่ได้รับผลก่อนยืนยัน กลุ่มที่ปิดแล้วต้องเปิดอีกครั้งก่อนแก้ไขข้อมูลการเงินหรือลบ ตั้งค่าธีม ภาษา และสกุลเงินเริ่มต้นได้ทันทีโดยไม่เปลี่ยนสกุลเงินของรายการเดิม
+
+
+**Combining devices / รวมข้อมูลจากหลายเครื่อง:** In Settings, choose Import backup, then Merge data. Review sessions, exclude any you do not want, and keep current or select imported versions when safe. Merge keeps local drafts, profile and preferences. If both profile IDs represent you, confirm before merging. Choose Replace all data only to restore the complete backup.
+
+ในตั้งค่า เลือกนำเข้าไฟล์สำรอง แล้วเลือกรวมข้อมูล ตรวจสอบกลุ่มและเอากลุ่มที่ไม่ต้องการออก เลือกเวอร์ชันที่ต้องการเมื่อข้อมูลขัดกันและแทนที่ได้อย่างปลอดภัย ระบบจะเก็บแบบร่าง โปรไฟล์ และการตั้งค่าปัจจุบัน หากทั้งสองโปรไฟล์เป็นของคุณ ให้ยืนยันก่อนรวม เลือกแทนที่ข้อมูลทั้งหมดเมื่อต้องการกู้คืนทั้งไฟล์
